@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAGZS | Marcando a Geração - Comunidade da Graça Zona Sul</title>
+    <meta name="description" content="MAGZS - Marcando a Geração. Ministério de Adolescentes e Jovens da Igreja Comunidade da Graça Zona Sul.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+</head>
+<body>
+    <!-- Cursor personalizado -->
+    <div class="custom-cursor" id="cursor">
+        <div class="cursor-dot"></div>
+        <div class="cursor-outline"></div>
+    </div>
+
+    <!-- Loader -->
+    <div class="loader" id="loader">
+        <div class="loader-content">
+            <div class="loader-logo">
+                <span class="loader-letter" data-letter="M">M</span>
+                <span class="loader-letter" data-letter="A">A</span>
+                <span class="loader-letter" data-letter="G">G</span>
+                <span class="loader-letter" data-letter="Z">Z</span>
+                <span class="loader-letter" data-letter="S">S</span>
+            </div>
+            <div class="loader-bar">
+                <div class="loader-progress"></div>
+            </div>
+            <p class="loader-text">Marcando a Geração</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container">
+            <a href="#" class="logo" data-magnetic>
+                <span class="logo-text">MAGZS</span>
+                <span class="logo-subtitle">Comunidade da Graça</span>
+            </a>
+
+            <nav class="nav" id="nav">
+                <ul class="nav-list">
+                    <li><a href="#inicio" class="nav-link active" data-magnetic>Início</a></li>
+                    <li><a href="#sobre" class="nav-link" data-magnetic>Sobre</a></li>
+                    <li><a href="#eventos" class="nav-link" data-magnetic>Eventos</a></li>
+                    <li><a href="#ministerios" class="nav-link" data-magnetic>Ministérios</a></li>
+                    <li><a href="#galeria" class="nav-link" data-magnetic>Galeria</a></li>
+                    <li><a href="#contato" class="nav-link" data-magnetic>Contato</a></li>
+                </ul>
+            </nav>
+
+            <a href="#contato" class="btn btn-primary header-cta" data-magnetic>Conecte-se</a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="inicio">
+        <div class="hero-bg">
+            <div class="hero-gradient"></div>
+            <canvas id="particleCanvas"></canvas>
+        </div>
+
+        <div class="container hero-content">
+            <div class="hero-badge">
+                <span>Igreja Comunidade da Graça Zona Sul</span>
+            </div>
+
+            <h1 class="hero-title">
+                <span class="title-line"><span class="highlight">Marcando</span> a</span>
+                <span class="title-line highlight">Geração</span>
+            </h1>
+
+            <p class="hero-description">
+                O <strong>MAGZS</strong> é um espaço para relacionamentos significativos e espirituais,
+                através de música, dança, teatro, arte e desafios específicos.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#sobre" class="btn btn-primary btn-lg" data-magnetic>
+                    Conheça o MAGZS
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+                <a href="#eventos" class="btn btn-outline btn-lg" data-magnetic>Próximos Eventos</a>
+            </div>
+        </div>
+
+        <div class="hero-scroll">
+            <a href="#sobre" class="scroll-indicator">
+                <span>Role para baixo</span>
+                <div class="scroll-arrow"></div>
+            </a>
+        </div>
+
+        <!-- Easter Egg: Clique secreto -->
+        <div class="easter-egg-trigger" id="easterEgg" title="?"></div>
+    </section>
+
+    <!-- Sobre Section -->
+    <section class="section sobre" id="sobre">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Quem Somos</span>
+                <h2 class="section-title">Conheça o <span class="highlight">MAGZS</span></h2>
+            </div>
+
+            <div class="sobre-grid">
+                <div class="sobre-content">
+                    <p class="sobre-text lead">
+                        O <strong>MAGZS</strong>, abreviação de <strong>"Marcando a Geração"</strong>, é um espaço
+                        para relacionamentos significativos e espirituais, através de diferentes formas de expressão:
+                        música, dança, teatro, arte em geral e desafios específicos.
+                    </p>
+                    <p class="sobre-text">
+                        É uma estratégia para apoiar o desenvolvimento espiritual dos adolescentes e jovens,
+                        para que criem vínculos com boas amizades, bem como envolvê-los na vida da Igreja.
+                    </p>
+                    <p class="sobre-text">
+                        Nosso objetivo é conduzi-los a um estilo de vida cristã que produza impacto em casa,
+                        na escola e em todos os lugares.
+                    </p>
+
+                    <div class="sobre-values">
+                        <div class="value-item" data-tilt>
+                            <div class="value-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4>Amor</h4>
+                                <p>Amar a Deus e ao próximo</p>
+                            </div>
+                        </div>
+                        <div class="value-item" data-tilt>
+                            <div class="value-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4>Comunidade</h4>
+                                <p>Crescer juntos em unidade</p>
+                            </div>
+                        </div>
+                        <div class="value-item" data-tilt>
+                            <div class="value-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4>Excelência</h4>
+                                <p>Fazer tudo para a glória de Deus</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sobre-image">
+                    <div class="image-wrapper" data-tilt data-tilt-max="5">
+                        <div class="image-placeholder">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                                <polyline points="21 15 16 10 5 21"/>
+                            </svg>
+                            <span>Foto do Grupo MAGZS</span>
+                        </div>
+                    </div>
+                    <div class="image-decoration"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Versículo Banner -->
+    <section class="verse-banner">
+        <div class="container">
+            <blockquote class="verse">
+                <p class="verse-text">"Ninguém despreze a sua juventude; pelo contrário, seja um exemplo para os fiéis na palavra, no procedimento, no amor, na fé e na pureza."</p>
+                <cite>1 Timóteo 4:12</cite>
+            </blockquote>
+        </div>
+    </section>
+
+    <!-- Eventos Section -->
+    <section class="section eventos" id="eventos">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Agenda</span>
+                <h2 class="section-title">Próximos <span class="highlight">Eventos</span></h2>
+                <p class="section-description">Confira nossa programação e participe!</p>
+            </div>
+
+            <div class="eventos-grid">
+                <article class="evento-card featured" data-tilt data-tilt-max="3">
+                    <div class="evento-badge">Destaque</div>
+                    <div class="evento-date">
+                        <span class="day">SAB</span>
+                        <span class="month">19h30</span>
+                    </div>
+                    <div class="evento-content">
+                        <h3 class="evento-title">Culto de Jovens</h3>
+                        <p class="evento-description">
+                            Nosso encontro semanal com louvor, palavra e comunhão.
+                            Um momento especial para fortalecer a fé e fazer novos amigos.
+                        </p>
+                        <div class="evento-info">
+                            <span class="evento-time">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                Todos os Sábados
+                            </span>
+                            <span class="evento-location">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                    <circle cx="12" cy="10" r="3"/>
+                                </svg>
+                                Templo Principal
+                            </span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="evento-card" data-tilt data-tilt-max="5">
+                    <div class="evento-date">
+                        <span class="day">QUI</span>
+                        <span class="month">20h</span>
+                    </div>
+                    <div class="evento-content">
+                        <h3 class="evento-title">Célula de Jovens</h3>
+                        <p class="evento-description">
+                            Grupos pequenos que se reúnem nas casas para estudo bíblico e comunhão.
+                        </p>
+                        <div class="evento-info">
+                            <span class="evento-time">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                Quintas-feiras
+                            </span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="evento-card" data-tilt data-tilt-max="5">
+                    <div class="evento-date">
+                        <span class="day">ESP</span>
+                        <span class="month">2025</span>
+                    </div>
+                    <div class="evento-content">
+                        <h3 class="evento-title">Noite de Louvor</h3>
+                        <p class="evento-description">
+                            Uma noite especial dedicada à adoração e ministração através da música.
+                        </p>
+                        <div class="evento-info">
+                            <span class="evento-time">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                Em breve
+                            </span>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="evento-card" data-tilt data-tilt-max="5">
+                    <div class="evento-date">
+                        <span class="day">RET</span>
+                        <span class="month">2025</span>
+                    </div>
+                    <div class="evento-content">
+                        <h3 class="evento-title">Retiro Anual</h3>
+                        <p class="evento-description">
+                            Nosso retiro anual de jovens com muito louvor, palavra e momentos inesquecíveis.
+                        </p>
+                        <div class="evento-info">
+                            <span class="evento-time">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                                Data a confirmar
+                            </span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ministérios Section -->
+    <section class="section ministerios" id="ministerios">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Áreas de Atuação</span>
+                <h2 class="section-title">Nossos <span class="highlight">Ministérios</span></h2>
+                <p class="section-description">Encontre seu lugar e sirva com seus dons</p>
+            </div>
+
+            <div class="ministerios-grid">
+                <div class="ministerio-card" data-tilt>
+                    <div class="ministerio-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M9 18V5l12-2v13"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <circle cx="18" cy="16" r="3"/>
+                        </svg>
+                    </div>
+                    <h3 class="ministerio-title">Louvor</h3>
+                    <p class="ministerio-description">
+                        Ministério de música e adoração, conduzindo a igreja na presença de Deus.
+                    </p>
+                </div>
+
+                <div class="ministerio-card" data-tilt>
+                    <div class="ministerio-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                    </div>
+                    <h3 class="ministerio-title">Mídia</h3>
+                    <p class="ministerio-description">
+                        Comunicação visual, redes sociais e transmissões ao vivo.
+                    </p>
+                </div>
+
+                <div class="ministerio-card" data-tilt>
+                    <div class="ministerio-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                        </svg>
+                    </div>
+                    <h3 class="ministerio-title">Recepção</h3>
+                    <p class="ministerio-description">
+                        Acolhendo visitantes com amor e hospitalidade cristã.
+                    </p>
+                </div>
+
+                <div class="ministerio-card" data-tilt>
+                    <div class="ministerio-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                            <line x1="9" y1="9" x2="9.01" y2="9"/>
+                            <line x1="15" y1="9" x2="15.01" y2="9"/>
+                        </svg>
+                    </div>
+                    <h3 class="ministerio-title">Teatro</h3>
+                    <p class="ministerio-description">
+                        Expressão artística através de peças e encenações.
+                    </p>
+                </div>
+
+                <div class="ministerio-card" data-tilt>
+                    <div class="ministerio-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="2" y1="12" x2="22" y2="12"/>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                    </div>
+                    <h3 class="ministerio-title">Missões</h3>
+                    <p class="ministerio-description">
+                        Evangelismo e ações sociais na comunidade.
+                    </p>
+                </div>
+
+                <div class="ministerio-card" data-tilt>
+                    <div class="ministerio-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                            <polyline points="2 17 12 22 22 17"/>
+                            <polyline points="2 12 12 17 22 12"/>
+                        </svg>
+                    </div>
+                    <h3 class="ministerio-title">Dança</h3>
+                    <p class="ministerio-description">
+                        Adoração através do movimento e coreografias.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Galeria Section -->
+    <section class="section galeria" id="galeria">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Momentos</span>
+                <h2 class="section-title">Nossa <span class="highlight">Galeria</span></h2>
+                <p class="section-description">Registros dos nossos encontros e eventos</p>
+            </div>
+
+            <div class="galeria-grid">
+                <div class="galeria-item large">
+                    <div class="galeria-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="galeria-item">
+                    <div class="galeria-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="galeria-item">
+                    <div class="galeria-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="galeria-item">
+                    <div class="galeria-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="galeria-item tall">
+                    <div class="galeria-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="galeria-item">
+                    <div class="galeria-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="galeria-cta">
+                <a href="https://instagram.com/magzonasul" target="_blank" class="btn btn-outline" data-magnetic>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                    </svg>
+                    @magzonasul
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Faça parte dessa família</h2>
+                <p class="cta-description">
+                    Venha conhecer o MAGZS e descobrir o propósito que Deus tem para sua vida.
+                    Estamos te esperando!
+                </p>
+                <a href="#contato" class="btn btn-primary btn-lg" data-magnetic>
+                    Entre em Contato
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contato Section -->
+    <section class="section contato" id="contato">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Fale Conosco</span>
+                <h2 class="section-title">Entre em <span class="highlight">Contato</span></h2>
+                <p class="section-description">Estamos aqui para você!</p>
+            </div>
+
+            <div class="contato-grid">
+                <div class="contato-info">
+                    <div class="info-card" data-tilt data-tilt-max="5">
+                        <div class="info-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4>Endereço</h4>
+                            <p>Igreja Comunidade da Graça<br>Zona Sul - São Paulo/SP</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card" data-tilt data-tilt-max="5">
+                        <div class="info-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4>WhatsApp</h4>
+                            <p>(11) 99999-9999</p>
+                        </div>
+                    </div>
+
+                    <div class="info-card" data-tilt data-tilt-max="5">
+                        <div class="info-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4>Horários</h4>
+                            <p>Sábados às 19h30<br>Culto de Jovens</p>
+                        </div>
+                    </div>
+
+                    <div class="social-links">
+                        <h4>Siga-nos</h4>
+                        <div class="social-icons">
+                            <a href="https://instagram.com/magzonasul" target="_blank" class="social-icon" aria-label="Instagram" data-magnetic>
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                                </svg>
+                            </a>
+                            <a href="#" class="social-icon" aria-label="YouTube" data-magnetic>
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/>
+                                    <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>
+                                </svg>
+                            </a>
+                            <a href="#" class="social-icon" aria-label="Spotify" data-magnetic>
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M8 15s1.5-.5 4-.5 4 .5 4 .5"/>
+                                    <path d="M7 12s2-1 5-1 5 1 5 1"/>
+                                    <path d="M6.5 9S9 7.5 12 7.5s5.5 1.5 5.5 1.5"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="contato-form" id="contactForm">
+                    <div class="form-group">
+                        <label for="nome">Nome</label>
+                        <input type="text" id="nome" name="nome" placeholder="Seu nome completo" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">E-mail</label>
+                            <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="telefone">Telefone</label>
+                            <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="assunto">Assunto</label>
+                        <select id="assunto" name="assunto" required>
+                            <option value="">Selecione um assunto</option>
+                            <option value="visitante">Quero visitar</option>
+                            <option value="oracao">Pedido de oração</option>
+                            <option value="ministerio">Quero servir em um ministério</option>
+                            <option value="duvida">Dúvidas</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mensagem">Mensagem</label>
+                        <textarea id="mensagem" name="mensagem" rows="5" placeholder="Escreva sua mensagem..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-full" data-magnetic>
+                        Enviar Mensagem
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <span class="logo-text">MAGZS</span>
+                        <span class="logo-subtitle">Comunidade da Graça</span>
+                    </a>
+                    <p class="footer-tagline">
+                        Marcando a Geração pelo poder de Deus.
+                    </p>
+                </div>
+
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Navegação</h4>
+                        <ul>
+                            <li><a href="#inicio">Início</a></li>
+                            <li><a href="#sobre">Sobre</a></li>
+                            <li><a href="#eventos">Eventos</a></li>
+                            <li><a href="#ministerios">Ministérios</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Contato</h4>
+                        <ul>
+                            <li><a href="#contato">Fale Conosco</a></li>
+                            <li><a href="#galeria">Galeria</a></li>
+                            <li><a href="https://instagram.com/magzonasul" target="_blank">Instagram</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 MAGZS - Comunidade da Graça Zona Sul. Todos os direitos reservados.</p>
+                <p class="easter-egg-hint">Dica: Tente o Konami Code</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Easter Egg Modal -->
+    <div class="easter-egg-modal" id="easterEggModal">
+        <div class="easter-egg-content">
+            <div class="easter-egg-text">MARCANDO A GERAÇÃO</div>
+            <p>Você encontrou o easter egg!</p>
+            <button class="btn btn-primary" onclick="closeEasterEgg()">Fechar</button>
+        </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
