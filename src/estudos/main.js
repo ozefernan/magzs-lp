@@ -466,10 +466,11 @@ function telaEstudo(estudo) {
             ${estudo.metodo ? metodo(estudo.metodo) : ''}
         </div>
 
+        ${estudo.inicio ? calendario(estudo, hoje, destaque) : `
         <section class="e-dias" aria-label="Todos os dias">
             <h2 class="e-secao-titulo">Todos os dias</h2>
-            ${listaDias(estudo, hoje, destaque)}
-        </section>
+            ${listaDias(estudo, hoje)}
+        </section>`}
 
         ${estudo.versiculo ? `
         <blockquote class="e-versiculo">
@@ -483,46 +484,134 @@ function telaEstudo(estudo) {
     app.querySelectorAll('.e-dia-linha input[type=checkbox]').forEach((el) =>
         el.addEventListener('change', () => alternar(estudo, el.value, el.checked))
     );
-    app.querySelectorAll('details.e-mes').forEach((el) =>
-        el.addEventListener('toggle', () => {
-            if (el.open) mesesAbertos.add(el.dataset.mes);
-            else mesesAbertos.delete(el.dataset.mes);
+    app.querySelectorAll('[data-sel]').forEach((el) =>
+        el.addEventListener('click', () => {
+            cal.sel = Number(el.dataset.sel);
+            redesenharCal(estudo);
         })
+    );
+    app.querySelectorAll('[data-mes]').forEach((el) =>
+        el.addEventListener('click', () => {
+            cal.mes = el.dataset.mes;
+            const primeiro = estudo.dias.find((d) => chaveMes(dataDoDia(estudo, d.dia)) === cal.mes);
+            if (primeiro && chaveMes(dataDoDia(estudo, cal.sel)) !== cal.mes) cal.sel = primeiro.dia;
+            redesenharCal(estudo);
+        })
+    );
+    app.querySelectorAll('[data-alternar]').forEach((el) =>
+        el.addEventListener('click', () =>
+            alternar(estudo, el.dataset.alternar, !concluidos(estudo.slug).has(el.dataset.alternar))
+        )
     );
 }
 
-// meses abertos na lista (mantidos ao marcar um dia)
-const mesesAbertos = new Set();
+// ---------- Calendário (planos com data fixa) ----------
 
-function listaDias(estudo, hoje, destaque) {
+// mês visível e dia selecionado (mantidos ao marcar um dia)
+const cal = { slug: null, mes: null, sel: null };
+const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const SEMANA_LONGA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const chaveMes = (d) => `${d.getFullYear()}-${d.getMonth()}`;
+
+function redesenharCal(estudo) {
+    const y = window.scrollY;
+    telaEstudo(estudo);
+    window.scrollTo({ top: y });
+}
+
+function calendario(estudo, hoje, destaque) {
     const feitos = concluidos(estudo.slug);
-    if (!estudo.inicio) {
-        return `<div class="e-lista">${estudo.dias.map((d) => linhaDia(d, feitos, hoje, null)).join('')}</div>`;
+    const total = totalItens(estudo);
+    if (cal.slug !== estudo.slug) {
+        cal.slug = estudo.slug;
+        cal.sel = destaque?.dia ?? Math.max(hoje, 1);
+        cal.mes = chaveMes(dataDoDia(estudo, cal.sel));
     }
-    // agrupa por mês
-    const grupos = new Map();
+    // meses do plano
+    const meses = [];
     for (const d of estudo.dias) {
         const data = dataDoDia(estudo, d.dia);
-        const chave = `${data.getFullYear()}-${data.getMonth()}`;
-        if (!grupos.has(chave)) grupos.set(chave, { mes: data.getMonth(), dias: [] });
-        grupos.get(chave).dias.push({ d, data });
+        const chave = chaveMes(data);
+        let m = meses.at(-1);
+        if (!m || m.chave !== chave) meses.push((m = { chave, ano: data.getFullYear(), mes: data.getMonth(), dias: [] }));
+        m.dias.push({ d, data });
     }
-    const foco = destaque?.dia ?? Math.max(hoje, 1);
-    return [...grupos.entries()]
-        .map(([chave, g]) => {
-            const lidos = g.dias.filter(({ d }) => feitos.has(String(d.dia))).length;
-            const aberto = mesesAbertos.has(chave) || g.dias.some(({ d }) => d.dia === foco);
-            if (aberto) mesesAbertos.add(chave);
+    const i = Math.max(0, meses.findIndex((m) => m.chave === cal.mes));
+    const m = meses[i];
+    const lidosMes = m.dias.filter(({ d }) => feitos.has(String(d.dia))).length;
+    const vazios = m.dias[0].data.getDay();
+
+    const celulas = m.dias
+        .map(({ d, data }) => {
+            const feito = feitos.has(String(d.dia));
+            const atrasado = hoje && d.dia < hoje && !feito;
+            const cls = ['e-cel', feito && 'feito', d.dia === hoje && 'hoje', atrasado && 'atrasado', d.dia === cal.sel && 'sel']
+                .filter(Boolean)
+                .join(' ');
+            const estadoTxt = feito ? 'lido' : atrasado ? 'atrasado' : d.dia === hoje ? 'hoje' : '';
             return `
-            <details class="e-mes" data-mes="${chave}" ${aberto ? 'open' : ''}>
-                <summary>
-                    <span class="e-mes-nome">${MESES[g.mes]}</span>
-                    <span class="e-mes-conta ${lidos === g.dias.length ? 'completo' : ''}">${lidos}/${g.dias.length}</span>
-                </summary>
-                <div class="e-lista">${g.dias.map(({ d, data }) => linhaDia(d, feitos, hoje, data)).join('')}</div>
-            </details>`;
+            <button type="button" class="${cls}" data-sel="${d.dia}" aria-pressed="${d.dia === cal.sel}"
+                aria-label="${data.getDate()} de ${MESES[data.getMonth()]}: ${esc(porExtenso(d.leituras[0]))}${estadoTxt ? `, ${estadoTxt}` : ''}">
+                <span class="e-cel-num">${data.getDate()}</span>
+                <span class="e-cel-ref">${d.leituras.map(esc).join(' · ')}</span>
+                ${feito ? '<span class="e-cel-ok" aria-hidden="true"></span>' : ''}
+            </button>`;
         })
         .join('');
+
+    const sel = estudo.dias[cal.sel - 1];
+    const selData = dataDoDia(estudo, sel.dia);
+    const selFeito = feitos.has(String(sel.dia));
+    const selAtrasado = hoje && sel.dia < hoje && !selFeito;
+
+    return `
+        <section class="e-cal" aria-label="Calendário do plano">
+            <div class="e-cal-topo">
+                <h2 class="e-secao-titulo">Calendário</h2>
+                <div class="e-cal-nav">
+                    <button type="button" class="e-cal-seta" data-mes="${meses[i - 1]?.chave ?? ''}" ${i === 0 ? 'disabled' : ''} aria-label="Mês anterior">←</button>
+                    <span class="e-cal-mes">${MESES[m.mes]} <small>${m.ano}</small></span>
+                    <button type="button" class="e-cal-seta" data-mes="${meses[i + 1]?.chave ?? ''}" ${i === meses.length - 1 ? 'disabled' : ''} aria-label="Próximo mês">→</button>
+                </div>
+            </div>
+            <div class="e-cal-meses" role="tablist" aria-label="Meses">
+                ${meses
+                    .map((mm) => {
+                        const l = mm.dias.filter(({ d }) => feitos.has(String(d.dia))).length;
+                        return `<button type="button" role="tab" class="e-cal-chip ${mm.chave === m.chave ? 'ativo' : ''} ${l === mm.dias.length ? 'completo' : ''}" data-mes="${mm.chave}" aria-selected="${mm.chave === m.chave}">
+                            ${MES_CURTO[mm.mes]}<i style="--p:${Math.round((l / mm.dias.length) * 100)}%"></i></button>`;
+                    })
+                    .join('')}
+            </div>
+            <div class="e-cal-corpo">
+                <div class="e-cal-grade">
+                    ${SEMANA.map((s) => `<span class="e-cal-sem" aria-hidden="true">${s}</span>`).join('')}
+                    ${'<span class="e-cel vazia" aria-hidden="true"></span>'.repeat(vazios)}
+                    ${celulas}
+                </div>
+                <aside class="card e-cal-dia ${selFeito ? 'feito' : ''}">
+                    <span class="rot">${SEMANA_LONGA[selData.getDay()]}, ${selData.getDate()} de ${MESES[selData.getMonth()]}</span>
+                    <p class="e-dia">Dia ${sel.dia} de ${total}${sel.dia === hoje ? ' · hoje' : selAtrasado ? ' · atrasado' : ''}</p>
+                    <h3 class="grande e-passagem">${leituras(sel)}</h3>
+                    ${sel.titulo ? `<p class="e-sub">${esc(sel.titulo)}</p>` : ''}
+                    ${sel.reflexao ? `<p>${esc(sel.reflexao)}</p>` : ''}
+                    <button type="button" class="btn ${selFeito ? 'borda' : ''}" data-alternar="${sel.dia}">
+                        ${selFeito ? '✓ Lido · desmarcar' : 'Marcar como lido'}
+                    </button>
+                    <p class="e-situacao">${lidosMes} de ${m.dias.length} dias lidos em ${MESES[m.mes]}</p>
+                </aside>
+            </div>
+            <div class="e-cal-legenda" aria-hidden="true">
+                <span><i class="l-lido"></i>Lido</span>
+                <span><i class="l-hoje"></i>Hoje</span>
+                <span><i class="l-atrasado"></i>Atrasado</span>
+            </div>
+        </section>`;
+}
+
+function listaDias(estudo, hoje) {
+    const feitos = concluidos(estudo.slug);
+    return `<div class="e-lista">${estudo.dias.map((d) => linhaDia(d, feitos, hoje, null)).join('')}</div>`;
 }
 
 function linhaDia(d, feitos, hoje, data) {
