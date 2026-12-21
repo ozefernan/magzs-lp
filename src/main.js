@@ -128,13 +128,17 @@ function initEntrada() {
     ajustarZS(zs, ZS_FONTES[0]);
     gsap.set(alvo, { opacity: 0 });
     const tl = gsap.timeline();
-    tl.from(logo, { opacity: 0, scale: 0.9, y: 14, duration: 0.7, ease: 'power3.out', transformOrigin: '50% 50%' });
-    // o "zona sul" passa pelas fontes e volta pra primeira
+    // 1) o "mag" aparece com calma e fica um tempo parado no meio
+    tl.from(logo, { opacity: 0, scale: 0.94, y: 12, filter: 'blur(8px)', duration: 1.1, ease: 'power3.out', transformOrigin: '50% 50%', clearProps: 'filter' });
+    // espera as fontes do "zona sul" (carregam enquanto o logo aparece)
+    tl.add(() => { tl.pause(); carregarFontesZS().then(() => tl.resume()); }, 1.6);
+    // 2) o "zona sul" passa pelas fontes e volta pra original
     [...ZS_FONTES.slice(1), ZS_FONTES[0]].forEach((f, k) => {
-        tl.to(zs, { scaleY: 0.15, duration: 0.07, ease: 'power2.in' }, 0.75 + k * 0.17)
+        tl.to(zs, { scaleY: 0.15, duration: 0.08, ease: 'power2.in' }, 1.65 + k * 0.26)
             .add(() => ajustarZS(zs, f))
-            .to(zs, { scaleY: 1, duration: 0.1, ease: 'power2.out' });
+            .to(zs, { scaleY: 1, duration: 0.14, ease: 'back.out(3)' });
     });
+    // 3) segura o logo completo e voa pro topo
     tl.add(() => {
         // FLIP: do meio da tela até o lugar do logo no topo
         const de = logo.getBoundingClientRect();
@@ -151,14 +155,14 @@ function initEntrada() {
         site.play(0);
         gsap.to('.topo .wrap', { opacity: 1, duration: 0.6, delay: 0.75, ease: 'power2.out', clearProps: 'transform,opacity' });
         gsap.delayedCall(1.12, () => { gsap.set(alvo, { opacity: 1 }); cortina.remove(); });
-    }, '+=0.35');
+    }, '+=0.7');
 }
 
 function initReveal() {
     ScrollTrigger.batch('.rev', {
         start: 'top 88%',
         once: true,
-        onEnter: (els) => gsap.from(els, { y: 36, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' }),
+        onEnter: (els) => gsap.from(els, { y: 36, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity' }),
     });
 }
 
@@ -254,7 +258,8 @@ function initIma() {
 
 function initAnimacoes() {
     if (reduzirMovimento) return;
-    Promise.all([document.fonts.ready, carregarFontesZS()]).then(() => {
+    // não espera as fontes do "zona sul": a abertura começa já e carrega elas no meio
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
         initTitulos();
         initEntrada();
         initReveal();

@@ -151,8 +151,9 @@ main { counter-reset: secao; }
 .linha:last-of-type { border-bottom: 0; }
 .linha b { color: #fff; font-weight: 600; text-align: right; }
 .mais { font-weight: 600; text-decoration: none; color: var(--destaque); }
-.tile { display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid var(--linha); border-radius: 20px; background: rgba(18, 20, 46, .4); color: #fff; min-height: 120px; transition: border-color .2s ease, transform .2s ease, background-color .2s ease; }
-.tile:hover { border-color: color-mix(in srgb, var(--luz-1) 70%, transparent); background: rgba(18, 20, 46, .7); transform: translateY(-2px); }
+.valores { align-self: start; }
+.tile { display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid var(--linha); border-radius: 20px; background: rgba(18, 20, 46, .4); color: #fff; min-height: 120px; transition: border-color .2s ease, translate .2s ease, background-color .2s ease; }
+.tile:hover { border-color: color-mix(in srgb, var(--luz-1) 70%, transparent); background: rgba(18, 20, 46, .7); translate: 0 -2px; }
 .tile b { font-family: var(--display); font-weight: 700; letter-spacing: -.01em; font-size: 20px; line-height: 1; }
 .tile span { color: var(--fraco); font-size: 15px; line-height: 1.45; }
 .tile .num { font-family: var(--rotulo); font-weight: 500; font-size: 11px; letter-spacing: .12em; color: var(--destaque); }
@@ -221,6 +222,7 @@ main { counter-reset: secao; }
 /* abertura */
 .abertura { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: var(--bg); pointer-events: none; }
 .intro .abertura { display: grid; }
+.intro .abertura .logo { opacity: 0; }
 .abertura .logo-abertura { height: clamp(96px, 15vw, 170px); transform-origin: 0 0; }
 
 /* texto dividido em linhas (animação) */
