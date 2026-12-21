@@ -8,7 +8,8 @@ import '@fontsource/anton/latin-400.css';
 import '@fontsource/archivo/latin-400.css';
 import '@fontsource/archivo/latin-600.css';
 import '@fontsource/archivo/latin-800.css';
-import '@fontsource/silkscreen/latin-400.css';
+import '@fontsource/silkscreen/latin-400.css'; // só na temporada S.O.M do Chamado
+import '@fontsource/space-mono/latin-700.css';
 import './styles/main.css';
 
 gsap.registerPlugin(ScrollTrigger);
