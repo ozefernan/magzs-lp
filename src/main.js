@@ -8,6 +8,9 @@ import { SplitText } from 'gsap/SplitText';
 import '@fontsource-variable/unbounded';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/dm-mono/latin-500.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/silkscreen/latin-400.css';
+import '@fontsource/caveat/latin-700.css';
 import './styles/main.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -287,28 +290,58 @@ function initParticulas() {
 // Topo: barra flutuante, "Zona Sul" vivo e indicador do menu
 // ============================================
 
-/** "Zona Sul" muda com a temporada: cores pelas luzes, ou um GIF em data-zs-gif no <header>. */
+/**
+ * "zona sul" fica no lugar de sempre do logo, em branco, e troca de fonte com uma mexidinha.
+ * Cada temporada pode trocar a lista de fontes (ZS_FONTES) ou pôr um GIF em data-zs-gif no <header>.
+ */
+const ZS_FONTES = [
+    { family: '"DM Sans Variable", "DM Sans", sans-serif', weight: 700, style: 'normal' },
+    { family: '"Instrument Serif", serif', weight: 400, style: 'italic' },
+    { family: '"Unbounded Variable", "Unbounded", sans-serif', weight: 800, style: 'normal' },
+    { family: '"Caveat", cursive', weight: 700, style: 'normal' },
+    { family: '"DM Mono", monospace', weight: 500, style: 'normal' },
+    { family: '"Silkscreen", monospace', weight: 400, style: 'normal' },
+];
+
 function initZonaSul() {
+    const zs = document.querySelector('.topo .zs');
+    if (!zs) return;
     const gif = document.getElementById('topo')?.dataset.zsGif;
-    document.querySelectorAll('.zs').forEach((zs) => {
-        if (gif) {
-            const img = new Image();
-            img.src = gif;
-            img.alt = '';
-            zs.appendChild(img);
-            zs.classList.add('tem-gif');
-            return;
-        }
-    });
-    if (reduzirMovimento || gif) return;
-    // a cada poucos segundos o "Zona Sul" se redesenha da esquerda pra direita
-    gsap.fromTo('.zs-txt', { clipPath: 'inset(0 100% 0 0)' }, {
-        clipPath: 'inset(0 0% 0 0)',
-        duration: 0.9,
-        ease: 'expo.inOut',
-        repeat: -1,
-        repeatDelay: 5,
-        delay: 1.2,
+    if (gif) {
+        const img = new Image();
+        img.src = gif;
+        img.alt = '';
+        zs.appendChild(img);
+        zs.classList.add('tem-gif');
+        return;
+    }
+    const txt = zs.querySelector('.zs-txt');
+    const aplicar = (f) => {
+        txt.style.fontFamily = f.family;
+        txt.style.fontWeight = f.weight;
+        txt.style.fontStyle = f.style;
+        // ajusta o tamanho para caber na mesma largura e altura do "zona sul" original
+        txt.style.fontSize = '100px';
+        const w = txt.offsetWidth;
+        const h = txt.offsetHeight;
+        const tam = Math.min((100 * zs.clientWidth) / w, (100 * zs.clientHeight * 1.5) / h);
+        txt.style.fontSize = `${tam.toFixed(2)}px`;
+    };
+    const carregar = ZS_FONTES.map((f) => document.fonts.load(`${f.style} ${f.weight} 20px ${f.family}`).catch(() => {}));
+    Promise.all(carregar).then(() => {
+        aplicar(ZS_FONTES[0]);
+        if (reduzirMovimento) return;
+        let i = 0;
+        const trocar = () => {
+            i = (i + 1) % ZS_FONTES.length;
+            gsap.timeline()
+                .to(txt, { scaleY: 0.1, scaleX: 1.15, duration: 0.12, ease: 'power2.in' })
+                .add(() => aplicar(ZS_FONTES[i]))
+                .to(txt, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' })
+                .fromTo(txt, { rotation: gsap.utils.random(-7, 7) }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' }, '<');
+        };
+        gsap.delayedCall(2, function loop() { trocar(); gsap.delayedCall(2.2, loop); });
+        window.addEventListener('resize', () => aplicar(ZS_FONTES[i]));
     });
 }
 
@@ -329,8 +362,7 @@ function initTopo() {
     if (!reduzirMovimento) {
         gsap.timeline({ delay: 0.1 })
             .from('.topo .wrap', { yPercent: -160, opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'transform,opacity' })
-            .from('.marca-mag', { opacity: 0, scale: 0.6, rotate: -8, duration: 0.6, ease: 'back.out(2)' }, '-=0.6')
-            .from('.topo .zs-txt', { opacity: 0, x: -10, duration: 0.5, ease: 'power3.out' }, '-=0.35')
+            .from('.logo', { opacity: 0, scale: 0.6, rotate: -8, duration: 0.6, ease: 'back.out(2)' }, '-=0.6')
             .from('.nav .link', { opacity: 0, y: -12, duration: 0.5, stagger: 0.06, ease: 'power3.out' }, '-=0.45')
             .from('.topo-acoes > *', { opacity: 0, scale: 0.8, duration: 0.5, ease: 'back.out(2)' }, '-=0.4');
     }

@@ -72,19 +72,16 @@ b { font-weight: 700; }
 .topo.escondido { transform: translateY(-130%); }
 .topo .wrap { pointer-events: auto; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: calc(100% - 24px); max-width: 1200px; min-height: 62px; padding: 0 8px 0 18px; border-radius: 999px; background: rgba(7, 8, 26, .42); border: 1px solid rgba(255, 255, 255, .09); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 10px 40px -18px rgba(0, 0, 0, .7); transition: background-color .3s ease; }
 .topo.rolado .wrap { background: rgba(7, 8, 26, .78); }
-.marca { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-.marca-mag { height: 34px; width: auto; }
-
-/* "Zona Sul": a parte viva do logo, muda com a temporada (cores ou GIF) */
-.zs { display: inline-flex; align-items: center; }
-.zs-txt { font-family: var(--display); font-weight: 800; font-size: 11px; letter-spacing: .14em; line-height: 1; white-space: nowrap; background: linear-gradient(90deg, var(--luz-1), var(--luz-2), var(--luz-3), var(--luz-1)); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: zs-cor 6s linear infinite; }
-.zs img { height: 1.6em; width: auto; display: block; }
+.marca { display: inline-flex; align-items: center; text-decoration: none; }
+/* logo: "mag" histórico fixo + "zona sul" no lugar de sempre, trocando de fonte */
+.logo { position: relative; display: block; height: 46px; aspect-ratio: 124 / 71; }
+.logo img { width: 100%; height: 100%; }
+.zs { position: absolute; left: 45%; top: 61%; width: 49%; height: 16%; display: flex; align-items: center; }
+.zs-txt { display: inline-block; color: #fff; white-space: nowrap; line-height: 1; font-family: var(--corpo); font-weight: 700; font-size: 9px; letter-spacing: -.01em; transform-origin: 0% 60%; }
+.zs img { height: 100%; width: auto; display: block; }
 .zs.tem-gif .zs-txt { display: none; }
-@keyframes zs-cor { to { background-position: 300% 0; } }
-.kicker { display: flex; align-items: flex-end; gap: 14px; }
-.kicker-mag { height: clamp(48px, 6vw, 72px); width: auto; }
-.zs-grande .zs-txt { font-size: clamp(16px, 2vw, 24px); letter-spacing: .12em; padding-bottom: .35em; }
-.zs-grande img { height: clamp(28px, 3.4vw, 44px); }
+.marca:hover .logo img { animation: balanca .6s ease; }
+@keyframes balanca { 30% { transform: rotate(-4deg); } 60% { transform: rotate(3deg); } }
 
 .nav { position: relative; display: flex; align-items: center; gap: 4px; }
 .nav-ind { position: absolute; left: 0; top: 50%; height: 38px; width: 0; margin-top: -19px; border-radius: 999px; background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .08); opacity: 0; pointer-events: none; }
@@ -99,6 +96,7 @@ b { font-weight: 700; }
 .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 @media (max-width: 860px) {
+  .logo { height: 40px; }
   .topo .wrap { padding: 0 6px 0 14px; min-height: 56px; background: rgba(7, 8, 26, .85); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .menu-toggle { display: inline-flex; }
   .topo-acoes .btn { display: none; }
