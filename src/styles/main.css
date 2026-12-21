@@ -212,6 +212,12 @@ main { counter-reset: secao; }
 .acamp .grade { align-items: center; gap: 36px; }
 .acamp-arte { width: min(100%, 440px); justify-self: center; margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--linha); box-shadow: 0 30px 80px -30px var(--luz-1); }
 .acamp-arte img { display: block; width: 100%; height: auto; }
+.ficha { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0; margin: 4px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+.ficha div { padding: 14px 28px 14px 0; margin-right: 28px; border-right: 1px solid var(--linha); }
+.ficha div:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+.ficha dt { font-family: var(--rotulo); font-weight: 500; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); margin-bottom: 6px; }
+.ficha dd { margin: 0; font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: -.01em; white-space: nowrap; }
+@media (max-width: 560px) { .ficha { grid-template-columns: 1fr 1fr; } .ficha div:nth-child(2) { border-right: 0; margin-right: 0; } .ficha div:nth-child(3) { grid-column: 1 / -1; border-top: 1px solid var(--linha); } }
 
 /* faixas entre seções */
 .faixa-cima { border-top: 1px solid var(--linha2); }
@@ -276,7 +282,7 @@ main { counter-reset: secao; }
   --luz-1: #ff5a1f;
   --luz-2: #7cc4ff;
   --luz-3: #ffb35c;
-  --destaque: #ff8a5c;
+  --destaque: #ff5a1f;
   --botao: #ff5a1f;
   --no-botao: #0b0b0d;
   --foco: #7cc4ff;

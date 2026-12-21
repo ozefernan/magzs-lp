@@ -251,9 +251,20 @@ function initAcamp() {
     const fig = document.querySelector('.acamp-arte');
     if (!fig) return;
     const img = fig.querySelector('img');
-    const tl = gsap.timeline({ scrollTrigger: { trigger: fig, start: 'top 90%', end: 'center 55%', scrub: true } });
-    tl.fromTo(fig, { clipPath: 'inset(16% 14% 16% 14% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', ease: 'none' }, 0)
-      .fromTo(img, { scale: 1.25 }, { scale: 1, ease: 'none' }, 0);
+    // entrada única e suave (só transform/opacity, sem clip-path no scroll)
+    gsap.set(fig, { opacity: 0, y: 60, scale: 0.92, rotate: -2 });
+    gsap.set(img, { scale: 1.18 });
+    ScrollTrigger.create({
+        trigger: fig,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => {
+            gsap.to(fig, { opacity: 1, y: 0, scale: 1, rotate: 0, duration: 1.3, ease: 'expo.out' });
+            gsap.to(img, { scale: 1, duration: 1.8, ease: 'expo.out' });
+        },
+    });
+    // flutua de leve com a rolagem
+    gsap.to(fig, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: fig.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
 }
 
 /** Botões magnéticos (só com mouse). */
