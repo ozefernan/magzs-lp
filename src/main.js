@@ -4,11 +4,9 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import '@fontsource/anton/latin-400.css';
-import '@fontsource/archivo/latin-400.css';
-import '@fontsource/archivo/latin-600.css';
-import '@fontsource/archivo/latin-800.css';
-import '@fontsource/silkscreen/latin-400.css'; // só na temporada S.O.M do Chamado
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/space-mono/latin-700.css';
 import './styles/main.css';
 
@@ -98,7 +96,7 @@ function initParticulas() {
     const canvas = document.getElementById('particleCanvas');
     if (!canvas || reduzirMovimento) return;
     const ctx = canvas.getContext('2d');
-    const cores = ['rgba(255,90,31,', 'rgba(124,196,255,'];
+    const cores = ['rgba(255,255,255,', 'rgba(201,184,255,']; // estrelas: branco e lilás
     let pontos = [];
     let w = 0;
     let h = 0;
