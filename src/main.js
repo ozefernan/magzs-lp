@@ -188,6 +188,13 @@ function initReveal() {
 function initFaixas() {
     const trilhos = [...document.querySelectorAll('.faixa-trilho, .gigante-trilho')];
     if (!trilhos.length) return;
+    // cada metade do trilho precisa ser mais larga que a tela, senão sobra um vão no fim do texto
+    trilhos.forEach((t) => {
+        const original = [...t.children];
+        while (t.scrollWidth < window.innerWidth * 2 + 400 && t.children.length < 40) {
+            original.forEach((c) => t.append(c.cloneNode(true)));
+        }
+    });
     document.documentElement.classList.add('js-faixa');
     let sentido = 1;
     const tweens = trilhos.map((t, i) => {
