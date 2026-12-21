@@ -151,7 +151,7 @@ function initEntrada() {
             duration: 1.1,
             ease: 'expo.inOut',
         });
-        gsap.to(cortina, { backgroundColor: 'rgba(7, 8, 26, 0)', duration: 1.1, ease: 'power2.inOut' });
+        gsap.to(cortina, { backgroundColor: 'rgba(9, 9, 11, 0)', duration: 1.1, ease: 'power2.inOut' });
         site.play(0);
         gsap.to('.topo .wrap', { opacity: 1, duration: 0.6, delay: 0.75, ease: 'power2.out', clearProps: 'transform,opacity' });
         gsap.delayedCall(1.12, () => { gsap.set(alvo, { opacity: 1 }); cortina.remove(); });
@@ -282,7 +282,7 @@ function initParticulas() {
     const canvas = document.getElementById('particleCanvas');
     if (!canvas || reduzirMovimento) return;
     const ctx = canvas.getContext('2d');
-    const cores = ['rgba(255,255,255,', 'rgba(201,184,255,']; // estrelas: branco e lilás
+    const cores = ['rgba(255,255,255,', 'rgba(184,146,255,']; // estrelas: branco e violeta claro
     let pontos = [];
     let w = 0;
     let h = 0;
