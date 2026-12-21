@@ -131,3 +131,19 @@ body.estudos { min-height: 100vh; }
 .e-rodape a:hover { color: var(--destaque); }
 
 @media (prefers-reduced-motion: reduce) { .e-barra span, .e-estudo { transition: none; } }
+
+/* rótulos sem número na área de estudos (o "01" é das seções do site) */
+.estudos .tag::before { content: none; }
+
+/* hub do painel */
+.e-bloco { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+.e-hub { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: stretch; }
+.e-hub .e-hoje { justify-content: center; }
+.e-hub-lado { display: flex; flex-direction: column; gap: 12px; justify-content: center; }
+.e-numeros.dois { grid-template-columns: repeat(2, 1fr); }
+.e-mini-versiculo { color: var(--fraco); font-size: 15px; line-height: 1.5; margin: 0; }
+.e-mini-versiculo b { display: block; margin-top: 4px; font-family: var(--rotulo); font-weight: 500; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+.e-estudo.em-breve { color: var(--sub); }
+.e-estudo.em-breve:hover { translate: none; border-color: var(--linha); }
+.e-hoje .acoes { margin-top: 8px; }
+.e-hoje .acoes .btn { margin-top: 0; }

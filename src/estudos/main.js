@@ -261,14 +261,106 @@ function telaNovaSenha(token) {
 
 function telaPainel() {
     const primeiroNome = (estado.usuario?.name || '').split(' ')[0];
+    const ativo = estudos.find((e) => totalItens(e) > 0);
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Meus estudos</span>
             <h1 class="titulo">Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}</h1>
-            <p class="lead">Escolha um estudo para começar ou continue de onde parou.</p>
+            <p class="lead">${saudacao(ativo)}</p>
         </section>
-        <section class="grade">
-            ${estudos.map(cardEstudo).join('')}
+        ${ativo ? resumoHoje(ativo) : ''}
+        <section class="e-bloco">
+            <h2 class="e-secao-titulo">Seus estudos</h2>
+            <div class="grade">
+                ${estudos.map(cardEstudo).join('')}
+                ${EM_BREVE.map(cardEmBreve).join('')}
+            </div>
+        </section>
+        <section class="e-bloco">
+            <h2 class="e-secao-titulo">Como funciona</h2>
+            <div class="grade tiles">
+                <div class="tile"><span class="num">PASSO 1</span><b>Leia o trecho do dia</b><span>Cerca de 15 minutos com o método LOMA: leitura, observação, meditação e aplicação.</span></div>
+                <div class="tile"><span class="num">PASSO 2</span><b>Marque como lido</b><span>Seu progresso fica salvo na conta. Dá para adiantar ou colocar em dia o que ficou para trás.</span></div>
+                <div class="tile"><span class="num">PASSO 3</span><b>Compartilhe</b><span>Leve o que aprendeu para a sua célula e para o MAG. Com quem você pode compartilhar hoje?</span></div>
+            </div>
+        </section>`;
+    app.querySelectorAll('[data-marcar]').forEach((el) =>
+        el.addEventListener('click', async () => {
+            await alternar(ativo, el.dataset.marcar, true, telaPainel);
+        })
+    );
+}
+
+// estudos que ainda vão chegar (aparecem no painel como "Em breve")
+const EM_BREVE = [
+    { rot: 'Série de estudos', titulo: 'Estudos das células', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
+    { rot: 'Devocional', titulo: 'Devocionais do MAG', texto: 'Textos curtos para os dias especiais, como o Acampamento.' },
+];
+
+function cardEmBreve(e) {
+    return `
+        <div class="card tracejado e-estudo em-breve">
+            <span class="rot">${esc(e.rot)}</span>
+            <h3 class="grande">${esc(e.titulo)}</h3>
+            <p>${esc(e.texto)}</p>
+            <span class="e-situacao">Em breve</span>
+        </div>`;
+}
+
+function saudacao(estudo) {
+    if (!estudo) return 'Escolha um estudo para começar.';
+    const hoje = diaDeHoje(estudo);
+    if (estudo.inicio && hoje === 0) {
+        const faltam = diasEntre(hojeLocal(), paraData(estudo.inicio));
+        return `Faltam ${faltam} ${faltam === 1 ? 'dia' : 'dias'} para começar o ${esc(estudo.titulo)}. Que tal já se preparar?`;
+    }
+    const feitos = concluidos(estudo.slug);
+    if (feitos.has(String(hoje))) return 'Leitura de hoje feita. Bom demais!';
+    return 'Sua leitura de hoje está esperando por você.';
+}
+
+function resumoHoje(estudo) {
+    const total = totalItens(estudo);
+    const hoje = diaDeHoje(estudo);
+    const feitos = concluidos(estudo.slug);
+    const naoComecou = hoje === 0;
+    const leuHoje = !naoComecou && feitos.has(String(hoje));
+    const destaque = naoComecou || leuHoje ? proximoPendente(estudo) : estudo.dias[hoje - 1];
+    const data = destaque && dataDoDia(estudo, destaque.dia);
+    const seq = sequencia(estudo);
+    const pct = percentual(estudo);
+    const atrasados = hoje ? estudo.dias.filter((d) => d.dia < hoje && !feitos.has(String(d.dia))).length : 0;
+    let rotulo = 'Leitura de hoje';
+    if (naoComecou) rotulo = destaque?.dia === 1 ? 'Primeira leitura' : 'Próxima leitura';
+    else if (leuHoje) rotulo = 'Hoje já foi. Próxima';
+    else if (destaque && destaque.dia < hoje) rotulo = 'Continue daqui';
+    return `
+        <section class="e-hub">
+            ${destaque ? `
+            <div class="card destaque e-hoje">
+                <span class="rot">${rotulo}${data ? ` · ${rotuloData(data)}` : ''}</span>
+                <p class="e-dia">${esc(estudo.titulo)} · dia ${destaque.dia} de ${total}</p>
+                <h2 class="grande e-passagem">${leituras(destaque)}</h2>
+                <div class="acoes">
+                    <button class="btn" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>
+                    <a class="btn borda" href="#/${esc(estudo.slug)}">Ver o plano</a>
+                </div>
+            </div>` : `
+            <div class="card destaque e-hoje">
+                <span class="rot">Plano concluído</span>
+                <h2 class="grande">Você leu os ${total} dias!</h2>
+                <a class="btn borda" href="#/${esc(estudo.slug)}">Ver o plano</a>
+            </div>`}
+            <div class="e-hub-lado">
+                <div class="e-numeros dois">
+                    <div class="hora"><small class="l">Sequência</small><strong>${seq} ${seq === 1 ? 'dia' : 'dias'}</strong></div>
+                    <div class="hora"><small>Lidos</small><strong>${feitos.size}/${total}</strong></div>
+                    <div class="hora"><small>Concluído</small><strong>${pct}%</strong></div>
+                    <div class="hora"><small>${naoComecou ? 'Começa em' : 'Atrasados'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : atrasados}</strong></div>
+                </div>
+                <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+                ${estudo.versiculo ? `<p class="e-mini-versiculo">“${esc(estudo.versiculo.texto)}” <b>${esc(estudo.versiculo.referencia)}</b></p>` : ''}
+            </div>
         </section>`;
 }
 
@@ -465,13 +557,13 @@ function metodo(m) {
         </section>`;
 }
 
-async function alternar(estudo, item, concluido) {
+async function alternar(estudo, item, concluido, render = () => telaEstudo(estudo)) {
     const conjunto = (estado.progresso[estudo.slug] ??= new Set());
     const chave = String(item);
     const anterior = conjunto.has(chave);
     concluido ? conjunto.add(chave) : conjunto.delete(chave);
     const y = window.scrollY;
-    telaEstudo(estudo);
+    render();
     window.scrollTo({ top: y });
     try {
         if (!estado.inscricoes[estudo.slug]) {
@@ -480,7 +572,7 @@ async function alternar(estudo, item, concluido) {
         await api.marcarItem(estudo.slug, chave, concluido);
     } catch (erro) {
         anterior ? conjunto.add(chave) : conjunto.delete(chave);
-        telaEstudo(estudo);
+        render();
         window.scrollTo({ top: y });
         alertaErro(erro);
     }
