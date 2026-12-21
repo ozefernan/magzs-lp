@@ -237,7 +237,7 @@ main { counter-reset: secao; }
 .abertura .logo-abertura { height: clamp(96px, 15vw, 170px); transform-origin: 0 0; }
 
 /* texto dividido em linhas (animação) */
-.linha-mask { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.linha-mask, .linha-txt-mask { padding: .16em 0 .14em; margin: -.16em 0 -.14em; }
 .palavras .w { opacity: var(--a, 1); transition: none; }
 
 /* rodapé */
