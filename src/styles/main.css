@@ -36,6 +36,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+@media (max-width: 760px) { html { scroll-padding-top: 0; } .secao { padding-top: 64px; padding-bottom: 64px; } }
 html, body { margin: 0; background: var(--bg); color: var(--texto); font-family: var(--corpo); }
 body { min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 body.travado { overflow: hidden; }
