@@ -1,6 +1,11 @@
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/dm-mono/latin-500.css';
+import '../styles/main.css';
 import '../styles/estudos.css';
 import * as api from './api.js';
 import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
+import { porExtenso } from './livros.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
@@ -12,6 +17,10 @@ const estado = {
     progresso: {},
 };
 
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const MES_CURTO = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+const DIA_MS = 86400000;
+
 // ---------- Utilidades ----------
 
 const esc = (s) =>
@@ -20,7 +29,6 @@ const esc = (s) =>
     );
 
 function mensagemErro(erro) {
-    const codigo = erro?.code || '';
     const mapa = {
         invalid_credentials: 'E-mail ou senha incorretos.',
         user_already_exists: 'Já existe uma conta com esse e-mail. Tente entrar.',
@@ -29,8 +37,31 @@ function mensagemErro(erro) {
         invalid_email: 'E-mail inválido.',
         rate_limited: 'Muitas tentativas. Espere um pouco e tente de novo.',
     };
-    return mapa[codigo] || erro?.message || 'Algo deu errado. Tente novamente.';
+    return mapa[erro?.code] || erro?.message || 'Algo deu errado. Tente novamente.';
 }
+
+/** Data local "AAAA-MM-DD" → Date à meia-noite local */
+function paraData(iso) {
+    const [a, m, d] = iso.split('-').map(Number);
+    return new Date(a, m - 1, d);
+}
+
+function hojeLocal() {
+    const h = new Date();
+    return new Date(h.getFullYear(), h.getMonth(), h.getDate());
+}
+
+const diasEntre = (a, b) => Math.round((b - a) / DIA_MS);
+
+/** Data do dia N do plano (só para planos com data de início fixa) */
+function dataDoDia(estudo, n) {
+    if (!estudo.inicio) return null;
+    const d = paraData(estudo.inicio);
+    d.setDate(d.getDate() + n - 1);
+    return d;
+}
+
+const rotuloData = (d) => `${String(d.getDate()).padStart(2, '0')} ${MES_CURTO[d.getMonth()]}`;
 
 function concluidos(slug) {
     return estado.progresso[slug] ?? new Set();
@@ -38,21 +69,34 @@ function concluidos(slug) {
 
 function percentual(estudo) {
     const total = totalItens(estudo);
-    if (!total) return 0;
-    return Math.round((concluidos(estudo.slug).size / total) * 100);
+    return total ? Math.round((concluidos(estudo.slug).size / total) * 100) : 0;
 }
 
-/** Dia do plano correspondente a hoje, contando a partir da data de início. */
+/**
+ * Dia do plano que corresponde a hoje. Plano com data fixa: igual para todos
+ * (0 = ainda não começou). Sem data fixa: conta a partir de quando a pessoa começou.
+ */
 function diaDeHoje(estudo) {
-    const inicio = estado.inscricoes[estudo.slug];
-    if (!inicio) return null;
-    const [a, m, d] = inicio.split('-').map(Number);
-    const hoje = new Date();
-    const base = new Date(a, m - 1, d);
-    const diff = Math.floor(
-        (new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) - base) / 86400000
-    );
-    return Math.min(Math.max(diff + 1, 1), totalItens(estudo) || 1);
+    const total = totalItens(estudo);
+    const inicio = estudo.inicio || estado.inscricoes[estudo.slug];
+    if (!inicio) return 1;
+    const n = diasEntre(paraData(inicio), hojeLocal()) + 1;
+    if (n < 1) return 0;
+    return Math.min(n, total);
+}
+
+/** Dias seguidos lidos até hoje (ou até ontem, se hoje ainda não leu) */
+function sequencia(estudo) {
+    const feitos = concluidos(estudo.slug);
+    let n = diaDeHoje(estudo);
+    if (n < 1) return 0;
+    if (!feitos.has(String(n))) n -= 1;
+    let total = 0;
+    while (n >= 1 && feitos.has(String(n))) {
+        total += 1;
+        n -= 1;
+    }
+    return total;
 }
 
 function proximoPendente(estudo) {
@@ -60,8 +104,10 @@ function proximoPendente(estudo) {
     return estudo.dias.find((d) => !feitos.has(String(d.dia)));
 }
 
+const leituras = (d) => d.leituras.map((r) => esc(porExtenso(r))).join(' · ');
+
 function setCarregando() {
-    app.innerHTML = '<div class="e-loading"><span></span></div>';
+    app.innerHTML = '<div class="e-carregando"><span></span></div>';
 }
 
 // ---------- Telas: autenticação ----------
@@ -70,54 +116,53 @@ function telaLogin(modo = 'entrar', aviso = '') {
     caixaUsuario.hidden = true;
     const titulos = {
         entrar: ['Entrar', 'Acesse seus estudos e continue de onde parou.'],
-        cadastrar: ['Criar conta', 'Crie sua conta para salvar seu progresso.'],
-        esqueci: ['Recuperar senha', 'Enviaremos um link para você criar uma nova senha.'],
+        cadastrar: ['Criar conta', 'Só nome, e-mail e senha. Seu progresso fica salvo.'],
+        esqueci: ['Recuperar senha', 'Enviamos um link para você criar uma nova senha.'],
     };
     const [titulo, sub] = titulos[modo];
 
     app.innerHTML = `
         <section class="e-auth">
-            <div class="e-auth-intro">
-                <span class="e-tag">Área de Estudos</span>
-                <h1 class="e-title">Cresça na <span class="e-hl">Palavra</span> com o MAG</h1>
-                <p class="e-lead">Planos de leitura e estudos para adolescentes e jovens da
-                Comunidade da Graça Zona Sul. Seu progresso fica salvo na sua conta,
-                em qualquer aparelho.</p>
+            <div class="col">
+                <span class="tag">Área de estudos</span>
+                <h1 class="titulo">Cresça na <span class="o">Palavra</span></h1>
+                <p class="lead">Planos de leitura e estudos para a galera do MAG. Marque o que leu e
+                acompanhe seu progresso no celular ou no computador.</p>
             </div>
-            <form class="e-card e-auth-form" id="formAuth" novalidate>
-                <h2>${titulo}</h2>
-                <p class="e-muted">${sub}</p>
-                ${aviso ? `<p class="e-alert e-alert-ok">${esc(aviso)}</p>` : ''}
-                <p class="e-alert e-alert-erro" id="erroAuth" hidden></p>
+            <form class="card e-form" id="formAuth" novalidate>
+                <h2 class="grande">${titulo}</h2>
+                <p>${sub}</p>
+                ${aviso ? `<p class="e-aviso ok">${esc(aviso)}</p>` : ''}
+                <p class="e-aviso erro" id="erroAuth" hidden></p>
                 ${modo === 'cadastrar' ? `
-                <label class="e-field">
+                <label class="e-campo">
                     <span>Nome</span>
                     <input name="nome" type="text" autocomplete="name" required>
                 </label>` : ''}
-                <label class="e-field">
+                <label class="e-campo">
                     <span>E-mail</span>
                     <input name="email" type="email" autocomplete="email" required>
                 </label>
                 ${modo !== 'esqueci' ? `
-                <label class="e-field">
+                <label class="e-campo">
                     <span>Senha</span>
                     <input name="senha" type="password" minlength="8"
                         autocomplete="${modo === 'cadastrar' ? 'new-password' : 'current-password'}" required>
                 </label>` : ''}
-                <button class="e-btn e-btn-primary e-btn-block" type="submit">
+                <button class="btn cheio" type="submit">
                     ${modo === 'entrar' ? 'Entrar' : modo === 'cadastrar' ? 'Criar conta' : 'Enviar link'}
                 </button>
                 ${modo !== 'esqueci' ? `
-                <div class="e-divider"><span>ou</span></div>
-                <button class="e-btn e-btn-outline e-btn-block" type="button" id="botaoGoogle">
+                <div class="e-ou"><span>ou</span></div>
+                <button class="btn borda cheio" type="button" id="botaoGoogle">
                     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
                     Continuar com Google
                 </button>` : ''}
-                <div class="e-auth-links">
+                <div class="e-links">
                     ${modo === 'entrar' ? `
-                        <a href="#" data-modo="cadastrar">Não tem conta? <strong>Criar conta</strong></a>
+                        <a href="#" data-modo="cadastrar">Não tem conta? <b>Criar conta</b></a>
                         <a href="#" data-modo="esqueci">Esqueci minha senha</a>` : ''}
-                    ${modo !== 'entrar' ? `<a href="#" data-modo="entrar">Já tenho conta. <strong>Entrar</strong></a>` : ''}
+                    ${modo !== 'entrar' ? `<a href="#" data-modo="entrar">Já tenho conta. <b>Entrar</b></a>` : ''}
                 </div>
             </form>
         </section>`;
@@ -179,16 +224,16 @@ function telaLogin(modo = 'entrar', aviso = '') {
 function telaNovaSenha(token) {
     caixaUsuario.hidden = true;
     app.innerHTML = `
-        <section class="e-auth e-auth-single">
-            <form class="e-card e-auth-form" id="formSenha" novalidate>
-                <h2>Nova senha</h2>
-                <p class="e-muted">Escolha uma nova senha com pelo menos 8 caracteres.</p>
-                <p class="e-alert e-alert-erro" id="erroSenha" hidden></p>
-                <label class="e-field">
+        <section class="e-auth so">
+            <form class="card e-form" id="formSenha" novalidate>
+                <h2 class="grande">Nova senha</h2>
+                <p>Escolha uma nova senha com pelo menos 8 caracteres.</p>
+                <p class="e-aviso erro" id="erroSenha" hidden></p>
+                <label class="e-campo">
                     <span>Nova senha</span>
                     <input name="senha" type="password" minlength="8" autocomplete="new-password" required>
                 </label>
-                <button class="e-btn e-btn-primary e-btn-block" type="submit">Salvar senha</button>
+                <button class="btn cheio" type="submit">Salvar senha</button>
             </form>
         </section>`;
     const form = app.querySelector('#formSenha');
@@ -217,12 +262,12 @@ function telaNovaSenha(token) {
 function telaPainel() {
     const primeiroNome = (estado.usuario?.name || '').split(' ')[0];
     app.innerHTML = `
-        <section class="e-hero">
-            <span class="e-tag">Área de Estudos</span>
-            <h1 class="e-title">Olá${primeiroNome ? `, <span class="e-hl">${esc(primeiroNome)}</span>` : ''}!</h1>
-            <p class="e-lead">Escolha um estudo para começar ou continue de onde parou.</p>
+        <section class="e-topo-pagina col">
+            <span class="tag">Meus estudos</span>
+            <h1 class="titulo">Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}</h1>
+            <p class="lead">Escolha um estudo para começar ou continue de onde parou.</p>
         </section>
-        <section class="e-grid">
+        <section class="grade">
             ${estudos.map(cardEstudo).join('')}
         </section>`;
 }
@@ -230,126 +275,194 @@ function telaPainel() {
 function cardEstudo(estudo) {
     const total = totalItens(estudo);
     const disponivel = total > 0;
-    const iniciado = Boolean(estado.inscricoes[estudo.slug]);
+    const feitos = concluidos(estudo.slug).size;
     const pct = percentual(estudo);
-    const rotulo = !disponivel ? 'Em breve' : iniciado ? 'Continuar' : 'Começar';
+    const hoje = disponivel ? diaDeHoje(estudo) : 0;
+    const rotulo = !disponivel ? 'Em breve' : feitos ? 'Continuar' : 'Começar';
+    let situacao = '';
+    if (disponivel && estudo.inicio && hoje === 0) {
+        const faltam = diasEntre(hojeLocal(), paraData(estudo.inicio));
+        situacao = `Começa em ${rotuloData(paraData(estudo.inicio))} · faltam ${faltam} ${faltam === 1 ? 'dia' : 'dias'}`;
+    } else if (disponivel && hoje) {
+        situacao = `Hoje: dia ${hoje} · ${leituras(estudo.dias[hoje - 1])}`;
+    }
     return `
-        <a class="e-card e-study ${disponivel ? '' : 'is-soon'}" href="#/${esc(estudo.slug)}">
-            <div class="e-study-top">
-                <span class="e-chip">${estudo.tipo === 'plano-leitura' ? 'Plano de leitura' : 'Estudo'}</span>
-                ${disponivel ? `<span class="e-muted">${total} dias</span>` : '<span class="e-chip e-chip-soon">Em breve</span>'}
-            </div>
-            <h3>${esc(estudo.titulo)}</h3>
-            <p class="e-muted">${esc(estudo.descricao)}</p>
-            ${iniciado && disponivel ? `
-                <div class="e-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
-                    <div class="e-progress-bar" style="width:${pct}%"></div>
-                </div>
-                <span class="e-muted e-small">${concluidos(estudo.slug).size} de ${total} dias · ${pct}%</span>` : ''}
-            <span class="e-study-cta">${rotulo} →</span>
+        <a class="card e-estudo ${disponivel ? '' : 'tracejado'}" href="#/${esc(estudo.slug)}">
+            <span class="rot">${estudo.tipo === 'plano-leitura' ? 'Plano de leitura' : 'Estudo'}${disponivel ? ` · ${total} dias` : ''}</span>
+            <h3 class="grande">${esc(estudo.titulo)}</h3>
+            ${estudo.subtitulo ? `<p class="e-sub">${esc(estudo.subtitulo)}</p>` : ''}
+            <p>${esc(estudo.descricao)}</p>
+            ${situacao ? `<p class="e-situacao">${situacao}</p>` : ''}
+            ${feitos ? `
+                <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+                <p class="e-situacao">${feitos} de ${total} dias · ${pct}%</p>` : ''}
+            <span class="mais">${rotulo} →</span>
         </a>`;
 }
 
 function telaEstudo(estudo) {
     const total = totalItens(estudo);
-    const iniciado = Boolean(estado.inscricoes[estudo.slug]);
 
     if (!total) {
         app.innerHTML = `
             ${voltar()}
-            <section class="e-hero">
-                <span class="e-tag">Plano de leitura</span>
-                <h1 class="e-title">${esc(estudo.titulo)}</h1>
-                <p class="e-lead">${esc(estudo.descricao)}</p>
+            <section class="e-topo-pagina col">
+                <span class="tag">Plano de leitura</span>
+                <h1 class="titulo">${esc(estudo.titulo)}</h1>
+                <p class="lead">${esc(estudo.descricao)}</p>
             </section>
-            <div class="e-card e-empty">
-                <h3>Em breve</h3>
-                <p class="e-muted">O plano está sendo preparado pela liderança do MAG.
-                Assim que for publicado, ele aparece aqui e você já pode começar.</p>
+            <div class="card tracejado e-vazio">
+                <h3 class="grande">Em breve</h3>
+                <p>O estudo está sendo preparado pela liderança do MAG. Assim que for publicado, ele aparece aqui.</p>
             </div>`;
         return;
     }
 
-    if (!iniciado) {
-        app.innerHTML = `
-            ${voltar()}
-            <section class="e-hero">
-                <span class="e-tag">Plano de leitura · ${total} dias</span>
-                <h1 class="e-title">${esc(estudo.titulo)}</h1>
-                <p class="e-lead">${esc(estudo.descricao)}</p>
-                <button class="e-btn e-btn-primary" id="botaoComecar" type="button">Começar hoje</button>
-            </section>
-            <section class="e-days">${estudo.dias.map((d) => linhaDia(estudo, d, null, true)).join('')}</section>`;
-        app.querySelector('#botaoComecar').addEventListener('click', async (e) => {
-            e.currentTarget.disabled = true;
-            try {
-                estado.inscricoes[estudo.slug] = await api.iniciarEstudo(estudo.slug);
-                telaEstudo(estudo);
-            } catch (erro) {
-                e.currentTarget.disabled = false;
-                alertaErro(erro);
-            }
-        });
-        return;
-    }
-
     const hoje = diaDeHoje(estudo);
-    const proximo = proximoPendente(estudo);
+    const feitos = concluidos(estudo.slug);
     const pct = percentual(estudo);
-    const feitos = concluidos(estudo.slug).size;
-    const atrasados = estudo.dias.filter(
-        (d) => d.dia < hoje && !concluidos(estudo.slug).has(String(d.dia))
-    ).length;
+    const atrasados = hoje ? estudo.dias.filter((d) => d.dia < hoje && !feitos.has(String(d.dia))).length : 0;
+    const seq = sequencia(estudo);
+    const naoComecou = hoje === 0;
+    const destaque = naoComecou
+        ? proximoPendente(estudo)
+        : feitos.has(String(hoje))
+          ? proximoPendente(estudo)
+          : estudo.dias[hoje - 1];
+    const palavras = estudo.titulo.split(' ');
+    const tituloHtml = `${esc(palavras.slice(0, -1).join(' '))} <span class="o">${esc(palavras.at(-1))}</span>`;
+
+    let rotuloDestaque = 'Leitura de hoje';
+    if (naoComecou) rotuloDestaque = destaque?.dia === 1 ? 'Primeira leitura' : 'Próxima leitura';
+    else if (destaque && destaque.dia < hoje) rotuloDestaque = 'Continue daqui';
+    else if (destaque && destaque.dia > hoje) rotuloDestaque = 'Hoje já foi. Quer adiantar?';
+    const dataDestaque = destaque && dataDoDia(estudo, destaque.dia);
 
     app.innerHTML = `
         ${voltar()}
-        <section class="e-hero">
-            <span class="e-tag">Plano de leitura · Dia ${hoje} de ${total}</span>
-            <h1 class="e-title">${esc(estudo.titulo)}</h1>
-            <div class="e-stats">
-                <div><strong>${pct}%</strong><span>concluído</span></div>
-                <div><strong>${feitos}</strong><span>dias lidos</span></div>
-                <div><strong>${atrasados}</strong><span>${atrasados === 1 ? 'dia atrasado' : 'dias atrasados'}</span></div>
-            </div>
-            <div class="e-progress e-progress-lg"><div class="e-progress-bar" style="width:${pct}%"></div></div>
+        <section class="e-topo-pagina col">
+            <span class="tag">${esc(estudo.subtitulo || 'Plano de leitura')} · ${total} dias</span>
+            <h1 class="titulo">${tituloHtml}</h1>
+            ${estudo.lema ? `<p class="e-lema">${esc(estudo.lema)}</p>` : ''}
+            <p class="lead">${esc(estudo.descricao)}</p>
         </section>
-        ${proximo ? `
-        <section class="e-card e-today">
-            <span class="e-chip">${proximo.dia === hoje ? 'Leitura de hoje' : proximo.dia < hoje ? 'Continue daqui' : 'Adiantado'}</span>
-            <h2>Dia ${proximo.dia}${proximo.titulo ? ` · ${esc(proximo.titulo)}` : ''}</h2>
-            <p class="e-readings">${proximo.leituras.map(esc).join(' · ')}</p>
-            ${proximo.reflexao ? `<p class="e-muted">${esc(proximo.reflexao)}</p>` : ''}
-            <button class="e-btn e-btn-primary" type="button" data-marcar="${proximo.dia}">Marcar como lido</button>
-        </section>` : `
-        <section class="e-card e-today e-done">
-            <h2>Plano concluído! 🎉</h2>
-            <p class="e-muted">Você leu todos os ${total} dias. Que a Palavra continue marcando sua vida.</p>
-        </section>`}
-        <section class="e-days" id="listaDias">
-            ${estudo.dias.map((d) => linhaDia(estudo, d, hoje)).join('')}
-        </section>`;
+
+        <section class="e-numeros" aria-label="Resumo">
+            <div class="hora"><small class="l">${naoComecou ? 'Começa em' : 'Hoje'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : `Dia ${hoje}`}</strong></div>
+            <div class="hora"><small>Lidos</small><strong>${feitos.size}</strong></div>
+            <div class="hora"><small>Sequência</small><strong>${seq} ${seq === 1 ? 'dia' : 'dias'}</strong></div>
+            <div class="hora"><small>Atrasados</small><strong>${atrasados}</strong></div>
+        </section>
+        <div class="e-barra larga" role="progressbar" aria-label="Progresso do plano" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+        <p class="e-situacao">${pct}% do plano concluído</p>
+
+        <div class="e-colunas">
+            ${destaque ? `
+            <section class="card destaque e-hoje">
+                <span class="rot">${rotuloDestaque}${dataDestaque ? ` · ${rotuloData(dataDestaque)}` : ''}</span>
+                <p class="e-dia">Dia ${destaque.dia} de ${total}</p>
+                <h2 class="grande e-passagem">${leituras(destaque)}</h2>
+                ${destaque.titulo ? `<p class="e-sub">${esc(destaque.titulo)}</p>` : ''}
+                ${destaque.reflexao ? `<p>${esc(destaque.reflexao)}</p>` : ''}
+                <button class="btn" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>
+            </section>` : `
+            <section class="card destaque e-hoje">
+                <span class="rot">Plano concluído</span>
+                <h2 class="grande">Você leu os ${total} dias!</h2>
+                <p>Que a Palavra continue marcando a sua vida. Com quem você pode compartilhar o que aprendeu?</p>
+            </section>`}
+            ${estudo.metodo ? metodo(estudo.metodo) : ''}
+        </div>
+
+        <section class="e-dias" aria-label="Todos os dias">
+            <h2 class="e-secao-titulo">Todos os dias</h2>
+            ${listaDias(estudo, hoje, destaque)}
+        </section>
+
+        ${estudo.versiculo ? `
+        <blockquote class="e-versiculo">
+            <p>“${esc(estudo.versiculo.texto)}”</p>
+            <cite>${esc(estudo.versiculo.referencia)}</cite>
+        </blockquote>` : ''}`;
 
     app.querySelectorAll('[data-marcar]').forEach((el) =>
         el.addEventListener('click', () => alternar(estudo, el.dataset.marcar, true))
     );
-    app.querySelectorAll('.e-day input[type=checkbox]').forEach((el) =>
+    app.querySelectorAll('.e-dia-linha input[type=checkbox]').forEach((el) =>
         el.addEventListener('change', () => alternar(estudo, el.value, el.checked))
     );
-
+    app.querySelectorAll('details.e-mes').forEach((el) =>
+        el.addEventListener('toggle', () => {
+            if (el.open) mesesAbertos.add(el.dataset.mes);
+            else mesesAbertos.delete(el.dataset.mes);
+        })
+    );
 }
 
-function linhaDia(estudo, d, hoje, somenteLeitura = false) {
-    const feito = concluidos(estudo.slug).has(String(d.dia));
-    const classes = ['e-day', feito && 'is-done', d.dia === hoje && 'is-today'].filter(Boolean).join(' ');
+// meses abertos na lista (mantidos ao marcar um dia)
+const mesesAbertos = new Set();
+
+function listaDias(estudo, hoje, destaque) {
+    const feitos = concluidos(estudo.slug);
+    if (!estudo.inicio) {
+        return `<div class="e-lista">${estudo.dias.map((d) => linhaDia(d, feitos, hoje, null)).join('')}</div>`;
+    }
+    // agrupa por mês
+    const grupos = new Map();
+    for (const d of estudo.dias) {
+        const data = dataDoDia(estudo, d.dia);
+        const chave = `${data.getFullYear()}-${data.getMonth()}`;
+        if (!grupos.has(chave)) grupos.set(chave, { mes: data.getMonth(), dias: [] });
+        grupos.get(chave).dias.push({ d, data });
+    }
+    const foco = destaque?.dia ?? Math.max(hoje, 1);
+    return [...grupos.entries()]
+        .map(([chave, g]) => {
+            const lidos = g.dias.filter(({ d }) => feitos.has(String(d.dia))).length;
+            const aberto = mesesAbertos.has(chave) || g.dias.some(({ d }) => d.dia === foco);
+            if (aberto) mesesAbertos.add(chave);
+            return `
+            <details class="e-mes" data-mes="${chave}" ${aberto ? 'open' : ''}>
+                <summary>
+                    <span class="e-mes-nome">${MESES[g.mes]}</span>
+                    <span class="e-mes-conta ${lidos === g.dias.length ? 'completo' : ''}">${lidos}/${g.dias.length}</span>
+                </summary>
+                <div class="e-lista">${g.dias.map(({ d, data }) => linhaDia(d, feitos, hoje, data)).join('')}</div>
+            </details>`;
+        })
+        .join('');
+}
+
+function linhaDia(d, feitos, hoje, data) {
+    const feito = feitos.has(String(d.dia));
+    const classes = ['e-dia-linha', feito && 'feito', d.dia === hoje && 'hoje'].filter(Boolean).join(' ');
     return `
         <label class="${classes}">
-            ${somenteLeitura ? '<span class="e-day-dot"></span>' : `<input type="checkbox" value="${d.dia}" ${feito ? 'checked' : ''}>`}
-            <span class="e-day-num">Dia ${d.dia}</span>
-            <span class="e-day-body">
-                ${d.titulo ? `<strong>${esc(d.titulo)}</strong>` : ''}
-                <span>${d.leituras.map(esc).join(' · ')}</span>
-            </span>
+            <input type="checkbox" value="${d.dia}" ${feito ? 'checked' : ''} aria-label="Dia ${d.dia} lido">
+            <span class="e-quando">${data ? rotuloData(data) : `Dia ${d.dia}`}</span>
+            <span class="e-ref">${leituras(d)}${d.titulo ? ` <small>${esc(d.titulo)}</small>` : ''}</span>
+            ${d.dia === hoje ? '<span class="e-selo">Hoje</span>' : ''}
         </label>`;
+}
+
+function metodo(m) {
+    return `
+        <section class="card e-metodo">
+            <span class="rot">${esc(m.nome)}</span>
+            <p>${esc(m.resumo)}</p>
+            <ol class="e-passos">
+                ${m.passos.map((p) => `
+                <li>
+                    <span class="e-letra">${esc(p.letra)}</span>
+                    <span><b>${esc(p.nome)}</b> <small>${p.minutos} min</small><br>${esc(p.pergunta)}</span>
+                </li>`).join('')}
+            </ol>
+            ${m.discipulado ? `
+            <details class="e-discipulado">
+                <summary>Da leitura ao discipulado</summary>
+                <ol>${m.discipulado.map((q) => `<li><b>${esc(q.nome)}:</b> ${esc(q.pergunta)}</li>`).join('')}</ol>
+            </details>` : ''}
+        </section>`;
 }
 
 async function alternar(estudo, item, concluido) {
@@ -357,23 +470,30 @@ async function alternar(estudo, item, concluido) {
     const chave = String(item);
     const anterior = conjunto.has(chave);
     concluido ? conjunto.add(chave) : conjunto.delete(chave);
+    const y = window.scrollY;
     telaEstudo(estudo);
+    window.scrollTo({ top: y });
     try {
+        if (!estado.inscricoes[estudo.slug]) {
+            estado.inscricoes[estudo.slug] = await api.iniciarEstudo(estudo.slug);
+        }
         await api.marcarItem(estudo.slug, chave, concluido);
     } catch (erro) {
         anterior ? conjunto.add(chave) : conjunto.delete(chave);
         telaEstudo(estudo);
+        window.scrollTo({ top: y });
         alertaErro(erro);
     }
 }
 
 function voltar() {
-    return '<a class="e-back" href="#/">← Meus estudos</a>';
+    return '<a class="e-voltar" href="#/">← Meus estudos</a>';
 }
 
 function alertaErro(erro) {
     const aviso = document.createElement('div');
     aviso.className = 'e-toast';
+    aviso.setAttribute('role', 'alert');
     aviso.textContent = `Não foi possível salvar: ${mensagemErro(erro)}`;
     document.body.appendChild(aviso);
     setTimeout(() => aviso.remove(), 5000);
@@ -392,7 +512,7 @@ function rotear() {
 
 async function iniciarAreaLogada() {
     caixaUsuario.hidden = false;
-    nomeUsuario.textContent = estado.usuario?.name || estado.usuario?.email || '';
+    nomeUsuario.textContent = (estado.usuario?.name || estado.usuario?.email || '').split(' ')[0];
     setCarregando();
     try {
         Object.assign(estado, await api.carregarProgresso());

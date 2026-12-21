@@ -3,38 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estudos | MAGZS - Marcando a Geração</title>
-    <meta name="description" content="Área de estudos do MAGZS: planos de leitura e estudos para adolescentes e jovens da Comunidade da Graça Zona Sul.">
+    <title>Estudos • MAG Zona Sul</title>
+    <meta name="description" content="Área de estudos do MAG Zona Sul: planos de leitura e estudos para adolescentes e jovens da Comunidade da Graça Zona Sul.">
+    <meta name="theme-color" content="#09090b">
     <meta name="robots" content="noindex">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+    <link rel="icon" type="image/png" href="/assets/icons/favicon-64.png">
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 </head>
-<body>
-    <header class="e-header">
-        <div class="e-container e-header-inner">
-            <a href="/" class="e-logo">
-                <span class="e-logo-text">MAGZS</span>
-                <span class="e-logo-sub">Estudos</span>
+<body class="estudos">
+    <a class="pular" href="#app">Pular para o conteúdo</a>
+
+    <header class="topo e-topo">
+        <div class="wrap">
+            <a href="/" class="marca" aria-label="MAG Zona Sul, voltar para o site">
+                <span class="logo">
+                    <img src="/assets/img/logo/mag.svg" alt="" width="891" height="506">
+                    <span class="zs orig" aria-hidden="true"><img class="zs-orig" src="/assets/img/logo/zona-sul.svg" alt=""></span>
+                </span>
             </a>
-            <div class="e-user" id="usuario" hidden>
-                <span class="e-user-name" id="usuarioNome"></span>
-                <button class="e-btn e-btn-ghost e-btn-sm" id="botaoSair" type="button">Sair</button>
+            <span class="e-area">Estudos</span>
+            <div class="topo-acoes e-usuario" id="usuario" hidden>
+                <span class="e-nome" id="usuarioNome"></span>
+                <button class="btn pequeno borda" id="botaoSair" type="button">Sair</button>
             </div>
         </div>
     </header>
 
     <main class="e-main">
-        <div class="e-container" id="app" aria-live="polite">
-            <div class="e-loading"><span></span></div>
+        <div class="luzes" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span></div>
+        <div class="wrap e-app" id="app" aria-live="polite">
+            <div class="e-carregando"><span></span></div>
         </div>
     </main>
 
-    <footer class="e-footer">
-        <div class="e-container">
-            <p>"Lâmpada para os meus pés é a tua palavra e luz para o meu caminho." Salmos 119:105</p>
+    <footer class="e-rodape">
+        <div class="wrap">
+            <span>“Lâmpada para os meus pés é a tua palavra.” <b>Salmos 119:105</b></span>
             <a href="/">Voltar para o site</a>
         </div>
     </footer>

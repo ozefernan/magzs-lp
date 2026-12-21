@@ -1,808 +1,512 @@
 /**
- * MAGZS - Marcando a Geração
- * Main JavaScript with GSAP Animations
+ * MAG Zona Sul • Marcando a Geração
  */
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/dm-mono/latin-500.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/silkscreen/latin-400.css';
+import '@fontsource/caveat/latin-700.css';
 import './styles/main.css';
 
-// Register GSAP plugins
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ============================================
-// DOM Elements
+// Encontro: 1º e 3º sábado do mês, às 18h (horário de Brasília, UTC-3).
+// Nas semanas que intercalam (2ª e 4ª) acontecem as células.
 // ============================================
-const loader = document.getElementById('loader');
-const header = document.getElementById('header');
-const nav = document.getElementById('nav');
-const menuToggle = document.getElementById('menuToggle');
-const cursor = document.getElementById('cursor');
-const cursorDot = document.querySelector('.cursor-dot');
-const cursorOutline = document.querySelector('.cursor-outline');
-const canvas = document.getElementById('particleCanvas');
-const easterEggModal = document.getElementById('easterEggModal');
+const ENCONTRO = { diaSemana: 6, semanas: [1, 3], hora: 18, minuto: 0, duracaoMin: 180 };
+// Férias: deixe vazio enquanto a data de volta não estiver definida (o card mostra "Em férias").
+// Quando definir, coloque a data do primeiro sábado, ex.: '2027-02-06', e a contagem volta sozinha.
+const RETORNO = '';
+const FUSO_SP_MIN = -3 * 60;
 
-// ============================================
-// Loader Animation
-// ============================================
-function initLoader() {
-    const letters = document.querySelectorAll('.loader-letter');
-    const progress = document.querySelector('.loader-progress');
-    const loaderText = document.querySelector('.loader-text');
+/** É dia de MAG? (sábado da 1ª ou 3ª semana do mês) */
+const ehDiaDeMag = (d) => d.getUTCDay() === ENCONTRO.diaSemana && ENCONTRO.semanas.includes(Math.ceil(d.getUTCDate() / 7));
 
-    const tl = gsap.timeline({
-        onComplete: () => {
-            gsap.to(loader, {
-                opacity: 0,
-                duration: 0.5,
-                onComplete: () => {
-                    loader.style.display = 'none';
-                    initPageAnimations();
-                }
-            });
-        }
-    });
-
-    // Animate letters one by one
-    tl.from(letters, {
-        y: 50,
-        opacity: 0,
-        rotateX: -90,
-        stagger: 0.1,
-        duration: 0.6,
-        ease: 'back.out(1.7)'
-    })
-    .to(progress, {
-        width: '100%',
-        duration: 1.5,
-        ease: 'power2.inOut'
-    }, '-=0.3')
-    .from(loaderText, {
-        opacity: 0,
-        y: 20,
-        duration: 0.5
-    }, '-=1')
-    .to(letters, {
-        color: '#d4af37',
-        stagger: 0.05,
-        duration: 0.3
-    }, '-=0.5');
-}
-
-// ============================================
-// Page Animations
-// ============================================
-function initPageAnimations() {
-    // Hero animations
-    const heroTl = gsap.timeline();
-
-    heroTl
-        .from('.hero-badge', {
-            y: -30,
-            opacity: 0,
-            duration: 0.8,
-            ease: 'power3.out'
-        })
-        .from('.title-line', {
-            y: 100,
-            opacity: 0,
-            stagger: 0.15,
-            duration: 1,
-            ease: 'power4.out'
-        }, '-=0.4')
-        .from('.hero-description', {
-            y: 30,
-            opacity: 0,
-            duration: 0.8,
-            ease: 'power3.out'
-        }, '-=0.4')
-        .from('.hero-buttons .btn', {
-            y: 30,
-            opacity: 0,
-            stagger: 0.1,
-            duration: 0.6,
-            ease: 'power3.out'
-        }, '-=0.4')
-        .from('.hero-scroll', {
-            opacity: 0,
-            y: 20,
-            duration: 0.6
-        }, '-=0.2');
-
-    // Scroll triggered animations
-    initScrollAnimations();
-}
-
-// ============================================
-// Scroll Animations
-// ============================================
-function initScrollAnimations() {
-    // Header background on scroll
-    ScrollTrigger.create({
-        start: 'top -100',
-        onUpdate: (self) => {
-            if (self.scroll() > 100) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        }
-    });
-
-    // Section headers
-    gsap.utils.toArray('.section-header').forEach(header => {
-        gsap.from(header.children, {
-            scrollTrigger: {
-                trigger: header,
-                start: 'top 80%',
-                toggleActions: 'play none none reverse'
-            },
-            y: 50,
-            opacity: 0,
-            stagger: 0.2,
-            duration: 0.8,
-            ease: 'power3.out'
-        });
-    });
-
-    // Sobre section
-    gsap.from('.sobre-content', {
-        scrollTrigger: {
-            trigger: '.sobre-grid',
-            start: 'top 80%',
-            toggleActions: 'play none none none'
-        },
-        x: -50,
-        opacity: 0,
-        duration: 1,
-        ease: 'power3.out',
-        immediateRender: false
-    });
-
-    gsap.from('.sobre-image', {
-        scrollTrigger: {
-            trigger: '.sobre-grid',
-            start: 'top 80%',
-            toggleActions: 'play none none none'
-        },
-        x: 50,
-        opacity: 0,
-        duration: 1,
-        ease: 'power3.out',
-        immediateRender: false
-    });
-
-    // Value items
-    gsap.from('.value-item', {
-        scrollTrigger: {
-            trigger: '.sobre-values',
-            start: 'top 85%',
-            toggleActions: 'play none none none'
-        },
-        y: 30,
-        opacity: 0,
-        stagger: 0.15,
-        duration: 0.6,
-        ease: 'power3.out',
-        immediateRender: false
-    });
-
-    // Verse banner
-    gsap.from('.verse', {
-        scrollTrigger: {
-            trigger: '.verse-banner',
-            start: 'top 85%',
-            toggleActions: 'play none none none'
-        },
-        scale: 0.9,
-        opacity: 0,
-        duration: 1,
-        ease: 'power3.out',
-        immediateRender: false
-    });
-
-    // Event cards
-    gsap.from('.evento-card', {
-        scrollTrigger: {
-            trigger: '.eventos-grid',
-            start: 'top 80%',
-            toggleActions: 'play none none none'
-        },
-        y: 60,
-        opacity: 0,
-        stagger: 0.15,
-        duration: 0.8,
-        ease: 'power3.out',
-        immediateRender: false
-    });
-
-    // Ministry cards
-    gsap.from('.ministerio-card', {
-        scrollTrigger: {
-            trigger: '.ministerios-grid',
-            start: 'top 80%',
-            toggleActions: 'play none none none'
-        },
-        y: 60,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.6,
-        ease: 'power3.out',
-        immediateRender: false
-    });
-
-    // Gallery items
-    gsap.from('.galeria-item', {
-        scrollTrigger: {
-            trigger: '.galeria-grid',
-            start: 'top 80%',
-            toggleActions: 'play none none none'
-        },
-        scale: 0.8,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.6,
-        ease: 'back.out(1.7)',
-        immediateRender: false
-    });
-
-    // CTA section
-    gsap.from('.cta-content', {
-        scrollTrigger: {
-            trigger: '.cta-section',
-            start: 'top 80%',
-            toggleActions: 'play none none none'
-        },
-        y: 50,
-        opacity: 0,
-        duration: 1,
-        ease: 'power3.out',
-        immediateRender: false
-    });
-
-    // Contact section
-    gsap.from('.info-card', {
-        scrollTrigger: {
-            trigger: '.contato-grid',
-            start: 'top 80%',
-            toggleActions: 'play none none none'
-        },
-        x: -30,
-        opacity: 0,
-        stagger: 0.15,
-        duration: 0.6,
-        ease: 'power3.out',
-        immediateRender: false
-    });
-
-    gsap.from('.contato-form', {
-        scrollTrigger: {
-            trigger: '.contato-grid',
-            start: 'top 80%',
-            toggleActions: 'play none none none'
-        },
-        x: 30,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        immediateRender: false
-    });
-
-    // Parallax effects
-    gsap.to('.image-decoration', {
-        scrollTrigger: {
-            trigger: '.sobre-image',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1
-        },
-        y: -50,
-        rotation: 10
-    });
-}
-
-// ============================================
-// Custom Cursor
-// ============================================
-function initCursor() {
-    if (!cursor || window.innerWidth < 1024) return;
-
-    let mouseX = 0, mouseY = 0;
-    let cursorX = 0, cursorY = 0;
-
-    document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-    });
-
-    // Smooth cursor follow
-    gsap.ticker.add(() => {
-        cursorX += (mouseX - cursorX) * 0.2;
-        cursorY += (mouseY - cursorY) * 0.2;
-
-        gsap.set(cursorDot, { x: mouseX, y: mouseY });
-        gsap.set(cursorOutline, { x: cursorX, y: cursorY });
-    });
-
-    // Hover effects
-    document.querySelectorAll('a, button, [data-magnetic]').forEach(el => {
-        el.addEventListener('mouseenter', () => {
-            gsap.to(cursorOutline, { scale: 1.5, duration: 0.3 });
-            gsap.to(cursorDot, { scale: 0.5, duration: 0.3 });
-        });
-
-        el.addEventListener('mouseleave', () => {
-            gsap.to(cursorOutline, { scale: 1, duration: 0.3 });
-            gsap.to(cursorDot, { scale: 1, duration: 0.3 });
-        });
-    });
-}
-
-// ============================================
-// Magnetic Effect
-// ============================================
-function initMagnetic() {
-    document.querySelectorAll('[data-magnetic]').forEach(el => {
-        el.addEventListener('mousemove', (e) => {
-            const rect = el.getBoundingClientRect();
-            const x = e.clientX - rect.left - rect.width / 2;
-            const y = e.clientY - rect.top - rect.height / 2;
-
-            gsap.to(el, {
-                x: x * 0.3,
-                y: y * 0.3,
-                duration: 0.3,
-                ease: 'power2.out'
-            });
-        });
-
-        el.addEventListener('mouseleave', () => {
-            gsap.to(el, {
-                x: 0,
-                y: 0,
-                duration: 0.5,
-                ease: 'elastic.out(1, 0.5)'
-            });
-        });
-    });
-}
-
-// ============================================
-// Tilt Effect
-// ============================================
-function initTilt() {
-    document.querySelectorAll('[data-tilt]').forEach(el => {
-        const maxTilt = el.dataset.tiltMax || 10;
-
-        el.addEventListener('mousemove', (e) => {
-            const rect = el.getBoundingClientRect();
-            const x = (e.clientX - rect.left) / rect.width;
-            const y = (e.clientY - rect.top) / rect.height;
-
-            const tiltX = (y - 0.5) * maxTilt;
-            const tiltY = (x - 0.5) * -maxTilt;
-
-            gsap.to(el, {
-                rotateX: tiltX,
-                rotateY: tiltY,
-                transformPerspective: 1000,
-                duration: 0.3,
-                ease: 'power2.out'
-            });
-        });
-
-        el.addEventListener('mouseleave', () => {
-            gsap.to(el, {
-                rotateX: 0,
-                rotateY: 0,
-                duration: 0.5,
-                ease: 'power2.out'
-            });
-        });
-    });
-}
-
-// ============================================
-// Particle Canvas
-// ============================================
-function initParticles() {
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    const particleCount = 60;
-
-    function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+/** Próximo encontro (ou o que está acontecendo agora) como Date em UTC. */
+function proximoEncontro(agora = new Date()) {
+    // "agora" no relógio de São Paulo, representado em UTC
+    const sp = new Date(agora.getTime() + FUSO_SP_MIN * 60000);
+    const alvo = new Date(Date.UTC(sp.getUTCFullYear(), sp.getUTCMonth(), sp.getUTCDate(), ENCONTRO.hora, ENCONTRO.minuto));
+    // anda dia a dia até o próximo sábado de MAG que ainda não terminou
+    while (!ehDiaDeMag(alvo) || alvo.getTime() + ENCONTRO.duracaoMin * 60000 <= sp.getTime()) {
+        alvo.setUTCDate(alvo.getUTCDate() + 1);
     }
+    // volta para UTC real
+    return { inicio: new Date(alvo.getTime() - FUSO_SP_MIN * 60000), sp: alvo };
+}
 
-    class Particle {
-        constructor() {
-            this.reset();
+function initContagem() {
+    const box = document.getElementById('contagem');
+    const rotulo = document.getElementById('proximoData');
+    if (!box || !rotulo || !RETORNO) return; // sem data de volta: fica o aviso de férias
+    const retorno = new Date(`${RETORNO}T00:00:00-03:00`);
+    document.getElementById('ferias')?.remove();
+    box.hidden = false;
+    document.getElementById('proximoRot').textContent = 'Próximo MAG';
+    document.getElementById('proximoTxt').textContent = 'CG Zona Sul • Rua Moreira e Costa, Ipiranga';
+    const btn = document.getElementById('proximoBtn');
+    btn.textContent = 'Como chegar';
+    btn.href = 'https://www.google.com/maps/search/?api=1&query=Comunidade%20da%20Gra%C3%A7a%20Zona%20Sul%2C%20Rua%20Moreira%20e%20Costa%2C%20Ipiranga%2C%20S%C3%A3o%20Paulo';
+    const original = box.innerHTML;
+    const campo = (c) => box.querySelector(`[data-c="${c}"]`);
+    const dois = (n) => String(n).padStart(2, '0');
+
+    const atualizar = () => {
+        const agora = new Date();
+        const { inicio, sp } = proximoEncontro(agora < retorno ? retorno : agora);
+        rotulo.textContent = `Sábado ${dois(sp.getUTCDate())}/${dois(sp.getUTCMonth() + 1)} • 18h`;
+        const resta = Math.max(0, inicio.getTime() - agora.getTime());
+        if (resta === 0) {
+            box.innerHTML = '<div class="hora" style="flex:1"><small class="l">AGORA</small><strong>ACONTECENDO!</strong></div>';
+            return;
         }
-
-        reset() {
-            this.x = Math.random() * canvas.width;
-            this.y = Math.random() * canvas.height;
-            this.size = Math.random() * 3 + 1;
-            this.speedX = (Math.random() - 0.5) * 0.5;
-            this.speedY = (Math.random() - 0.5) * 0.5;
-            this.opacity = Math.random() * 0.5 + 0.1;
-        }
-
-        update() {
-            this.x += this.speedX;
-            this.y += this.speedY;
-
-            if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-            if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-        }
-
-        draw() {
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
-            ctx.fill();
-        }
-    }
-
-    function init() {
-        particles = [];
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-    }
-
-    function animate() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        particles.forEach(particle => {
-            particle.update();
-            particle.draw();
-        });
-
-        // Draw connections
-        particles.forEach((a, i) => {
-            particles.slice(i + 1).forEach(b => {
-                const dx = a.x - b.x;
-                const dy = a.y - b.y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-
-                if (dist < 150) {
-                    ctx.beginPath();
-                    ctx.moveTo(a.x, a.y);
-                    ctx.lineTo(b.x, b.y);
-                    ctx.strokeStyle = `rgba(212, 175, 55, ${0.1 * (1 - dist / 150)})`;
-                    ctx.stroke();
-                }
-            });
-        });
-
-        requestAnimationFrame(animate);
-    }
-
-    resize();
-    init();
-    animate();
-
-    window.addEventListener('resize', () => {
-        resize();
-        init();
-    });
+        if (!campo('d')) box.innerHTML = original;
+        const min = Math.floor(resta / 60000);
+        campo('d').textContent = dois(Math.floor(min / 1440));
+        campo('h').textContent = dois(Math.floor((min % 1440) / 60));
+        campo('m').textContent = dois(min % 60);
+    };
+    atualizar();
+    setInterval(atualizar, 30000);
 }
 
 // ============================================
-// Mobile Menu
+// Animações (referências: Dunamis, Elevation Rhythm, Lagoinha, Bethel)
+// Tudo desliga com "reduzir movimento".
 // ============================================
-function initMobileMenu() {
-    if (!menuToggle) return;
+const ehPonteiroFino = window.matchMedia('(pointer: fine)').matches;
 
-    menuToggle.addEventListener('click', () => {
-        nav.classList.toggle('mobile-open');
-        menuToggle.classList.toggle('active');
-        document.body.style.overflow = nav.classList.contains('mobile-open') ? 'hidden' : '';
-
-        if (nav.classList.contains('mobile-open')) {
-            gsap.from('.nav-link', {
-                y: 30,
-                opacity: 0,
+/** Títulos sobem linha a linha por trás de uma máscara. */
+function initTitulos() {
+    gsap.utils.toArray('.dividir:not([data-intro])').forEach((el) => {
+        const intro = false;
+        SplitText.create(el, {
+            type: 'lines',
+            mask: 'lines',
+            linesClass: 'linha-txt',
+            autoSplit: true,
+            onSplit: (self) => gsap.from(self.lines, {
+                yPercent: 110,
+                duration: intro ? 1 : 0.9,
                 stagger: 0.1,
-                duration: 0.5,
-                ease: 'power3.out'
-            });
+                ease: 'expo.out',
+                delay: intro ? 0.1 : 0,
+                scrollTrigger: intro ? undefined : { trigger: el, start: 'top 85%', once: true },
+            }),
+        });
+    });
+}
+
+/** Entrada do site: as luzes acendem, o título sobe, o resto chega e o topo aparece por último. */
+function initEntrada() {
+    const raiz = document.documentElement;
+    const titulo = document.querySelector('.hero .titulo');
+    const linhas = titulo ? SplitText.create(titulo, { type: 'lines', mask: 'lines', linesClass: 'linha-txt' }).lines : [];
+    const cortina = document.getElementById('abertura');
+    const comAbertura = cortina && !location.hash; // roda em todo carregamento (F5 também), menos ao abrir direto numa seção
+    gsap.set(linhas, { yPercent: 110 });
+    gsap.set('.entra', { opacity: 0, y: 24 });
+    gsap.set(['.topo .wrap', '.faixa'], { opacity: 0 });
+    gsap.set('.mag-fundo', { opacity: 0, yPercent: 10 });
+    gsap.set('.topo .wrap', { y: comAbertura ? 0 : -16 });
+    if (!comAbertura) cortina?.remove();
+    else cortina.style.display = 'grid';
+    raiz.classList.remove('intro');
+
+    const site = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
+        .from('.hero .luz', { opacity: 0, '--s': 0.6, duration: 2.2, stagger: 0.15, ease: 'power2.out' }, 0)
+        .to(linhas, { yPercent: 0, duration: 1.3, stagger: 0.14, ease: 'expo.out' }, 0.25)
+        .to('.entra', { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.7)
+        .to('.mag-fundo', { opacity: 1, yPercent: 0, duration: 2.4, ease: 'expo.out' }, 0.5)
+        .to('.faixa', { opacity: 1, duration: 1 }, 1.2);
+
+    if (!comAbertura) {
+        site.to('.topo .wrap', { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out', clearProps: 'transform,opacity' }, 1.05)
+            .from('.nav .link', { opacity: 0, y: -6, duration: 0.8, stagger: 0.06 }, 1.2)
+            .play();
+        return;
+    }
+
+    // Abertura (em todo carregamento): logo no meio, "zona sul" trocando de fonte, logo voa pro topo
+    const logo = cortina.querySelector('.logo');
+    const zs = cortina.querySelector('.zs');
+    const zsTxt = zs.querySelector('.zs-txt');
+    const alvo = document.querySelector('.topo .logo');
+    ajustarZS(zs, ZS_FONTES[0]);
+    gsap.set(alvo, { opacity: 0 });
+    const tl = gsap.timeline();
+    // 1) o "mag" aparece com calma e fica um tempo parado no meio
+    tl.from(logo, { opacity: 0, scale: 0.94, y: 12, filter: 'blur(8px)', duration: 1.1, ease: 'power3.out', transformOrigin: '50% 50%', clearProps: 'filter' });
+    // espera as fontes do "zona sul" (carregam enquanto o logo aparece)
+    tl.add(() => { tl.pause(); carregarFontesZS().then(() => tl.resume()); }, 1.6);
+    // 2) o "zona sul" passa pelas fontes e volta pra original
+    [...ZS_FONTES.slice(1), ZS_FONTES[0]].forEach((f, k) => {
+        tl.to(zs, { scaleY: 0.15, duration: 0.08, ease: 'power2.in' }, 1.65 + k * 0.26)
+            .add(() => ajustarZS(zs, f))
+            .to(zs, { scaleY: 1, duration: 0.14, ease: 'back.out(3)' });
+    });
+    // 3) segura o logo completo e voa pro topo
+    tl.add(() => {
+        // FLIP: do meio da tela até o lugar do logo no topo
+        const de = logo.getBoundingClientRect();
+        const para = alvo.getBoundingClientRect();
+        gsap.set(logo, { transformOrigin: '0 0' });
+        gsap.to(logo, {
+            x: `+=${para.left - de.left}`,
+            y: `+=${para.top - de.top}`,
+            scale: para.height / de.height,
+            duration: 1.1,
+            ease: 'expo.inOut',
+        });
+        gsap.to(cortina, { backgroundColor: 'rgba(9, 9, 11, 0)', duration: 1.1, ease: 'power2.inOut' });
+        site.play(0);
+        gsap.to('.topo .wrap', { opacity: 1, duration: 0.6, delay: 0.75, ease: 'power2.out', clearProps: 'transform,opacity' });
+        gsap.delayedCall(1.12, () => { gsap.set(alvo, { opacity: 1 }); cortina.remove(); });
+    }, '+=0.7');
+}
+
+function initReveal() {
+    // os itens já começam escondidos (CSS .js-rev .rev), assim não aparecem antes da animação
+    gsap.set('.rev', { y: 36, opacity: 0 });
+    ScrollTrigger.batch('.rev', {
+        start: 'top 88%',
+        once: true,
+        onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }),
+    });
+}
+
+/** Faixas correndo: aceleram com a rolagem e invertem o sentido ao subir. */
+function initFaixas() {
+    const trilhos = [...document.querySelectorAll('.faixa-trilho, .gigante-trilho')];
+    if (!trilhos.length) return;
+    // cada metade do trilho precisa ser mais larga que a tela, senão sobra um vão no fim do texto
+    trilhos.forEach((t) => {
+        const original = [...t.children];
+        while (t.scrollWidth < window.innerWidth * 2 + 400 && t.children.length < 40) {
+            original.forEach((c) => t.append(c.cloneNode(true)));
         }
     });
-
-    // Close menu on link click
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-            nav.classList.remove('mobile-open');
-            menuToggle.classList.remove('active');
-            document.body.style.overflow = '';
-        });
+    document.documentElement.classList.add('js-faixa');
+    let sentido = 1;
+    const tweens = trilhos.map((t, i) => {
+        const tw = gsap.to(t, { xPercent: -50, duration: t.classList.contains('gigante-trilho') ? 40 : 50, ease: 'none', repeat: -1 });
+        tw.totalTime(tw.duration() * 100 + i * 7); // margem para poder voltar
+        return tw;
     });
-}
-
-// ============================================
-// Smooth Scroll
-// ============================================
-function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const target = document.querySelector(link.getAttribute('href'));
-
-            if (target) {
-                const headerHeight = header.offsetHeight;
-                const targetPosition = target.offsetTop - headerHeight;
-
-                gsap.to(window, {
-                    scrollTo: { y: targetPosition, autoKill: false },
-                    duration: 1,
-                    ease: 'power3.inOut'
-                });
-            }
-        });
-    });
-}
-
-// ============================================
-// Active Nav Link
-// ============================================
-function initActiveNav() {
-    const sections = document.querySelectorAll('section[id]');
-
     ScrollTrigger.create({
-        trigger: 'body',
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: () => {
-            let current = '';
-            const scrollY = window.scrollY + 200;
-
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop;
-                const sectionHeight = section.offsetHeight;
-
-                if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-                    current = section.getAttribute('id');
-                }
+        onUpdate: (self) => {
+            sentido = self.direction;
+            const extra = Math.min(Math.abs(self.getVelocity()) / 250, 6);
+            tweens.forEach((tw) => {
+                tw.timeScale(sentido * (1 + extra));
+                gsap.to(tw, { timeScale: sentido, duration: 0.8, ease: 'power2.out', overwrite: true });
             });
+        },
+    });
+}
 
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === `#${current}`) {
-                    link.classList.add('active');
-                }
+/** Luzes: seguem o mouse no topo e andam em paralaxe com a rolagem. */
+function initLuzes() {
+    // MAG gigante do topo: sobe mais devagar que a página ao rolar
+    const mag = document.querySelector('.mag-fundo');
+    if (mag) gsap.to(mag, { y: 160, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.utils.toArray('.com-luz').forEach((secao) => {
+        secao.querySelectorAll('.luz').forEach((luz, i) => {
+            gsap.fromTo(luz, { '--sy': `${-60 - i * 30}px` }, {
+                '--sy': `${60 + i * 30}px`,
+                ease: 'none',
+                scrollTrigger: { trigger: secao, start: 'top bottom', end: 'bottom top', scrub: true },
             });
+        });
+    });
+    if (!ehPonteiroFino) return;
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    const luzes = [...hero.querySelectorAll('.luz')].map((luz, i) => ({
+        f: [60, -45, 35][i] || 30,
+        x: gsap.quickTo(luz, '--px', { duration: 1.4, ease: 'power3.out', unit: 'px' }),
+        y: gsap.quickTo(luz, '--py', { duration: 1.4, ease: 'power3.out', unit: 'px' }),
+    }));
+    hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        luzes.forEach((l) => { l.x(nx * l.f * 2); l.y(ny * l.f * 2); });
+    });
+}
+
+/** Versículo acende palavra por palavra conforme rola. */
+function initVersiculo() {
+    const p = document.querySelector('.palavras');
+    if (!p) return;
+    const split = SplitText.create(p, { type: 'words', wordsClass: 'w' });
+    gsap.fromTo(split.words, { opacity: 0.25 }, {
+        opacity: 1,
+        stagger: 0.1,
+        ease: 'none',
+        scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 45%', scrub: true },
+    });
+}
+
+/** Arte do acamp abre como uma janela (clip) e a imagem desacelera. */
+function initAcamp() {
+    const fig = document.querySelector('.acamp-arte');
+    if (!fig) return;
+    const img = fig.querySelector('img');
+    // entrada única e suave (só transform/opacity, sem clip-path no scroll)
+    gsap.set(fig, { opacity: 0, y: 60, scale: 0.92, rotate: -2 });
+    gsap.set(img, { scale: 1.18 });
+    ScrollTrigger.create({
+        trigger: fig,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => {
+            gsap.to(fig, { opacity: 1, y: 0, scale: 1, rotate: 0, duration: 1.3, ease: 'expo.out' });
+            gsap.to(img, { scale: 1, duration: 1.8, ease: 'expo.out' });
+        },
+    });
+    // passar o mouse no "Reviver" (ou na arte) acende a seção e inclina a arte
+    const secao = fig.closest('section');
+    const btn = secao.querySelector('.reviver');
+    if (ehPonteiroFino && btn) {
+        const liga = () => { secao.classList.add('ativo'); gsap.to(fig, { rotate: 2, scale: 1.03, duration: 0.8, ease: 'power3.out', overwrite: 'auto' }); };
+        const desliga = () => { secao.classList.remove('ativo'); gsap.to(fig, { rotate: 0, scale: 1, duration: 0.8, ease: 'power3.out', overwrite: 'auto' }); };
+        [btn, fig].forEach((el) => { el.addEventListener('pointerenter', liga); el.addEventListener('pointerleave', desliga); });
+    }
+    // flutua de leve com a rolagem
+    gsap.to(fig, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: fig.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
+}
+
+/** Botões magnéticos (só com mouse). */
+function initIma() {
+    if (!ehPonteiroFino) return;
+    document.querySelectorAll('.ima').forEach((el) => {
+        // o retorno elástico (overwrite) mata os quickTo, então eles são recriados a cada entrada
+        let x, y;
+        const cria = () => {
+            x = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
+            y = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+        };
+        cria();
+        el.addEventListener('pointerenter', cria);
+        el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            x((e.clientX - r.left - r.width / 2) * 0.25);
+            y((e.clientY - r.top - r.height / 2) * 0.35);
+        });
+        el.addEventListener('pointerleave', () => {
+            gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)', overwrite: true });
+        });
+    });
+}
+
+function initAnimacoes() {
+    if (reduzirMovimento) return;
+    document.documentElement.classList.add('js-rev');
+    // não espera as fontes do "zona sul": a abertura começa já e carrega elas no meio
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+        initTitulos();
+        initEntrada();
+        initReveal();
+        initFaixas();
+        initLuzes();
+        initVersiculo();
+        initAcamp();
+        initIma();
+        ScrollTrigger.refresh();
+    });
+}
+
+// ============================================
+// Topo: barra flutuante, "Zona Sul" vivo e indicador do menu
+// ============================================
+
+/**
+ * "zona sul" fica no lugar de sempre do logo, em branco, e troca de fonte com uma mexidinha.
+ * Cada temporada pode trocar a lista de fontes (ZS_FONTES) ou pôr um GIF em data-zs-gif no <header>.
+ */
+const ZS_FONTES = [
+    { orig: true }, // o "zona sul" original do logo (vetor)
+    { family: '"DM Sans Variable", "DM Sans", sans-serif', weight: 700, style: 'normal' },
+    { family: '"Instrument Serif", serif', weight: 400, style: 'italic' },
+    { family: '"Unbounded Variable", "Unbounded", sans-serif', weight: 800, style: 'normal' },
+    { family: '"Caveat", cursive', weight: 700, style: 'normal' },
+    { family: '"DM Mono", monospace', weight: 500, style: 'normal' },
+    { family: '"Silkscreen", monospace', weight: 400, style: 'normal' },
+];
+
+/** Aplica uma fonte ao "zona sul" e ajusta o tamanho pra caber no mesmo espaço do original. */
+function ajustarZS(zs, f) {
+    zs.classList.toggle('orig', !!f.orig);
+    if (f.orig) return;
+    const txt = zs.querySelector('.zs-txt');
+    txt.style.fontFamily = f.family;
+    txt.style.fontWeight = f.weight;
+    txt.style.fontStyle = f.style;
+    txt.style.fontSize = '100px';
+    const w = txt.offsetWidth;
+    const h = txt.offsetHeight;
+    const tam = Math.min((100 * zs.clientWidth) / w, (100 * zs.clientHeight * 1.5) / h);
+    txt.style.fontSize = `${tam.toFixed(2)}px`;
+}
+
+const carregarFontesZS = () => Promise.all(ZS_FONTES.filter((f) => !f.orig).map((f) => document.fonts.load(`${f.style} ${f.weight} 20px ${f.family}`).catch(() => {})));
+
+function initZonaSul() {
+    const abertura = document.documentElement.classList.contains('intro') && !location.hash;
+    const zs = document.querySelector('.topo .zs');
+    if (!zs) return;
+    const gif = document.getElementById('topo')?.dataset.zsGif;
+    if (gif) {
+        const img = new Image();
+        img.src = gif;
+        img.alt = '';
+        zs.appendChild(img);
+        zs.classList.add('tem-gif');
+        return;
+    }
+    const txt = zs.querySelector('.zs-txt');
+    const aplicar = (f) => ajustarZS(zs, f);
+    carregarFontesZS().then(() => {
+        aplicar(ZS_FONTES[0]);
+        if (reduzirMovimento) return;
+        let i = 0;
+        const trocar = () => {
+            i = (i + 1) % ZS_FONTES.length;
+            gsap.timeline()
+                .to(zs, { scaleY: 0.1, scaleX: 1.15, duration: 0.12, ease: 'power2.in' })
+                .add(() => aplicar(ZS_FONTES[i]))
+                .to(zs, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' })
+                .fromTo(zs, { rotation: gsap.utils.random(-7, 7) }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' }, '<');
+        };
+        gsap.delayedCall(abertura ? 4.5 : 2, function loop() { trocar(); gsap.delayedCall(2.2, loop); });
+        window.addEventListener('resize', () => aplicar(ZS_FONTES[i]));
+    });
+}
+
+function initTopo() {
+    const topo = document.getElementById('topo');
+    if (!topo) return;
+    const nav = document.getElementById('nav');
+    // No topo da página a barra fica no lugar dela e rola junto com a página.
+    // Depois, ela só aparece quando a pessoa rola pra cima, e some de novo ao descer.
+    // Ao voltar até o começo, ela encaixa de volta na posição inicial.
+    let ultimo = window.scrollY;
+    let subiu = 0;
+    const limite = () => topo.offsetHeight + 40;
+    window.addEventListener('scroll', () => {
+        const y = Math.max(0, window.scrollY);
+        const menuAberto = nav && nav.classList.contains('aberto');
+        const subindo = y < ultimo;
+        if (menuAberto) { ultimo = y; return; }
+        if (!topo.classList.contains('fixo')) {
+            if (subindo) subiu += ultimo - y;
+            if (y > limite() && subindo && subiu > 60) {
+                topo.classList.add('fixo');
+                topo.getBoundingClientRect(); // garante a transição de entrada
+                topo.classList.add('visivel');
+            }
+        } else if (y <= 2) {
+            topo.classList.remove('fixo', 'visivel'); // encaixa no lugar
+        } else if (subindo) {
+            subiu += ultimo - y;
+            if (subiu > 60) topo.classList.add('visivel'); // só depois de subir um pouco
+        } else if (!subindo && y - ultimo > 2) {
+            subiu = 0;
+            topo.classList.remove('visivel');
+            if (y <= limite()) topo.classList.remove('fixo');
         }
-    });
+        if (!subindo) subiu = 0;
+        topo.classList.toggle('rolado', y > 40);
+        ultimo = y;
+    }, { passive: true });
+
+    // indicador que desliza atrás do link (desktop)
+    const ind = nav?.querySelector('.nav-ind');
+    if (!ind || !window.matchMedia('(min-width: 861px)').matches) return;
+    const mover = (link) => {
+        if (!link) return gsap.to(ind, { opacity: 0, duration: 0.25 });
+        gsap.to(ind, { x: link.offsetLeft, width: link.offsetWidth, opacity: 1, duration: reduzirMovimento ? 0 : 0.45, ease: 'expo.out' });
+    };
+    nav.querySelectorAll('.link').forEach((l) => l.addEventListener('pointerenter', () => mover(l)));
+    nav.addEventListener('pointerleave', () => mover(nav.querySelector('.link.ativo')));
+    new MutationObserver(() => {
+        if (!nav.matches(':hover')) mover(nav.querySelector('.link.ativo'));
+    }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
 }
 
 // ============================================
-// Form Handling
+// Menu
 // ============================================
-function initForm() {
-    const form = document.getElementById('contactForm');
-    if (!form) return;
+function initMenu() {
+    const nav = document.getElementById('nav');
+    const botao = document.getElementById('menuToggle');
+    if (!nav || !botao) return;
+    const definir = (aberto) => {
+        nav.classList.toggle('aberto', aberto);
+        botao.setAttribute('aria-expanded', String(aberto));
+        botao.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+        document.body.classList.toggle('travado', aberto);
+        if (aberto && !reduzirMovimento) gsap.from('.nav .link', { y: 40, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out', clearProps: 'all' });
+    };
+    botao.addEventListener('click', () => definir(!nav.classList.contains('aberto')));
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => definir(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') definir(false); });
+}
 
-    const phoneInput = document.getElementById('telefone');
-
-    // Phone mask
-    if (phoneInput) {
-        phoneInput.addEventListener('input', (e) => {
-            let value = e.target.value.replace(/\D/g, '');
-            if (value.length > 11) value = value.slice(0, 11);
-
-            if (value.length > 2) {
-                value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
-            }
-            if (value.length > 10) {
-                value = `${value.slice(0, 10)}-${value.slice(10)}`;
-            }
-
-            e.target.value = value;
+function initNavAtiva() {
+    const links = [...document.querySelectorAll('.nav .link[href^="#"]')];
+    const secoes = links.map((l) => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+    const obs = new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => {
+            if (!e.isIntersecting) return;
+            links.forEach((l) => l.classList.toggle('ativo', l.getAttribute('href') === '#' + e.target.id));
         });
-    }
-
-    // Form submit
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-
-        const btn = form.querySelector('button[type="submit"]');
-        const originalHTML = btn.innerHTML;
-
-        // Success animation
-        gsap.to(btn, {
-            scale: 0.95,
-            duration: 0.1,
-            yoyo: true,
-            repeat: 1,
-            onComplete: () => {
-                btn.innerHTML = `
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    Mensagem Enviada!
-                `;
-                btn.disabled = true;
-                btn.style.background = '#10b981';
-
-                // Confetti effect
-                createConfetti();
-
-                setTimeout(() => {
-                    form.reset();
-                    btn.innerHTML = originalHTML;
-                    btn.disabled = false;
-                    btn.style.background = '';
-                }, 3000);
-            }
-        });
-    });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    secoes.forEach((s) => obs.observe(s));
 }
 
 // ============================================
-// Confetti Effect
+// Easter egg: Konami Code
 // ============================================
-function createConfetti() {
-    const colors = ['#d4af37', '#ffffff', '#10b981'];
-
-    for (let i = 0; i < 50; i++) {
-        const confetti = document.createElement('div');
-        confetti.style.cssText = `
-            position: fixed;
-            width: 10px;
-            height: 10px;
-            background: ${colors[Math.floor(Math.random() * colors.length)]};
-            left: ${Math.random() * 100}vw;
-            top: -20px;
-            pointer-events: none;
-            z-index: 9999;
-            border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
-        `;
-        document.body.appendChild(confetti);
-
-        gsap.to(confetti, {
-            y: window.innerHeight + 100,
-            x: (Math.random() - 0.5) * 200,
-            rotation: Math.random() * 720,
-            duration: Math.random() * 2 + 2,
-            ease: 'power1.out',
-            onComplete: () => confetti.remove()
-        });
-    }
-}
-
-// ============================================
-// Konami Code Easter Egg
-// ============================================
-function initKonamiCode() {
-    const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-    let konamiIndex = 0;
-
+function initEaster() {
+    const modal = document.getElementById('easter');
+    const fechar = document.getElementById('easterFechar');
+    if (!modal || !fechar) return;
+    const codigo = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let i = 0;
+    const abrir = () => {
+        modal.hidden = false;
+        fechar.focus();
+        if (!reduzirMovimento) gsap.from('.easter-box', { scale: 0.8, opacity: 0, duration: 0.4, ease: 'back.out(2)' });
+    };
+    const sair = () => { modal.hidden = true; };
     document.addEventListener('keydown', (e) => {
-        if (e.key === konamiCode[konamiIndex]) {
-            konamiIndex++;
-            if (konamiIndex === konamiCode.length) {
-                activateEasterEgg();
-                konamiIndex = 0;
-            }
-        } else {
-            konamiIndex = 0;
-        }
+        if (e.key === 'Escape' && !modal.hidden) return sair();
+        i = e.key.toLowerCase() === codigo[i].toLowerCase() ? i + 1 : (e.key === codigo[0] ? 1 : 0);
+        if (i === codigo.length) { i = 0; abrir(); }
     });
+    fechar.addEventListener('click', sair);
+    modal.addEventListener('click', (e) => { if (e.target === modal) sair(); });
 }
 
-function activateEasterEgg() {
-    if (!easterEggModal) return;
-
-    easterEggModal.style.display = 'flex';
-
-    gsap.from('.easter-egg-content', {
-        scale: 0,
-        rotation: 360,
-        duration: 0.8,
-        ease: 'back.out(1.7)'
-    });
-
-    // Rainbow text effect
-    const text = document.querySelector('.easter-egg-text');
-    if (text) {
-        gsap.to(text, {
-            backgroundPosition: '200% center',
-            duration: 2,
-            repeat: -1,
-            ease: 'linear'
-        });
-    }
-
-    createConfetti();
-}
-
-window.closeEasterEgg = function() {
-    gsap.to('.easter-egg-content', {
-        scale: 0,
-        duration: 0.3,
-        onComplete: () => {
-            easterEggModal.style.display = 'none';
-        }
-    });
-};
-
-// ============================================
-// Secret Click Easter Egg
-// ============================================
-function initSecretClick() {
-    const trigger = document.getElementById('easterEgg');
-    if (!trigger) return;
-
-    let clickCount = 0;
-
-    trigger.addEventListener('click', () => {
-        clickCount++;
-        if (clickCount >= 5) {
-            activateEasterEgg();
-            clickCount = 0;
-        }
-    });
-}
-
-// ============================================
-// Text Scramble Effect (on hover)
-// ============================================
-function initTextScramble() {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-
-    document.querySelectorAll('.logo-text').forEach(el => {
-        const originalText = el.textContent;
-
-        el.addEventListener('mouseenter', () => {
-            let iteration = 0;
-
-            const interval = setInterval(() => {
-                el.textContent = originalText
-                    .split('')
-                    .map((char, i) => {
-                        if (i < iteration) return originalText[i];
-                        return chars[Math.floor(Math.random() * chars.length)];
-                    })
-                    .join('');
-
-                iteration += 1/3;
-
-                if (iteration >= originalText.length) {
-                    clearInterval(interval);
-                    el.textContent = originalText;
-                }
-            }, 30);
-        });
-    });
-}
-
-// ============================================
-// Initialize Everything
-// ============================================
 document.addEventListener('DOMContentLoaded', () => {
-    // Start loader
-    initLoader();
-
-    // Initialize features
-    initCursor();
-    initMagnetic();
-    initTilt();
-    initParticles();
-    initMobileMenu();
-    initActiveNav();
-    initForm();
-    initKonamiCode();
-    initSecretClick();
-    initTextScramble();
+    const ano = document.getElementById('ano');
+    if (ano) ano.textContent = String(new Date().getFullYear());
+    initZonaSul();
+    initTopo();
+    initAnimacoes();
+    initMenu();
+    initNavAtiva();
+    initContagem();
+    initEaster();
 });
-
-// Make cursor visible
-if (window.innerWidth >= 1024) {
-    document.body.style.cursor = 'none';
-}

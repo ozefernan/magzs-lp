@@ -1,8 +1,8 @@
-import planoLeituraBiblia from './plano-leitura-biblia.js';
+import diasComJesus2027 from './365-dias-com-jesus-2027.js';
 
 // Catálogo de estudos da área logada. Para criar um novo estudo, crie um
 // arquivo nesta pasta seguindo o formato do plano de leitura e adicione-o aqui.
-export const estudos = [planoLeituraBiblia];
+export const estudos = [diasComJesus2027];
 
 export function buscarEstudo(slug) {
     return estudos.find((e) => e.slug === slug);
