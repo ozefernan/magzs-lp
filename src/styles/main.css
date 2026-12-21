@@ -165,7 +165,9 @@ main { counter-reset: secao; }
 
 /* hero */
 .hero { border-bottom: 1px solid var(--linha2); }
-#particleCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.mag-fundo { position: absolute; right: -3vw; bottom: -7vw; z-index: 0; pointer-events: none; user-select: none; font-family: var(--display); font-weight: 800; font-size: 34vw; line-height: .8; letter-spacing: -.04em; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--destaque) 30%, transparent); }
+.hero .luz.l3 { display: none; }
+.hero .luz.l1 { opacity: .6; }
 .hero .wrap { position: relative; z-index: 1; display: grid; gap: 36px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: center; padding-top: 128px; padding-bottom: 72px; min-height: calc(100vh - 52px); }
 .hero-txt { display: flex; flex-direction: column; gap: 22px; min-width: 0; container-type: inline-size; }
 .hero .titulo { font-size: min(80px, 12cqi); line-height: 1; }
@@ -173,7 +175,7 @@ main { counter-reset: secao; }
 .hero-card-txt { color: var(--fraco) !important; }
 .contagem { display: flex; gap: 8px; }
 .contagem .hora { min-width: 0; }
-@media (max-width: 760px) { .hero-card { justify-self: stretch; max-width: none; } .hero .wrap { min-height: 0; padding-top: 104px; padding-bottom: 48px; } .luz { filter: blur(56px); } .luz.l1 { width: 110vw; right: -55%; top: -12%; opacity: .65; } .luz.l2 { width: 70vw; right: 30%; top: 50%; } .luz.l3 { width: 60vw; } }
+@media (max-width: 760px) { .mag-fundo { font-size: 58vw; right: -14vw; top: 300px; bottom: auto; } .hero-card { justify-self: stretch; max-width: none; } .hero .wrap { min-height: 0; padding-top: 104px; padding-bottom: 48px; } .luz { filter: blur(56px); } .luz.l1 { width: 110vw; right: -55%; top: -12%; opacity: .65; } .luz.l2 { width: 70vw; right: 30%; top: 50%; } .luz.l3 { width: 60vw; } }
 
 /* faixa */
 .faixa { background: rgba(21, 21, 23, .6); color: var(--sub); overflow: hidden; white-space: nowrap; border-bottom: 1px solid var(--linha2); }
@@ -218,7 +220,7 @@ main { counter-reset: secao; }
 @media (max-width: 700px) { .indice a { grid-template-columns: 2.5rem 1fr 1.5rem; } .indice span:not(.num) { grid-column: 2 / 4; grid-row: 2; font-size: 15px; } }
 
 /* entrada: nada aparece antes da animação começar */
-.intro .hero .luzes, .intro .hero .titulo, .intro .entra, .intro .topo .wrap, .intro .faixa, .intro #particleCanvas { opacity: 0; }
+.intro .hero .luzes, .intro .hero .titulo, .intro .entra, .intro .topo .wrap, .intro .faixa, .intro .mag-fundo { opacity: 0; }
 
 /* abertura */
 .abertura { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: var(--bg); pointer-events: none; }

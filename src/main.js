@@ -99,7 +99,8 @@ function initEntrada() {
     const comAbertura = cortina && !sessionStorage.getItem('mag-abertura');
     gsap.set(linhas, { yPercent: 110 });
     gsap.set('.entra', { opacity: 0, y: 24 });
-    gsap.set(['.topo .wrap', '.faixa', '#particleCanvas'], { opacity: 0 });
+    gsap.set(['.topo .wrap', '.faixa'], { opacity: 0 });
+    gsap.set('.mag-fundo', { opacity: 0, yPercent: 10 });
     gsap.set('.topo .wrap', { y: comAbertura ? 0 : -16 });
     if (!comAbertura) cortina?.remove();
     else cortina.style.display = 'grid';
@@ -109,7 +110,7 @@ function initEntrada() {
         .from('.hero .luz', { opacity: 0, '--s': 0.6, duration: 2.2, stagger: 0.15, ease: 'power2.out' }, 0)
         .to(linhas, { yPercent: 0, duration: 1.3, stagger: 0.14, ease: 'expo.out' }, 0.25)
         .to('.entra', { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.7)
-        .to('#particleCanvas', { opacity: 1, duration: 1.5 }, 0.9)
+        .to('.mag-fundo', { opacity: 1, yPercent: 0, duration: 2.4, ease: 'expo.out' }, 0.5)
         .to('.faixa', { opacity: 1, duration: 1 }, 1.2);
 
     if (!comAbertura) {
@@ -193,6 +194,9 @@ function initFaixas() {
 
 /** Luzes: seguem o mouse no topo e andam em paralaxe com a rolagem. */
 function initLuzes() {
+    // MAG gigante do topo: sobe mais devagar que a página ao rolar
+    const mag = document.querySelector('.mag-fundo');
+    if (mag) gsap.to(mag, { y: 160, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.utils.toArray('.com-luz').forEach((secao) => {
         secao.querySelectorAll('.luz').forEach((luz, i) => {
             gsap.fromTo(luz, { '--sy': `${-60 - i * 30}px` }, {
@@ -273,67 +277,6 @@ function initAnimacoes() {
         initIma();
         ScrollTrigger.refresh();
     });
-}
-
-// ============================================
-// Partículas leves no hero
-// ============================================
-function initParticulas() {
-    const canvas = document.getElementById('particleCanvas');
-    if (!canvas || reduzirMovimento) return;
-    const ctx = canvas.getContext('2d');
-    const cores = ['rgba(255,255,255,', 'rgba(184,146,255,']; // estrelas: branco e violeta claro
-    let pontos = [];
-    let w = 0;
-    let h = 0;
-    let rodando = true;
-
-    const redimensionar = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = canvas.offsetWidth;
-        h = canvas.offsetHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const qtd = Math.min(60, Math.floor((w * h) / 22000));
-        pontos = Array.from({ length: qtd }, () => ({
-            x: Math.random() * w,
-            y: Math.random() * h,
-            r: Math.random() * 2 + 0.6,
-            vx: (Math.random() - 0.5) * 0.25,
-            vy: -Math.random() * 0.35 - 0.05,
-            a: Math.random() * 0.5 + 0.2,
-            c: cores[Math.random() < 0.7 ? 0 : 1],
-        }));
-    };
-
-    const desenhar = () => {
-        if (!rodando) return;
-        ctx.clearRect(0, 0, w, h);
-        for (const p of pontos) {
-            p.x += p.vx;
-            p.y += p.vy;
-            if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
-            if (p.x < -5) p.x = w + 5;
-            if (p.x > w + 5) p.x = -5;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = p.c + p.a + ')';
-            ctx.fill();
-        }
-        requestAnimationFrame(desenhar);
-    };
-
-    // pausa quando o hero sai da tela
-    new IntersectionObserver(([e]) => {
-        const estava = rodando;
-        rodando = e.isIntersecting;
-        if (rodando && !estava) requestAnimationFrame(desenhar);
-    }).observe(canvas);
-
-    window.addEventListener('resize', redimensionar);
-    redimensionar();
-    requestAnimationFrame(desenhar);
 }
 
 // ============================================
@@ -515,7 +458,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initZonaSul();
     initTopo();
     initAnimacoes();
-    initParticulas();
     initMenu();
     initNavAtiva();
     initContagem();
