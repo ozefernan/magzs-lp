@@ -97,7 +97,7 @@ function initEntrada() {
     const titulo = document.querySelector('.hero .titulo');
     const linhas = titulo ? SplitText.create(titulo, { type: 'lines', mask: 'lines', linesClass: 'linha-txt' }).lines : [];
     const cortina = document.getElementById('abertura');
-    const comAbertura = cortina && !sessionStorage.getItem('mag-abertura');
+    const comAbertura = cortina && !location.hash; // roda em todo carregamento (F5 também), menos ao abrir direto numa seção
     gsap.set(linhas, { yPercent: 110 });
     gsap.set('.entra', { opacity: 0, y: 24 });
     gsap.set(['.topo .wrap', '.faixa'], { opacity: 0 });
@@ -121,8 +121,7 @@ function initEntrada() {
         return;
     }
 
-    // Abertura (uma vez por visita): logo no meio, "zona sul" trocando de fonte, logo voa pro topo
-    sessionStorage.setItem('mag-abertura', '1');
+    // Abertura (em todo carregamento): logo no meio, "zona sul" trocando de fonte, logo voa pro topo
     const logo = cortina.querySelector('.logo');
     const zs = cortina.querySelector('.zs');
     const zsTxt = zs.querySelector('.zs-txt');
@@ -316,7 +315,7 @@ function ajustarZS(zs, f) {
 const carregarFontesZS = () => Promise.all(ZS_FONTES.filter((f) => !f.orig).map((f) => document.fonts.load(`${f.style} ${f.weight} 20px ${f.family}`).catch(() => {})));
 
 function initZonaSul() {
-    const abertura = document.documentElement.classList.contains('intro') && !sessionStorage.getItem('mag-abertura');
+    const abertura = document.documentElement.classList.contains('intro') && !location.hash;
     const zs = document.querySelector('.topo .zs');
     if (!zs) return;
     const gif = document.getElementById('topo')?.dataset.zsGif;
