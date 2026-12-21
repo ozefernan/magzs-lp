@@ -176,6 +176,7 @@ main { counter-reset: secao; }
 .hero-card { max-width: 440px; justify-self: end; width: 100%; position: relative; }
 .hero-card-txt { color: var(--fraco) !important; }
 .contagem { display: flex; gap: 8px; }
+.contagem[hidden] { display: none; }
 .contagem .hora { min-width: 0; }
 @media (max-width: 760px) { .mag-fundo { font-size: 58vw; right: -14vw; top: 300px; bottom: auto; } .hero-card { justify-self: stretch; max-width: none; } .hero .wrap { min-height: 0; padding-top: 104px; padding-bottom: 48px; } .luz { filter: blur(56px); } .luz.l1 { width: 110vw; right: -55%; top: -12%; opacity: .65; } .luz.l2 { width: 70vw; right: 30%; top: 50%; } .luz.l3 { width: 60vw; } }
 

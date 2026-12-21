@@ -91,21 +91,26 @@
                 </div>
 
                 <aside class="card destaque hero-card entra" aria-labelledby="proximoTitulo">
-                    <span class="rot">Próximo MAG</span>
-                    <h2 class="grande" id="proximoTitulo"><span id="proximoData">Sábado</span> • 15h30</h2>
-                    <p class="hero-card-txt">CG Zona Sul • Rua Moreira e Costa, Ipiranga</p>
-                    <div class="contagem" id="contagem" aria-live="off">
+                    <!-- Férias: com RETORNO vazio em src/main.js o card mostra este aviso. Com a data preenchida, vira a contagem. -->
+                    <span class="rot" id="proximoRot">Em férias</span>
+                    <h2 class="grande" id="proximoTitulo"><span id="proximoData">Voltamos em fevereiro</span></h2>
+                    <p class="hero-card-txt" id="proximoTxt">A data de volta ainda vai ser definida. Fica de olho no Instagram pra saber primeiro.</p>
+                    <div class="contagem" id="ferias">
+                        <div class="hora"><small>VOLTA</small><strong>FEV.27</strong></div>
+                        <div class="hora"><small class="l">DATA</small><strong>EM BREVE</strong></div>
+                    </div>
+                    <div class="contagem" id="contagem" aria-live="off" hidden>
                         <div class="hora"><small>DIAS</small><strong data-c="d">--</strong></div>
                         <div class="hora"><small>HORAS</small><strong data-c="h">--</strong></div>
                         <div class="hora"><small class="l">MIN</small><strong data-c="m">--</strong></div>
                     </div>
-                    <a class="btn branco cheio" href="https://www.google.com/maps/search/?api=1&amp;query=Comunidade%20da%20Gra%C3%A7a%20Zona%20Sul%2C%20Rua%20Moreira%20e%20Costa%2C%20Ipiranga%2C%20S%C3%A3o%20Paulo" target="_blank" rel="noopener noreferrer">Como chegar</a>
+                    <a class="btn branco cheio" id="proximoBtn" href="https://instagram.com/magzonasul" target="_blank" rel="noopener noreferrer">Seguir no Instagram</a>
                 </aside>
             </div>
         </section>
 
         <div class="faixa" aria-hidden="true">
-            <div class="faixa-trilho"><span>MARCANDO A GERAÇÃO <i>✦</i> TODO SÁBADO 15H30 <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span><span>MARCANDO A GERAÇÃO <i>✦</i> TODO SÁBADO 15H30 <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span></div>
+            <div class="faixa-trilho"><span>MARCANDO A GERAÇÃO <i>✦</i> DE VOLTA EM FEVEREIRO <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span><span>MARCANDO A GERAÇÃO <i>✦</i> DE VOLTA EM FEVEREIRO <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span></div>
         </div>
 
 
@@ -157,7 +162,7 @@
 
                 <div class="grade">
                     <article class="card destaque rev">
-                        <span class="rot">TODO SÁBADO</span>
+                        <span class="rot">SÁBADOS • VOLTA EM FEVEREIRO</span>
                         <h3 class="grande">MAG • 15h30</h3>
                         <p>Nosso encontro semanal com louvor, Palavra e comunhão. Um momento especial para fortalecer a fé e fazer novos amigos.</p>
                         <div class="linha"><span>Onde</span><b>CG Zona Sul</b></div>
@@ -243,7 +248,7 @@
                     <span class="rot">ONDE ESTAMOS</span>
                     <h3 class="grande">CG Zona Sul</h3>
                     <p>Igreja Comunidade da Graça Zona Sul<br>Rua Moreira e Costa, Ipiranga • São Paulo/SP</p>
-                    <div class="linha"><span>MAG</span><b>Sábados, 15h30</b></div>
+                    <div class="linha"><span>MAG</span><b>Sábados, 15h30 • volta em fev.</b></div>
                     <div class="linha"><span>WhatsApp</span><b>(11) 99472-8440</b></div>
                     <div class="linha"><span>Instagram</span><b>@magzonasul</b></div>
                     <a class="btn branco cheio" href="https://www.google.com/maps/search/?api=1&amp;query=Comunidade%20da%20Gra%C3%A7a%20Zona%20Sul%2C%20Rua%20Moreira%20e%20Costa%2C%20Ipiranga%2C%20S%C3%A3o%20Paulo" target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>

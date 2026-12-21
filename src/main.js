@@ -22,6 +22,9 @@ const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').m
 // Encontro semanal: sábado às 15h30 (horário de Brasília, UTC-3)
 // ============================================
 const ENCONTRO = { diaSemana: 6, hora: 15, minuto: 30, duracaoMin: 150 };
+// Férias: deixe vazio enquanto a data de volta não estiver definida (o card mostra "Em férias").
+// Quando definir, coloque a data do primeiro sábado, ex.: '2027-02-06', e a contagem volta sozinha.
+const RETORNO = '';
 const FUSO_SP_MIN = -3 * 60;
 
 /** Próximo encontro (ou o que está acontecendo agora) como Date em UTC. */
@@ -40,15 +43,23 @@ function proximoEncontro(agora = new Date()) {
 function initContagem() {
     const box = document.getElementById('contagem');
     const rotulo = document.getElementById('proximoData');
-    if (!box || !rotulo) return;
+    if (!box || !rotulo || !RETORNO) return; // sem data de volta: fica o aviso de férias
+    const retorno = new Date(`${RETORNO}T00:00:00-03:00`);
+    document.getElementById('ferias')?.remove();
+    box.hidden = false;
+    document.getElementById('proximoRot').textContent = 'Próximo MAG';
+    document.getElementById('proximoTxt').textContent = 'CG Zona Sul • Rua Moreira e Costa, Ipiranga';
+    const btn = document.getElementById('proximoBtn');
+    btn.textContent = 'Como chegar';
+    btn.href = 'https://www.google.com/maps/search/?api=1&query=Comunidade%20da%20Gra%C3%A7a%20Zona%20Sul%2C%20Rua%20Moreira%20e%20Costa%2C%20Ipiranga%2C%20S%C3%A3o%20Paulo';
     const original = box.innerHTML;
     const campo = (c) => box.querySelector(`[data-c="${c}"]`);
     const dois = (n) => String(n).padStart(2, '0');
 
     const atualizar = () => {
         const agora = new Date();
-        const { inicio, sp } = proximoEncontro(agora);
-        rotulo.textContent = `Sábado ${dois(sp.getUTCDate())}/${dois(sp.getUTCMonth() + 1)}`;
+        const { inicio, sp } = proximoEncontro(agora < retorno ? retorno : agora);
+        rotulo.textContent = `Sábado ${dois(sp.getUTCDate())}/${dois(sp.getUTCMonth() + 1)} • 15h30`;
         const resta = Math.max(0, inicio.getTime() - agora.getTime());
         if (resta === 0) {
             box.innerHTML = '<div class="hora" style="flex:1"><small class="l">AGORA</small><strong>ACONTECENDO!</strong></div>';
