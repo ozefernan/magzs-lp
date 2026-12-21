@@ -227,7 +227,7 @@ function initVersiculo() {
     const p = document.querySelector('.palavras');
     if (!p) return;
     const split = SplitText.create(p, { type: 'words', wordsClass: 'w' });
-    gsap.fromTo(split.words, { opacity: 0.15 }, {
+    gsap.fromTo(split.words, { opacity: 0.25 }, {
         opacity: 1,
         stagger: 0.1,
         ease: 'none',
