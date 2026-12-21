@@ -4,32 +4,42 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import '@fontsource/anton/latin-400.css';
-import '@fontsource/archivo/latin-400.css';
-import '@fontsource/archivo/latin-600.css';
-import '@fontsource/archivo/latin-800.css';
+import { SplitText } from 'gsap/SplitText';
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/dm-mono/latin-500.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/silkscreen/latin-400.css';
+import '@fontsource/caveat/latin-700.css';
 import './styles/main.css';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ============================================
-// Encontro semanal: sábado às 15h30 (horário de Brasília, UTC-3)
+// Encontro: 1º e 3º sábado do mês, às 15h30 (horário de Brasília, UTC-3).
+// Nas semanas que intercalam (2ª e 4ª) acontecem as células.
 // ============================================
-const ENCONTRO = { diaSemana: 6, hora: 15, minuto: 30, duracaoMin: 150 };
+const ENCONTRO = { diaSemana: 6, semanas: [1, 3], hora: 15, minuto: 30, duracaoMin: 150 };
+// Férias: deixe vazio enquanto a data de volta não estiver definida (o card mostra "Em férias").
+// Quando definir, coloque a data do primeiro sábado, ex.: '2027-02-06', e a contagem volta sozinha.
+const RETORNO = '';
 const FUSO_SP_MIN = -3 * 60;
+
+/** É dia de MAG? (sábado da 1ª ou 3ª semana do mês) */
+const ehDiaDeMag = (d) => d.getUTCDay() === ENCONTRO.diaSemana && ENCONTRO.semanas.includes(Math.ceil(d.getUTCDate() / 7));
 
 /** Próximo encontro (ou o que está acontecendo agora) como Date em UTC. */
 function proximoEncontro(agora = new Date()) {
     // "agora" no relógio de São Paulo, representado em UTC
     const sp = new Date(agora.getTime() + FUSO_SP_MIN * 60000);
     const alvo = new Date(Date.UTC(sp.getUTCFullYear(), sp.getUTCMonth(), sp.getUTCDate(), ENCONTRO.hora, ENCONTRO.minuto));
-    const dias = (ENCONTRO.diaSemana - sp.getUTCDay() + 7) % 7;
-    alvo.setUTCDate(alvo.getUTCDate() + dias);
-    const fim = alvo.getTime() + ENCONTRO.duracaoMin * 60000;
-    if (fim <= sp.getTime()) alvo.setUTCDate(alvo.getUTCDate() + 7);
+    // anda dia a dia até o próximo sábado de MAG que ainda não terminou
+    while (!ehDiaDeMag(alvo) || alvo.getTime() + ENCONTRO.duracaoMin * 60000 <= sp.getTime()) {
+        alvo.setUTCDate(alvo.getUTCDate() + 1);
+    }
     // volta para UTC real
     return { inicio: new Date(alvo.getTime() - FUSO_SP_MIN * 60000), sp: alvo };
 }
@@ -37,15 +47,23 @@ function proximoEncontro(agora = new Date()) {
 function initContagem() {
     const box = document.getElementById('contagem');
     const rotulo = document.getElementById('proximoData');
-    if (!box || !rotulo) return;
+    if (!box || !rotulo || !RETORNO) return; // sem data de volta: fica o aviso de férias
+    const retorno = new Date(`${RETORNO}T00:00:00-03:00`);
+    document.getElementById('ferias')?.remove();
+    box.hidden = false;
+    document.getElementById('proximoRot').textContent = 'Próximo MAG';
+    document.getElementById('proximoTxt').textContent = 'CG Zona Sul • Rua Moreira e Costa, Ipiranga';
+    const btn = document.getElementById('proximoBtn');
+    btn.textContent = 'Como chegar';
+    btn.href = 'https://www.google.com/maps/search/?api=1&query=Comunidade%20da%20Gra%C3%A7a%20Zona%20Sul%2C%20Rua%20Moreira%20e%20Costa%2C%20Ipiranga%2C%20S%C3%A3o%20Paulo';
     const original = box.innerHTML;
     const campo = (c) => box.querySelector(`[data-c="${c}"]`);
     const dois = (n) => String(n).padStart(2, '0');
 
     const atualizar = () => {
         const agora = new Date();
-        const { inicio, sp } = proximoEncontro(agora);
-        rotulo.textContent = `Sábado ${dois(sp.getUTCDate())}/${dois(sp.getUTCMonth() + 1)}`;
+        const { inicio, sp } = proximoEncontro(agora < retorno ? retorno : agora);
+        rotulo.textContent = `Sábado ${dois(sp.getUTCDate())}/${dois(sp.getUTCMonth() + 1)} • 15h30`;
         const resta = Math.max(0, inicio.getTime() - agora.getTime());
         if (resta === 0) {
             box.innerHTML = '<div class="hora" style="flex:1"><small class="l">AGORA</small><strong>ACONTECENDO!</strong></div>';
@@ -62,93 +80,368 @@ function initContagem() {
 }
 
 // ============================================
-// Loader e animações
+// Animações (referências: Dunamis, Elevation Rhythm, Lagoinha, Bethel)
+// Tudo desliga com "reduzir movimento".
 // ============================================
-function initLoader() {
-    const loader = document.getElementById('loader');
-    if (!loader) return;
-    if (reduzirMovimento) {
-        loader.remove();
-        return;
-    }
-    gsap.timeline({ onComplete: () => loader.remove() })
-        .to('.loader-progress', { width: '100%', duration: 0.7, ease: 'power2.inOut' })
-        .to(loader, { opacity: 0, duration: 0.35 })
-        .from('.entra', { y: 30, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out' }, '-=0.15');
-}
+const ehPonteiroFino = window.matchMedia('(pointer: fine)').matches;
 
-function initReveal() {
-    if (reduzirMovimento) return;
-    gsap.utils.toArray('.rev').forEach((el) => {
-        gsap.from(el, {
-            y: 36,
-            opacity: 0,
-            duration: 0.7,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+/** Títulos sobem linha a linha por trás de uma máscara. */
+function initTitulos() {
+    gsap.utils.toArray('.dividir:not([data-intro])').forEach((el) => {
+        const intro = false;
+        SplitText.create(el, {
+            type: 'lines',
+            mask: 'lines',
+            linesClass: 'linha-txt',
+            autoSplit: true,
+            onSplit: (self) => gsap.from(self.lines, {
+                yPercent: 110,
+                duration: intro ? 1 : 0.9,
+                stagger: 0.1,
+                ease: 'expo.out',
+                delay: intro ? 0.1 : 0,
+                scrollTrigger: intro ? undefined : { trigger: el, start: 'top 85%', once: true },
+            }),
         });
     });
 }
 
-// ============================================
-// Partículas leves no hero
-// ============================================
-function initParticulas() {
-    const canvas = document.getElementById('particleCanvas');
-    if (!canvas || reduzirMovimento) return;
-    const ctx = canvas.getContext('2d');
-    const cores = ['rgba(255,90,31,', 'rgba(124,196,255,'];
-    let pontos = [];
-    let w = 0;
-    let h = 0;
-    let rodando = true;
+/** Entrada do site: as luzes acendem, o título sobe, o resto chega e o topo aparece por último. */
+function initEntrada() {
+    const raiz = document.documentElement;
+    const titulo = document.querySelector('.hero .titulo');
+    const linhas = titulo ? SplitText.create(titulo, { type: 'lines', mask: 'lines', linesClass: 'linha-txt' }).lines : [];
+    const cortina = document.getElementById('abertura');
+    const comAbertura = cortina && !location.hash; // roda em todo carregamento (F5 também), menos ao abrir direto numa seção
+    gsap.set(linhas, { yPercent: 110 });
+    gsap.set('.entra', { opacity: 0, y: 24 });
+    gsap.set(['.topo .wrap', '.faixa'], { opacity: 0 });
+    gsap.set('.mag-fundo', { opacity: 0, yPercent: 10 });
+    gsap.set('.topo .wrap', { y: comAbertura ? 0 : -16 });
+    if (!comAbertura) cortina?.remove();
+    else cortina.style.display = 'grid';
+    raiz.classList.remove('intro');
 
-    const redimensionar = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = canvas.offsetWidth;
-        h = canvas.offsetHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const qtd = Math.min(60, Math.floor((w * h) / 22000));
-        pontos = Array.from({ length: qtd }, () => ({
-            x: Math.random() * w,
-            y: Math.random() * h,
-            r: Math.random() * 2 + 0.6,
-            vx: (Math.random() - 0.5) * 0.25,
-            vy: -Math.random() * 0.35 - 0.05,
-            a: Math.random() * 0.5 + 0.2,
-            c: cores[Math.random() < 0.7 ? 0 : 1],
-        }));
-    };
+    const site = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
+        .from('.hero .luz', { opacity: 0, '--s': 0.6, duration: 2.2, stagger: 0.15, ease: 'power2.out' }, 0)
+        .to(linhas, { yPercent: 0, duration: 1.3, stagger: 0.14, ease: 'expo.out' }, 0.25)
+        .to('.entra', { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.7)
+        .to('.mag-fundo', { opacity: 1, yPercent: 0, duration: 2.4, ease: 'expo.out' }, 0.5)
+        .to('.faixa', { opacity: 1, duration: 1 }, 1.2);
 
-    const desenhar = () => {
-        if (!rodando) return;
-        ctx.clearRect(0, 0, w, h);
-        for (const p of pontos) {
-            p.x += p.vx;
-            p.y += p.vy;
-            if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
-            if (p.x < -5) p.x = w + 5;
-            if (p.x > w + 5) p.x = -5;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = p.c + p.a + ')';
-            ctx.fill();
+    if (!comAbertura) {
+        site.to('.topo .wrap', { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out', clearProps: 'transform,opacity' }, 1.05)
+            .from('.nav .link', { opacity: 0, y: -6, duration: 0.8, stagger: 0.06 }, 1.2)
+            .play();
+        return;
+    }
+
+    // Abertura (em todo carregamento): logo no meio, "zona sul" trocando de fonte, logo voa pro topo
+    const logo = cortina.querySelector('.logo');
+    const zs = cortina.querySelector('.zs');
+    const zsTxt = zs.querySelector('.zs-txt');
+    const alvo = document.querySelector('.topo .logo');
+    ajustarZS(zs, ZS_FONTES[0]);
+    gsap.set(alvo, { opacity: 0 });
+    const tl = gsap.timeline();
+    // 1) o "mag" aparece com calma e fica um tempo parado no meio
+    tl.from(logo, { opacity: 0, scale: 0.94, y: 12, filter: 'blur(8px)', duration: 1.1, ease: 'power3.out', transformOrigin: '50% 50%', clearProps: 'filter' });
+    // espera as fontes do "zona sul" (carregam enquanto o logo aparece)
+    tl.add(() => { tl.pause(); carregarFontesZS().then(() => tl.resume()); }, 1.6);
+    // 2) o "zona sul" passa pelas fontes e volta pra original
+    [...ZS_FONTES.slice(1), ZS_FONTES[0]].forEach((f, k) => {
+        tl.to(zs, { scaleY: 0.15, duration: 0.08, ease: 'power2.in' }, 1.65 + k * 0.26)
+            .add(() => ajustarZS(zs, f))
+            .to(zs, { scaleY: 1, duration: 0.14, ease: 'back.out(3)' });
+    });
+    // 3) segura o logo completo e voa pro topo
+    tl.add(() => {
+        // FLIP: do meio da tela até o lugar do logo no topo
+        const de = logo.getBoundingClientRect();
+        const para = alvo.getBoundingClientRect();
+        gsap.set(logo, { transformOrigin: '0 0' });
+        gsap.to(logo, {
+            x: `+=${para.left - de.left}`,
+            y: `+=${para.top - de.top}`,
+            scale: para.height / de.height,
+            duration: 1.1,
+            ease: 'expo.inOut',
+        });
+        gsap.to(cortina, { backgroundColor: 'rgba(9, 9, 11, 0)', duration: 1.1, ease: 'power2.inOut' });
+        site.play(0);
+        gsap.to('.topo .wrap', { opacity: 1, duration: 0.6, delay: 0.75, ease: 'power2.out', clearProps: 'transform,opacity' });
+        gsap.delayedCall(1.12, () => { gsap.set(alvo, { opacity: 1 }); cortina.remove(); });
+    }, '+=0.7');
+}
+
+function initReveal() {
+    // os itens já começam escondidos (CSS .js-rev .rev), assim não aparecem antes da animação
+    gsap.set('.rev', { y: 36, opacity: 0 });
+    ScrollTrigger.batch('.rev', {
+        start: 'top 88%',
+        once: true,
+        onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }),
+    });
+}
+
+/** Faixas correndo: aceleram com a rolagem e invertem o sentido ao subir. */
+function initFaixas() {
+    const trilhos = [...document.querySelectorAll('.faixa-trilho, .gigante-trilho')];
+    if (!trilhos.length) return;
+    // cada metade do trilho precisa ser mais larga que a tela, senão sobra um vão no fim do texto
+    trilhos.forEach((t) => {
+        const original = [...t.children];
+        while (t.scrollWidth < window.innerWidth * 2 + 400 && t.children.length < 40) {
+            original.forEach((c) => t.append(c.cloneNode(true)));
         }
-        requestAnimationFrame(desenhar);
+    });
+    document.documentElement.classList.add('js-faixa');
+    let sentido = 1;
+    const tweens = trilhos.map((t, i) => {
+        const tw = gsap.to(t, { xPercent: -50, duration: t.classList.contains('gigante-trilho') ? 40 : 50, ease: 'none', repeat: -1 });
+        tw.totalTime(tw.duration() * 100 + i * 7); // margem para poder voltar
+        return tw;
+    });
+    ScrollTrigger.create({
+        onUpdate: (self) => {
+            sentido = self.direction;
+            const extra = Math.min(Math.abs(self.getVelocity()) / 250, 6);
+            tweens.forEach((tw) => {
+                tw.timeScale(sentido * (1 + extra));
+                gsap.to(tw, { timeScale: sentido, duration: 0.8, ease: 'power2.out', overwrite: true });
+            });
+        },
+    });
+}
+
+/** Luzes: seguem o mouse no topo e andam em paralaxe com a rolagem. */
+function initLuzes() {
+    // MAG gigante do topo: sobe mais devagar que a página ao rolar
+    const mag = document.querySelector('.mag-fundo');
+    if (mag) gsap.to(mag, { y: 160, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.utils.toArray('.com-luz').forEach((secao) => {
+        secao.querySelectorAll('.luz').forEach((luz, i) => {
+            gsap.fromTo(luz, { '--sy': `${-60 - i * 30}px` }, {
+                '--sy': `${60 + i * 30}px`,
+                ease: 'none',
+                scrollTrigger: { trigger: secao, start: 'top bottom', end: 'bottom top', scrub: true },
+            });
+        });
+    });
+    if (!ehPonteiroFino) return;
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    const luzes = [...hero.querySelectorAll('.luz')].map((luz, i) => ({
+        f: [60, -45, 35][i] || 30,
+        x: gsap.quickTo(luz, '--px', { duration: 1.4, ease: 'power3.out', unit: 'px' }),
+        y: gsap.quickTo(luz, '--py', { duration: 1.4, ease: 'power3.out', unit: 'px' }),
+    }));
+    hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        luzes.forEach((l) => { l.x(nx * l.f * 2); l.y(ny * l.f * 2); });
+    });
+}
+
+/** Versículo acende palavra por palavra conforme rola. */
+function initVersiculo() {
+    const p = document.querySelector('.palavras');
+    if (!p) return;
+    const split = SplitText.create(p, { type: 'words', wordsClass: 'w' });
+    gsap.fromTo(split.words, { opacity: 0.25 }, {
+        opacity: 1,
+        stagger: 0.1,
+        ease: 'none',
+        scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 45%', scrub: true },
+    });
+}
+
+/** Arte do acamp abre como uma janela (clip) e a imagem desacelera. */
+function initAcamp() {
+    const fig = document.querySelector('.acamp-arte');
+    if (!fig) return;
+    const img = fig.querySelector('img');
+    // entrada única e suave (só transform/opacity, sem clip-path no scroll)
+    gsap.set(fig, { opacity: 0, y: 60, scale: 0.92, rotate: -2 });
+    gsap.set(img, { scale: 1.18 });
+    ScrollTrigger.create({
+        trigger: fig,
+        start: 'top 85%',
+        once: true,
+        onEnter: () => {
+            gsap.to(fig, { opacity: 1, y: 0, scale: 1, rotate: 0, duration: 1.3, ease: 'expo.out' });
+            gsap.to(img, { scale: 1, duration: 1.8, ease: 'expo.out' });
+        },
+    });
+    // passar o mouse no "Reviver" (ou na arte) acende a seção e inclina a arte
+    const secao = fig.closest('section');
+    const btn = secao.querySelector('.reviver');
+    if (ehPonteiroFino && btn) {
+        const liga = () => { secao.classList.add('ativo'); gsap.to(fig, { rotate: 2, scale: 1.03, duration: 0.8, ease: 'power3.out', overwrite: 'auto' }); };
+        const desliga = () => { secao.classList.remove('ativo'); gsap.to(fig, { rotate: 0, scale: 1, duration: 0.8, ease: 'power3.out', overwrite: 'auto' }); };
+        [btn, fig].forEach((el) => { el.addEventListener('pointerenter', liga); el.addEventListener('pointerleave', desliga); });
+    }
+    // flutua de leve com a rolagem
+    gsap.to(fig, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: fig.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
+}
+
+/** Botões magnéticos (só com mouse). */
+function initIma() {
+    if (!ehPonteiroFino) return;
+    document.querySelectorAll('.ima').forEach((el) => {
+        // o retorno elástico (overwrite) mata os quickTo, então eles são recriados a cada entrada
+        let x, y;
+        const cria = () => {
+            x = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
+            y = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+        };
+        cria();
+        el.addEventListener('pointerenter', cria);
+        el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            x((e.clientX - r.left - r.width / 2) * 0.25);
+            y((e.clientY - r.top - r.height / 2) * 0.35);
+        });
+        el.addEventListener('pointerleave', () => {
+            gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)', overwrite: true });
+        });
+    });
+}
+
+function initAnimacoes() {
+    if (reduzirMovimento) return;
+    document.documentElement.classList.add('js-rev');
+    // não espera as fontes do "zona sul": a abertura começa já e carrega elas no meio
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
+        initTitulos();
+        initEntrada();
+        initReveal();
+        initFaixas();
+        initLuzes();
+        initVersiculo();
+        initAcamp();
+        initIma();
+        ScrollTrigger.refresh();
+    });
+}
+
+// ============================================
+// Topo: barra flutuante, "Zona Sul" vivo e indicador do menu
+// ============================================
+
+/**
+ * "zona sul" fica no lugar de sempre do logo, em branco, e troca de fonte com uma mexidinha.
+ * Cada temporada pode trocar a lista de fontes (ZS_FONTES) ou pôr um GIF em data-zs-gif no <header>.
+ */
+const ZS_FONTES = [
+    { orig: true }, // o "zona sul" original do logo (vetor)
+    { family: '"DM Sans Variable", "DM Sans", sans-serif', weight: 700, style: 'normal' },
+    { family: '"Instrument Serif", serif', weight: 400, style: 'italic' },
+    { family: '"Unbounded Variable", "Unbounded", sans-serif', weight: 800, style: 'normal' },
+    { family: '"Caveat", cursive', weight: 700, style: 'normal' },
+    { family: '"DM Mono", monospace', weight: 500, style: 'normal' },
+    { family: '"Silkscreen", monospace', weight: 400, style: 'normal' },
+];
+
+/** Aplica uma fonte ao "zona sul" e ajusta o tamanho pra caber no mesmo espaço do original. */
+function ajustarZS(zs, f) {
+    zs.classList.toggle('orig', !!f.orig);
+    if (f.orig) return;
+    const txt = zs.querySelector('.zs-txt');
+    txt.style.fontFamily = f.family;
+    txt.style.fontWeight = f.weight;
+    txt.style.fontStyle = f.style;
+    txt.style.fontSize = '100px';
+    const w = txt.offsetWidth;
+    const h = txt.offsetHeight;
+    const tam = Math.min((100 * zs.clientWidth) / w, (100 * zs.clientHeight * 1.5) / h);
+    txt.style.fontSize = `${tam.toFixed(2)}px`;
+}
+
+const carregarFontesZS = () => Promise.all(ZS_FONTES.filter((f) => !f.orig).map((f) => document.fonts.load(`${f.style} ${f.weight} 20px ${f.family}`).catch(() => {})));
+
+function initZonaSul() {
+    const abertura = document.documentElement.classList.contains('intro') && !location.hash;
+    const zs = document.querySelector('.topo .zs');
+    if (!zs) return;
+    const gif = document.getElementById('topo')?.dataset.zsGif;
+    if (gif) {
+        const img = new Image();
+        img.src = gif;
+        img.alt = '';
+        zs.appendChild(img);
+        zs.classList.add('tem-gif');
+        return;
+    }
+    const txt = zs.querySelector('.zs-txt');
+    const aplicar = (f) => ajustarZS(zs, f);
+    carregarFontesZS().then(() => {
+        aplicar(ZS_FONTES[0]);
+        if (reduzirMovimento) return;
+        let i = 0;
+        const trocar = () => {
+            i = (i + 1) % ZS_FONTES.length;
+            gsap.timeline()
+                .to(zs, { scaleY: 0.1, scaleX: 1.15, duration: 0.12, ease: 'power2.in' })
+                .add(() => aplicar(ZS_FONTES[i]))
+                .to(zs, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' })
+                .fromTo(zs, { rotation: gsap.utils.random(-7, 7) }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' }, '<');
+        };
+        gsap.delayedCall(abertura ? 4.5 : 2, function loop() { trocar(); gsap.delayedCall(2.2, loop); });
+        window.addEventListener('resize', () => aplicar(ZS_FONTES[i]));
+    });
+}
+
+function initTopo() {
+    const topo = document.getElementById('topo');
+    if (!topo) return;
+    const nav = document.getElementById('nav');
+    // No topo da página a barra fica no lugar dela e rola junto com a página.
+    // Depois, ela só aparece quando a pessoa rola pra cima, e some de novo ao descer.
+    // Ao voltar até o começo, ela encaixa de volta na posição inicial.
+    let ultimo = window.scrollY;
+    let subiu = 0;
+    const limite = () => topo.offsetHeight + 40;
+    window.addEventListener('scroll', () => {
+        const y = Math.max(0, window.scrollY);
+        const menuAberto = nav && nav.classList.contains('aberto');
+        const subindo = y < ultimo;
+        if (menuAberto) { ultimo = y; return; }
+        if (!topo.classList.contains('fixo')) {
+            if (subindo) subiu += ultimo - y;
+            if (y > limite() && subindo && subiu > 60) {
+                topo.classList.add('fixo');
+                topo.getBoundingClientRect(); // garante a transição de entrada
+                topo.classList.add('visivel');
+            }
+        } else if (y <= 2) {
+            topo.classList.remove('fixo', 'visivel'); // encaixa no lugar
+        } else if (subindo) {
+            subiu += ultimo - y;
+            if (subiu > 60) topo.classList.add('visivel'); // só depois de subir um pouco
+        } else if (!subindo && y - ultimo > 2) {
+            subiu = 0;
+            topo.classList.remove('visivel');
+            if (y <= limite()) topo.classList.remove('fixo');
+        }
+        if (!subindo) subiu = 0;
+        topo.classList.toggle('rolado', y > 40);
+        ultimo = y;
+    }, { passive: true });
+
+    // indicador que desliza atrás do link (desktop)
+    const ind = nav?.querySelector('.nav-ind');
+    if (!ind || !window.matchMedia('(min-width: 861px)').matches) return;
+    const mover = (link) => {
+        if (!link) return gsap.to(ind, { opacity: 0, duration: 0.25 });
+        gsap.to(ind, { x: link.offsetLeft, width: link.offsetWidth, opacity: 1, duration: reduzirMovimento ? 0 : 0.45, ease: 'expo.out' });
     };
-
-    // pausa quando o hero sai da tela
-    new IntersectionObserver(([e]) => {
-        const estava = rodando;
-        rodando = e.isIntersecting;
-        if (rodando && !estava) requestAnimationFrame(desenhar);
-    }).observe(canvas);
-
-    window.addEventListener('resize', redimensionar);
-    redimensionar();
-    requestAnimationFrame(desenhar);
+    nav.querySelectorAll('.link').forEach((l) => l.addEventListener('pointerenter', () => mover(l)));
+    nav.addEventListener('pointerleave', () => mover(nav.querySelector('.link.ativo')));
+    new MutationObserver(() => {
+        if (!nav.matches(':hover')) mover(nav.querySelector('.link.ativo'));
+    }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
 }
 
 // ============================================
@@ -163,6 +456,7 @@ function initMenu() {
         botao.setAttribute('aria-expanded', String(aberto));
         botao.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
         document.body.classList.toggle('travado', aberto);
+        if (aberto && !reduzirMovimento) gsap.from('.nav .link', { y: 40, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out', clearProps: 'all' });
     };
     botao.addEventListener('click', () => definir(!nav.classList.contains('aberto')));
     nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => definir(false)));
@@ -208,9 +502,9 @@ function initEaster() {
 document.addEventListener('DOMContentLoaded', () => {
     const ano = document.getElementById('ano');
     if (ano) ano.textContent = String(new Date().getFullYear());
-    initLoader();
-    initReveal();
-    initParticulas();
+    initZonaSul();
+    initTopo();
+    initAnimacoes();
     initMenu();
     initNavAtiva();
     initContagem();
