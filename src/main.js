@@ -284,6 +284,72 @@ function initParticulas() {
 }
 
 // ============================================
+// Topo: barra flutuante, "Zona Sul" vivo e indicador do menu
+// ============================================
+
+/** "Zona Sul" muda com a temporada: cores pelas luzes, ou um GIF em data-zs-gif no <header>. */
+function initZonaSul() {
+    const gif = document.getElementById('topo')?.dataset.zsGif;
+    document.querySelectorAll('.zs').forEach((zs) => {
+        if (gif) {
+            const img = new Image();
+            img.src = gif;
+            img.alt = '';
+            zs.appendChild(img);
+            zs.classList.add('tem-gif');
+            return;
+        }
+    });
+    if (reduzirMovimento || gif) return;
+    // a cada poucos segundos o "Zona Sul" se redesenha da esquerda pra direita
+    gsap.fromTo('.zs-txt', { clipPath: 'inset(0 100% 0 0)' }, {
+        clipPath: 'inset(0 0% 0 0)',
+        duration: 0.9,
+        ease: 'expo.inOut',
+        repeat: -1,
+        repeatDelay: 5,
+        delay: 1.2,
+    });
+}
+
+function initTopo() {
+    const topo = document.getElementById('topo');
+    if (!topo) return;
+    const nav = document.getElementById('nav');
+    let ultimo = window.scrollY;
+    window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        topo.classList.toggle('rolado', y > 40);
+        const menuAberto = nav && nav.classList.contains('aberto');
+        topo.classList.toggle('escondido', !menuAberto && y > 300 && y > ultimo + 4);
+        if (y < ultimo - 4 || y < 300) topo.classList.remove('escondido');
+        ultimo = y;
+    }, { passive: true });
+
+    if (!reduzirMovimento) {
+        gsap.timeline({ delay: 0.1 })
+            .from('.topo .wrap', { yPercent: -160, opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'transform,opacity' })
+            .from('.marca-mag', { opacity: 0, scale: 0.6, rotate: -8, duration: 0.6, ease: 'back.out(2)' }, '-=0.6')
+            .from('.topo .zs-txt', { opacity: 0, x: -10, duration: 0.5, ease: 'power3.out' }, '-=0.35')
+            .from('.nav .link', { opacity: 0, y: -12, duration: 0.5, stagger: 0.06, ease: 'power3.out' }, '-=0.45')
+            .from('.topo-acoes > *', { opacity: 0, scale: 0.8, duration: 0.5, ease: 'back.out(2)' }, '-=0.4');
+    }
+
+    // indicador que desliza atrás do link (desktop)
+    const ind = nav?.querySelector('.nav-ind');
+    if (!ind || !window.matchMedia('(min-width: 861px)').matches) return;
+    const mover = (link) => {
+        if (!link) return gsap.to(ind, { opacity: 0, duration: 0.25 });
+        gsap.to(ind, { x: link.offsetLeft, width: link.offsetWidth, opacity: 1, duration: reduzirMovimento ? 0 : 0.45, ease: 'expo.out' });
+    };
+    nav.querySelectorAll('.link').forEach((l) => l.addEventListener('pointerenter', () => mover(l)));
+    nav.addEventListener('pointerleave', () => mover(nav.querySelector('.link.ativo')));
+    new MutationObserver(() => {
+        if (!nav.matches(':hover')) mover(nav.querySelector('.link.ativo'));
+    }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+}
+
+// ============================================
 // Menu
 // ============================================
 function initMenu() {
@@ -295,6 +361,7 @@ function initMenu() {
         botao.setAttribute('aria-expanded', String(aberto));
         botao.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
         document.body.classList.toggle('travado', aberto);
+        if (aberto && !reduzirMovimento) gsap.from('.nav .link', { y: 40, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out', clearProps: 'all' });
     };
     botao.addEventListener('click', () => definir(!nav.classList.contains('aberto')));
     nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => definir(false)));
@@ -340,6 +407,8 @@ function initEaster() {
 document.addEventListener('DOMContentLoaded', () => {
     const ano = document.getElementById('ano');
     if (ano) ano.textContent = String(new Date().getFullYear());
+    initZonaSul();
+    initTopo();
     initAnimacoes();
     initParticulas();
     initMenu();
