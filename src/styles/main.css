@@ -197,7 +197,8 @@ main { counter-reset: secao; }
 /* acamp (temporada) */
 .acamp { border-top: 1px solid var(--linha2); border-bottom: 1px solid var(--linha2); }
 .acamp .grade { align-items: center; gap: 36px; }
-.acamp-arte { margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--linha); box-shadow: 0 30px 80px -30px var(--luz-1); }
+.acamp-arte { width: min(100%, 440px); justify-self: center; margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--linha); box-shadow: 0 30px 80px -30px var(--luz-1); }
+.acamp-arte img { display: block; width: 100%; height: auto; }
 
 /* faixas entre seções */
 .faixa-cima { border-top: 1px solid var(--linha2); }
@@ -221,6 +222,7 @@ main { counter-reset: secao; }
 
 /* abertura */
 .abertura { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: var(--bg); pointer-events: none; }
+.js-rev .rev { opacity: 0; }
 .intro .abertura { display: grid; }
 .intro .abertura .logo { opacity: 0; }
 .abertura .logo-abertura { height: clamp(96px, 15vw, 170px); transform-origin: 0 0; }

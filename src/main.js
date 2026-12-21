@@ -159,10 +159,12 @@ function initEntrada() {
 }
 
 function initReveal() {
+    // os itens já começam escondidos (CSS .js-rev .rev), assim não aparecem antes da animação
+    gsap.set('.rev', { y: 36, opacity: 0 });
     ScrollTrigger.batch('.rev', {
         start: 'top 88%',
         once: true,
-        onEnter: (els) => gsap.from(els, { y: 36, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity' }),
+        onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' }),
     });
 }
 
@@ -258,6 +260,7 @@ function initIma() {
 
 function initAnimacoes() {
     if (reduzirMovimento) return;
+    document.documentElement.classList.add('js-rev');
     // não espera as fontes do "zona sul": a abertura começa já e carrega elas no meio
     Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]).then(() => {
         initTitulos();
