@@ -6,6 +6,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import '@fontsource-variable/unbounded';
+import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/dm-mono/latin-500.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
