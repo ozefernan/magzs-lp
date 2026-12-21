@@ -263,6 +263,14 @@ function initAcamp() {
             gsap.to(img, { scale: 1, duration: 1.8, ease: 'expo.out' });
         },
     });
+    // passar o mouse no "Reviver" (ou na arte) acende a seção e inclina a arte
+    const secao = fig.closest('section');
+    const btn = secao.querySelector('.reviver');
+    if (ehPonteiroFino && btn) {
+        const liga = () => { secao.classList.add('ativo'); gsap.to(fig, { rotate: 2, scale: 1.03, duration: 0.8, ease: 'power3.out', overwrite: 'auto' }); };
+        const desliga = () => { secao.classList.remove('ativo'); gsap.to(fig, { rotate: 0, scale: 1, duration: 0.8, ease: 'power3.out', overwrite: 'auto' }); };
+        [btn, fig].forEach((el) => { el.addEventListener('pointerenter', liga); el.addEventListener('pointerleave', desliga); });
+    }
     // flutua de leve com a rolagem
     gsap.to(fig, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: fig.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
 }
