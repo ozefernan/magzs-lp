@@ -131,9 +131,9 @@ function initEntrada() {
     tl.from(logo, { opacity: 0, scale: 0.9, y: 14, duration: 0.7, ease: 'power3.out', transformOrigin: '50% 50%' });
     // o "zona sul" passa pelas fontes e volta pra primeira
     [...ZS_FONTES.slice(1), ZS_FONTES[0]].forEach((f, k) => {
-        tl.to(zsTxt, { scaleY: 0.15, duration: 0.07, ease: 'power2.in' }, 0.75 + k * 0.17)
+        tl.to(zs, { scaleY: 0.15, duration: 0.07, ease: 'power2.in' }, 0.75 + k * 0.17)
             .add(() => ajustarZS(zs, f))
-            .to(zsTxt, { scaleY: 1, duration: 0.1, ease: 'power2.out' });
+            .to(zs, { scaleY: 1, duration: 0.1, ease: 'power2.out' });
     });
     tl.add(() => {
         // FLIP: do meio da tela até o lugar do logo no topo
@@ -337,6 +337,7 @@ function initParticulas() {
  * Cada temporada pode trocar a lista de fontes (ZS_FONTES) ou pôr um GIF em data-zs-gif no <header>.
  */
 const ZS_FONTES = [
+    { orig: true }, // o "zona sul" original do logo (vetor)
     { family: '"DM Sans Variable", "DM Sans", sans-serif', weight: 700, style: 'normal' },
     { family: '"Instrument Serif", serif', weight: 400, style: 'italic' },
     { family: '"Unbounded Variable", "Unbounded", sans-serif', weight: 800, style: 'normal' },
@@ -347,6 +348,8 @@ const ZS_FONTES = [
 
 /** Aplica uma fonte ao "zona sul" e ajusta o tamanho pra caber no mesmo espaço do original. */
 function ajustarZS(zs, f) {
+    zs.classList.toggle('orig', !!f.orig);
+    if (f.orig) return;
     const txt = zs.querySelector('.zs-txt');
     txt.style.fontFamily = f.family;
     txt.style.fontWeight = f.weight;
@@ -358,7 +361,7 @@ function ajustarZS(zs, f) {
     txt.style.fontSize = `${tam.toFixed(2)}px`;
 }
 
-const carregarFontesZS = () => Promise.all(ZS_FONTES.map((f) => document.fonts.load(`${f.style} ${f.weight} 20px ${f.family}`).catch(() => {})));
+const carregarFontesZS = () => Promise.all(ZS_FONTES.filter((f) => !f.orig).map((f) => document.fonts.load(`${f.style} ${f.weight} 20px ${f.family}`).catch(() => {})));
 
 function initZonaSul() {
     const abertura = document.documentElement.classList.contains('intro') && !sessionStorage.getItem('mag-abertura');
@@ -382,10 +385,10 @@ function initZonaSul() {
         const trocar = () => {
             i = (i + 1) % ZS_FONTES.length;
             gsap.timeline()
-                .to(txt, { scaleY: 0.1, scaleX: 1.15, duration: 0.12, ease: 'power2.in' })
+                .to(zs, { scaleY: 0.1, scaleX: 1.15, duration: 0.12, ease: 'power2.in' })
                 .add(() => aplicar(ZS_FONTES[i]))
-                .to(txt, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' })
-                .fromTo(txt, { rotation: gsap.utils.random(-7, 7) }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' }, '<');
+                .to(zs, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' })
+                .fromTo(zs, { rotation: gsap.utils.random(-7, 7) }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' }, '<');
         };
         gsap.delayedCall(abertura ? 4.5 : 2, function loop() { trocar(); gsap.delayedCall(2.2, loop); });
         window.addEventListener('resize', () => aplicar(ZS_FONTES[i]));
