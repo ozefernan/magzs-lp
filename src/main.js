@@ -95,19 +95,63 @@ function initEntrada() {
     const raiz = document.documentElement;
     const titulo = document.querySelector('.hero .titulo');
     const linhas = titulo ? SplitText.create(titulo, { type: 'lines', mask: 'lines', linesClass: 'linha-txt' }).lines : [];
+    const cortina = document.getElementById('abertura');
+    const comAbertura = cortina && !sessionStorage.getItem('mag-abertura');
     gsap.set(linhas, { yPercent: 110 });
     gsap.set('.entra', { opacity: 0, y: 24 });
     gsap.set(['.topo .wrap', '.faixa', '#particleCanvas'], { opacity: 0 });
-    gsap.set('.topo .wrap', { y: -16 });
+    gsap.set('.topo .wrap', { y: comAbertura ? 0 : -16 });
+    if (!comAbertura) cortina?.remove();
+    else cortina.style.display = 'grid';
     raiz.classList.remove('intro');
-    gsap.timeline({ defaults: { ease: 'power3.out' } })
+
+    const site = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } })
         .from('.hero .luz', { opacity: 0, '--s': 0.6, duration: 2.2, stagger: 0.15, ease: 'power2.out' }, 0)
-        .to(linhas, { yPercent: 0, duration: 1.3, stagger: 0.14, ease: 'expo.out' }, 0.35)
-        .to('.entra', { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.85)
-        .to('#particleCanvas', { opacity: 1, duration: 1.5 }, 1)
-        .to('.topo .wrap', { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out', clearProps: 'transform,opacity' }, 1.15)
-        .from('.nav .link', { opacity: 0, y: -6, duration: 0.8, stagger: 0.06 }, 1.3)
-        .to('.faixa', { opacity: 1, duration: 1 }, 1.4);
+        .to(linhas, { yPercent: 0, duration: 1.3, stagger: 0.14, ease: 'expo.out' }, 0.25)
+        .to('.entra', { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.7)
+        .to('#particleCanvas', { opacity: 1, duration: 1.5 }, 0.9)
+        .to('.faixa', { opacity: 1, duration: 1 }, 1.2);
+
+    if (!comAbertura) {
+        site.to('.topo .wrap', { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out', clearProps: 'transform,opacity' }, 1.05)
+            .from('.nav .link', { opacity: 0, y: -6, duration: 0.8, stagger: 0.06 }, 1.2)
+            .play();
+        return;
+    }
+
+    // Abertura (uma vez por visita): logo no meio, "zona sul" trocando de fonte, logo voa pro topo
+    sessionStorage.setItem('mag-abertura', '1');
+    const logo = cortina.querySelector('.logo');
+    const zs = cortina.querySelector('.zs');
+    const zsTxt = zs.querySelector('.zs-txt');
+    const alvo = document.querySelector('.topo .logo');
+    ajustarZS(zs, ZS_FONTES[0]);
+    gsap.set(alvo, { opacity: 0 });
+    const tl = gsap.timeline();
+    tl.from(logo, { opacity: 0, scale: 0.9, y: 14, duration: 0.7, ease: 'power3.out', transformOrigin: '50% 50%' });
+    // o "zona sul" passa pelas fontes e volta pra primeira
+    [...ZS_FONTES.slice(1), ZS_FONTES[0]].forEach((f, k) => {
+        tl.to(zsTxt, { scaleY: 0.15, duration: 0.07, ease: 'power2.in' }, 0.75 + k * 0.17)
+            .add(() => ajustarZS(zs, f))
+            .to(zsTxt, { scaleY: 1, duration: 0.1, ease: 'power2.out' });
+    });
+    tl.add(() => {
+        // FLIP: do meio da tela até o lugar do logo no topo
+        const de = logo.getBoundingClientRect();
+        const para = alvo.getBoundingClientRect();
+        gsap.set(logo, { transformOrigin: '0 0' });
+        gsap.to(logo, {
+            x: `+=${para.left - de.left}`,
+            y: `+=${para.top - de.top}`,
+            scale: para.height / de.height,
+            duration: 1.1,
+            ease: 'expo.inOut',
+        });
+        gsap.to(cortina, { backgroundColor: 'rgba(7, 8, 26, 0)', duration: 1.1, ease: 'power2.inOut' });
+        site.play(0);
+        gsap.to('.topo .wrap', { opacity: 1, duration: 0.6, delay: 0.75, ease: 'power2.out', clearProps: 'transform,opacity' });
+        gsap.delayedCall(1.12, () => { gsap.set(alvo, { opacity: 1 }); cortina.remove(); });
+    }, '+=0.35');
 }
 
 function initReveal() {
@@ -210,7 +254,7 @@ function initIma() {
 
 function initAnimacoes() {
     if (reduzirMovimento) return;
-    document.fonts.ready.then(() => {
+    Promise.all([document.fonts.ready, carregarFontesZS()]).then(() => {
         initTitulos();
         initEntrada();
         initReveal();
@@ -301,7 +345,23 @@ const ZS_FONTES = [
     { family: '"Silkscreen", monospace', weight: 400, style: 'normal' },
 ];
 
+/** Aplica uma fonte ao "zona sul" e ajusta o tamanho pra caber no mesmo espaço do original. */
+function ajustarZS(zs, f) {
+    const txt = zs.querySelector('.zs-txt');
+    txt.style.fontFamily = f.family;
+    txt.style.fontWeight = f.weight;
+    txt.style.fontStyle = f.style;
+    txt.style.fontSize = '100px';
+    const w = txt.offsetWidth;
+    const h = txt.offsetHeight;
+    const tam = Math.min((100 * zs.clientWidth) / w, (100 * zs.clientHeight * 1.5) / h);
+    txt.style.fontSize = `${tam.toFixed(2)}px`;
+}
+
+const carregarFontesZS = () => Promise.all(ZS_FONTES.map((f) => document.fonts.load(`${f.style} ${f.weight} 20px ${f.family}`).catch(() => {})));
+
 function initZonaSul() {
+    const abertura = document.documentElement.classList.contains('intro') && !sessionStorage.getItem('mag-abertura');
     const zs = document.querySelector('.topo .zs');
     if (!zs) return;
     const gif = document.getElementById('topo')?.dataset.zsGif;
@@ -314,19 +374,8 @@ function initZonaSul() {
         return;
     }
     const txt = zs.querySelector('.zs-txt');
-    const aplicar = (f) => {
-        txt.style.fontFamily = f.family;
-        txt.style.fontWeight = f.weight;
-        txt.style.fontStyle = f.style;
-        // ajusta o tamanho para caber na mesma largura e altura do "zona sul" original
-        txt.style.fontSize = '100px';
-        const w = txt.offsetWidth;
-        const h = txt.offsetHeight;
-        const tam = Math.min((100 * zs.clientWidth) / w, (100 * zs.clientHeight * 1.5) / h);
-        txt.style.fontSize = `${tam.toFixed(2)}px`;
-    };
-    const carregar = ZS_FONTES.map((f) => document.fonts.load(`${f.style} ${f.weight} 20px ${f.family}`).catch(() => {}));
-    Promise.all(carregar).then(() => {
+    const aplicar = (f) => ajustarZS(zs, f);
+    carregarFontesZS().then(() => {
         aplicar(ZS_FONTES[0]);
         if (reduzirMovimento) return;
         let i = 0;
@@ -338,7 +387,7 @@ function initZonaSul() {
                 .to(txt, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' })
                 .fromTo(txt, { rotation: gsap.utils.random(-7, 7) }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' }, '<');
         };
-        gsap.delayedCall(2, function loop() { trocar(); gsap.delayedCall(2.2, loop); });
+        gsap.delayedCall(abertura ? 4.5 : 2, function loop() { trocar(); gsap.delayedCall(2.2, loop); });
         window.addEventListener('resize', () => aplicar(ZS_FONTES[i]));
     });
 }

@@ -9,6 +9,9 @@
     <link rel="canonical" href="https://magzs.com/">
     <script>
         // esconde o topo da página até a entrada animada começar (evita piscar)
+        // F5 sempre volta pro topo (o navegador costuma lembrar onde estava)
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        if (!location.hash) window.scrollTo(0, 0);
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.documentElement.classList.add('intro');
             setTimeout(function () { document.documentElement.classList.remove('intro'); }, 4000);
@@ -32,6 +35,14 @@
 </head>
 <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+    <!-- Abertura: o logo aparece no meio, o "zona sul" troca de fonte e o logo voa pro topo -->
+    <div class="abertura" id="abertura" aria-hidden="true">
+        <span class="logo logo-abertura">
+            <img src="/assets/img/mag-marca.png" alt="" width="124" height="71">
+            <span class="zs"><span class="zs-txt">zona sul</span></span>
+        </span>
+    </div>
 
     <!-- Topo -->
     <header class="topo" id="topo" data-zs-gif="">
