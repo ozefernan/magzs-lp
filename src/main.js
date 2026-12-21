@@ -19,10 +19,10 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ============================================
-// Encontro: 1º e 3º sábado do mês, às 15h30 (horário de Brasília, UTC-3).
+// Encontro: 1º e 3º sábado do mês, às 18h (horário de Brasília, UTC-3).
 // Nas semanas que intercalam (2ª e 4ª) acontecem as células.
 // ============================================
-const ENCONTRO = { diaSemana: 6, semanas: [1, 3], hora: 15, minuto: 30, duracaoMin: 150 };
+const ENCONTRO = { diaSemana: 6, semanas: [1, 3], hora: 18, minuto: 0, duracaoMin: 180 };
 // Férias: deixe vazio enquanto a data de volta não estiver definida (o card mostra "Em férias").
 // Quando definir, coloque a data do primeiro sábado, ex.: '2027-02-06', e a contagem volta sozinha.
 const RETORNO = '';
@@ -63,7 +63,7 @@ function initContagem() {
     const atualizar = () => {
         const agora = new Date();
         const { inicio, sp } = proximoEncontro(agora < retorno ? retorno : agora);
-        rotulo.textContent = `Sábado ${dois(sp.getUTCDate())}/${dois(sp.getUTCMonth() + 1)} • 15h30`;
+        rotulo.textContent = `Sábado ${dois(sp.getUTCDate())}/${dois(sp.getUTCMonth() + 1)} • 18h`;
         const resta = Math.max(0, inicio.getTime() - agora.getTime());
         if (resta === 0) {
             box.innerHTML = '<div class="hora" style="flex:1"><small class="l">AGORA</small><strong>ACONTECENDO!</strong></div>';
