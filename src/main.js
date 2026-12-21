@@ -165,23 +165,6 @@ function initVersiculo() {
     });
 }
 
-/** Primeira vez: a barra de cada passo enche em sequência. */
-function initPassos() {
-    const passos = gsap.utils.toArray('.passo');
-    if (!passos.length) return;
-    gsap.set(passos, { '--progresso': 0 });
-    gsap.from(passos, {
-        y: 40, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out',
-        scrollTrigger: { trigger: '.passos', start: 'top 85%', once: true },
-    });
-    gsap.to(passos, {
-        '--progresso': 1,
-        stagger: 0.5,
-        ease: 'none',
-        scrollTrigger: { trigger: '.passos', start: 'top 75%', end: 'bottom 40%', scrub: true },
-    });
-}
-
 /** Arte do acamp abre como uma janela (clip) e a imagem desacelera. */
 function initAcamp() {
     const fig = document.querySelector('.acamp-arte');
@@ -218,7 +201,6 @@ function initAnimacoes() {
         initFaixas();
         initLuzes();
         initVersiculo();
-        initPassos();
         initAcamp();
         initIma();
         ScrollTrigger.refresh();
@@ -349,13 +331,31 @@ function initTopo() {
     const topo = document.getElementById('topo');
     if (!topo) return;
     const nav = document.getElementById('nav');
+    // No topo da página a barra fica no lugar dela e rola junto com a página.
+    // Depois, ela só aparece quando a pessoa rola pra cima, e some de novo ao descer.
+    // Ao voltar até o começo, ela encaixa de volta na posição inicial.
     let ultimo = window.scrollY;
+    const limite = () => topo.offsetHeight + 40;
     window.addEventListener('scroll', () => {
-        const y = window.scrollY;
-        topo.classList.toggle('rolado', y > 40);
+        const y = Math.max(0, window.scrollY);
         const menuAberto = nav && nav.classList.contains('aberto');
-        topo.classList.toggle('escondido', !menuAberto && y > 300 && y > ultimo + 4);
-        if (y < ultimo - 4 || y < 300) topo.classList.remove('escondido');
+        const subindo = y < ultimo;
+        if (menuAberto) { ultimo = y; return; }
+        if (!topo.classList.contains('fixo')) {
+            if (y > limite() && subindo) {
+                topo.classList.add('fixo');
+                topo.getBoundingClientRect(); // garante a transição de entrada
+                topo.classList.add('visivel');
+            }
+        } else if (y <= 2) {
+            topo.classList.remove('fixo', 'visivel'); // encaixa no lugar
+        } else if (subindo && ultimo - y > 2) {
+            topo.classList.add('visivel');
+        } else if (!subindo && y - ultimo > 2) {
+            topo.classList.remove('visivel');
+            if (y <= limite()) topo.classList.remove('fixo');
+        }
+        topo.classList.toggle('rolado', y > 40);
         ultimo = y;
     }, { passive: true });
 
