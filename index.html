@@ -7,6 +7,13 @@
     <meta name="description" content="MAG Zona Sul (Marcando a Geração): adolescentes e jovens da Comunidade da Graça Zona Sul, no Ipiranga, São Paulo. Todo sábado às 15h30.">
     <meta name="theme-color" content="#07081a">
     <link rel="canonical" href="https://magzs.com/">
+    <script>
+        // esconde o topo da página até a entrada animada começar (evita piscar)
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('intro');
+            setTimeout(function () { document.documentElement.classList.remove('intro'); }, 4000);
+        }
+    </script>
 
     <!-- Prévia do link (WhatsApp, Instagram...) -->
     <meta property="og:type" content="website">
@@ -90,9 +97,6 @@
             <div class="faixa-trilho"><span>MARCANDO A GERAÇÃO <i>✦</i> TODO SÁBADO 15H30 <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span><span>MARCANDO A GERAÇÃO <i>✦</i> TODO SÁBADO 15H30 <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span></div>
         </div>
 
-        <div class="faixa" aria-hidden="true">
-            <div class="faixa-trilho"><span>MARCANDO A GERAÇÃO <i>✦</i> TODO SÁBADO 15H30 <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span><span>MARCANDO A GERAÇÃO <i>✦</i> TODO SÁBADO 15H30 <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span></div>
-        </div>
 
         <!-- Sobre -->
         <section class="secao" id="sobre">

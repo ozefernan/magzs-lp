@@ -71,8 +71,8 @@ const ehPonteiroFino = window.matchMedia('(pointer: fine)').matches;
 
 /** Títulos sobem linha a linha por trás de uma máscara. */
 function initTitulos() {
-    gsap.utils.toArray('.dividir').forEach((el) => {
-        const intro = el.hasAttribute('data-intro');
+    gsap.utils.toArray('.dividir:not([data-intro])').forEach((el) => {
+        const intro = false;
         SplitText.create(el, {
             type: 'lines',
             mask: 'lines',
@@ -90,8 +90,24 @@ function initTitulos() {
     });
 }
 
+/** Entrada do site: as luzes acendem, o título sobe, o resto chega e o topo aparece por último. */
 function initEntrada() {
-    gsap.from('.entra', { y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out', delay: 0.35 });
+    const raiz = document.documentElement;
+    const titulo = document.querySelector('.hero .titulo');
+    const linhas = titulo ? SplitText.create(titulo, { type: 'lines', mask: 'lines', linesClass: 'linha-txt' }).lines : [];
+    gsap.set(linhas, { yPercent: 110 });
+    gsap.set('.entra', { opacity: 0, y: 24 });
+    gsap.set(['.topo .wrap', '.faixa', '#particleCanvas'], { opacity: 0 });
+    gsap.set('.topo .wrap', { y: -16 });
+    raiz.classList.remove('intro');
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+        .from('.hero .luz', { opacity: 0, '--s': 0.6, duration: 2.2, stagger: 0.15, ease: 'power2.out' }, 0)
+        .to(linhas, { yPercent: 0, duration: 1.3, stagger: 0.14, ease: 'expo.out' }, 0.35)
+        .to('.entra', { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.85)
+        .to('#particleCanvas', { opacity: 1, duration: 1.5 }, 1)
+        .to('.topo .wrap', { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out', clearProps: 'transform,opacity' }, 1.15)
+        .from('.nav .link', { opacity: 0, y: -6, duration: 0.8, stagger: 0.06 }, 1.3)
+        .to('.faixa', { opacity: 1, duration: 1 }, 1.4);
 }
 
 function initReveal() {
@@ -335,6 +351,7 @@ function initTopo() {
     // Depois, ela só aparece quando a pessoa rola pra cima, e some de novo ao descer.
     // Ao voltar até o começo, ela encaixa de volta na posição inicial.
     let ultimo = window.scrollY;
+    let subiu = 0;
     const limite = () => topo.offsetHeight + 40;
     window.addEventListener('scroll', () => {
         const y = Math.max(0, window.scrollY);
@@ -342,30 +359,26 @@ function initTopo() {
         const subindo = y < ultimo;
         if (menuAberto) { ultimo = y; return; }
         if (!topo.classList.contains('fixo')) {
-            if (y > limite() && subindo) {
+            if (subindo) subiu += ultimo - y;
+            if (y > limite() && subindo && subiu > 60) {
                 topo.classList.add('fixo');
                 topo.getBoundingClientRect(); // garante a transição de entrada
                 topo.classList.add('visivel');
             }
         } else if (y <= 2) {
             topo.classList.remove('fixo', 'visivel'); // encaixa no lugar
-        } else if (subindo && ultimo - y > 2) {
-            topo.classList.add('visivel');
+        } else if (subindo) {
+            subiu += ultimo - y;
+            if (subiu > 60) topo.classList.add('visivel'); // só depois de subir um pouco
         } else if (!subindo && y - ultimo > 2) {
+            subiu = 0;
             topo.classList.remove('visivel');
             if (y <= limite()) topo.classList.remove('fixo');
         }
+        if (!subindo) subiu = 0;
         topo.classList.toggle('rolado', y > 40);
         ultimo = y;
     }, { passive: true });
-
-    if (!reduzirMovimento) {
-        gsap.timeline({ delay: 0.1 })
-            .from('.topo .wrap', { yPercent: -160, opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'transform,opacity' })
-            .from('.logo', { opacity: 0, scale: 0.6, rotate: -8, duration: 0.6, ease: 'back.out(2)' }, '-=0.6')
-            .from('.nav .link', { opacity: 0, y: -12, duration: 0.5, stagger: 0.06, ease: 'power3.out' }, '-=0.45')
-            .from('.topo-acoes > *', { opacity: 0, scale: 0.8, duration: 0.5, ease: 'back.out(2)' }, '-=0.4');
-    }
 
     // indicador que desliza atrás do link (desktop)
     const ind = nav?.querySelector('.nav-ind');

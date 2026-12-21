@@ -51,7 +51,8 @@ b { font-weight: 700; }
 
 /* ---------- luzes (elemento da marca) ---------- */
 .luzes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.luz { position: absolute; border-radius: 50%; filter: blur(80px); will-change: transform; translate: var(--px, 0px) calc(var(--py, 0px) + var(--sy, 0px)); }
+.luz { position: absolute; border-radius: 50%; filter: blur(80px); will-change: transform; translate: var(--px, 0px) calc(var(--py, 0px) + var(--sy, 0px)); scale: var(--s, 1); }
+@property --s { syntax: '<number>'; inherits: false; initial-value: 1; }
 @property --px { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --py { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --sy { syntax: '<length>'; inherits: false; initial-value: 0px; }
@@ -70,8 +71,8 @@ b { font-weight: 700; }
 /* topo: barra flutuante de vidro */
 .topo { position: absolute; top: 14px; left: 0; right: 0; z-index: 50; pointer-events: none; }
 /* depois de rolar: só volta quando a pessoa sobe a página */
-.topo.fixo { position: fixed; transform: translateY(-140%); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-.topo.fixo.visivel { transform: none; }
+.topo.fixo { position: fixed; transform: translateY(-140%); opacity: 0; transition: transform .45s cubic-bezier(.4,0,1,1), opacity .3s ease; }
+.topo.fixo.visivel { transform: none; opacity: 1; transition: transform .9s cubic-bezier(.16,1,.3,1), opacity .6s ease; }
 .topo .wrap { pointer-events: auto; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: calc(100% - 24px); max-width: 1200px; min-height: 66px; padding: 0 10px 0 24px; border-radius: 999px; background: rgba(7, 8, 26, .42); border: 1px solid rgba(255, 255, 255, .09); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 10px 40px -18px rgba(0, 0, 0, .7); transition: background-color .3s ease; }
 .topo.rolado .wrap { background: rgba(7, 8, 26, .78); }
 .marca { display: inline-flex; align-items: center; text-decoration: none; }
@@ -209,6 +210,9 @@ main { counter-reset: secao; }
 .indice a:hover i { transform: translateX(4px) rotate(-45deg); }
 .indice a:hover { color: #fff; }
 @media (max-width: 700px) { .indice a { grid-template-columns: 2.5rem 1fr 1.5rem; } .indice span:not(.num) { grid-column: 2 / 4; grid-row: 2; font-size: 15px; } }
+
+/* entrada: nada aparece antes da animação começar */
+.intro .hero .luzes, .intro .hero .titulo, .intro .entra, .intro .topo .wrap, .intro .faixa, .intro #particleCanvas { opacity: 0; }
 
 /* texto dividido em linhas (animação) */
 .linha-mask { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
