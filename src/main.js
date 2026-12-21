@@ -279,8 +279,14 @@ function initAcamp() {
 function initIma() {
     if (!ehPonteiroFino) return;
     document.querySelectorAll('.ima').forEach((el) => {
-        const x = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
-        const y = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+        // o retorno elástico (overwrite) mata os quickTo, então eles são recriados a cada entrada
+        let x, y;
+        const cria = () => {
+            x = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
+            y = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+        };
+        cria();
+        el.addEventListener('pointerenter', cria);
         el.addEventListener('pointermove', (e) => {
             const r = el.getBoundingClientRect();
             x((e.clientX - r.left - r.width / 2) * 0.25);
