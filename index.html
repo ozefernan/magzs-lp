@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MAG Zona Sul • Marcando a Geração</title>
     <meta name="description" content="MAG Zona Sul (Marcando a Geração): adolescentes e jovens da Comunidade da Graça Zona Sul, no Ipiranga, São Paulo. Todo sábado às 15h30.">
-    <meta name="theme-color" content="#0b0b0d">
+    <meta name="theme-color" content="#07081a">
     <link rel="canonical" href="https://magzs.com/">
 
     <!-- Prévia do link (WhatsApp, Instagram...) -->
@@ -26,13 +26,6 @@
 <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-    <!-- Loader -->
-    <div class="loader" id="loader" aria-hidden="true">
-        <img src="/assets/img/mag.png" alt="" width="160" height="90" class="loader-logo">
-        <div class="loader-bar"><div class="loader-progress"></div></div>
-        <p class="loader-text">MARCANDO A GERAÇÃO</p>
-    </div>
-
     <!-- Topo -->
     <header class="topo" id="topo">
         <div class="wrap">
@@ -41,15 +34,15 @@
             </a>
 
             <nav class="nav" id="nav" aria-label="Seções">
-                <a href="#sobre" class="link">Sobre</a>
+                <a href="#primeira-vez" class="link">Primeira vez</a>
                 <a href="#encontros" class="link">Encontros</a>
+                <a href="#sobre" class="link">Sobre</a>
+                <a href="#servir" class="link">Servir</a>
                 <a href="#acamp" class="link">Acamp</a>
-                <a href="#ministerios" class="link">Ministérios</a>
-                <a href="#contato" class="link">Contato</a>
             </nav>
 
             <div class="topo-acoes">
-                <a href="#contato" class="btn pequeno">Quero conhecer</a>
+                <a href="#contato" class="btn pequeno ima">Fale com a gente</a>
                 <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
                     <span></span><span></span><span></span>
                 </button>
@@ -65,21 +58,19 @@
             <div class="wrap">
                 <div class="hero-txt">
                     <span class="tag entra">COMUNIDADE DA GRAÇA ZONA SUL</span>
-                    <h1 class="titulo entra">
-                        marcando<br>a <span class="o">geração</span>
-                    </h1>
+                    <h1 class="titulo dividir" data-intro>Marcando<br>a <span class="o">geração</span></h1>
                     <p class="lead entra">
                         O <b>MAG</b> é o lugar dos adolescentes e jovens da CG Zona Sul: amizades de verdade,
                         louvor, Palavra, música, dança, teatro e arte, pra viver Jesus em casa, na escola e em todo lugar.
                     </p>
                     <div class="acoes entra">
-                        <a href="#encontros" class="btn">Próximo encontro →</a>
-                        <a href="https://instagram.com/magzonasul" target="_blank" rel="noopener noreferrer" class="btn borda">@magzonasul</a>
+                        <a href="#primeira-vez" class="btn ima">Primeira vez? Vem com a gente →</a>
+                        <a href="https://instagram.com/magzonasul" target="_blank" rel="noopener noreferrer" class="btn borda ima">@magzonasul</a>
                     </div>
                 </div>
 
                 <aside class="card destaque hero-card entra" aria-labelledby="proximoTitulo">
-                    <span class="rot">PRÓXIMO MAG</span>
+                    <span class="rot"><span class="ao-vivo" aria-hidden="true"></span>PRÓXIMO MAG</span>
                     <h2 class="grande" id="proximoTitulo"><span id="proximoData">Sábado</span> • 15h30</h2>
                     <p class="hero-card-txt">CG Zona Sul • Rua Moreira e Costa, Ipiranga</p>
                     <div class="contagem" id="contagem" aria-live="off">
@@ -93,72 +84,50 @@
         </section>
 
         <div class="faixa" aria-hidden="true">
-            <div class="faixa-trilho">
-                <span>MARCANDO A GERAÇÃO <i>//</i> MAG ZONA SUL <i>//</i> TODO SÁBADO 15H30 <i>//</i> CG ZONA SUL <i>//</i> MARCANDO A GERAÇÃO <i>//</i> MAG ZONA SUL <i>//</i> TODO SÁBADO 15H30 <i>//</i> CG ZONA SUL <i>//</i>&nbsp;</span>
-                <span>MARCANDO A GERAÇÃO <i>//</i> MAG ZONA SUL <i>//</i> TODO SÁBADO 15H30 <i>//</i> CG ZONA SUL <i>//</i> MARCANDO A GERAÇÃO <i>//</i> MAG ZONA SUL <i>//</i> TODO SÁBADO 15H30 <i>//</i> CG ZONA SUL <i>//</i>&nbsp;</span>
-            </div>
+            <div class="faixa-trilho"><span>MARCANDO A GERAÇÃO <i>✦</i> TODO SÁBADO 15H30 <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span><span>MARCANDO A GERAÇÃO <i>✦</i> TODO SÁBADO 15H30 <i>✦</i> CG ZONA SUL <i>✦</i> IPIRANGA <i>✦</i> LOUVOR <i>✦</i> PALAVRA <i>✦</i> AMIZADE <i>✦</i>&nbsp;</span></div>
         </div>
 
-        <!-- Sobre -->
-        <section class="secao" id="sobre">
-            <div class="wrap grade sobre">
-                <div class="col rev">
-                    <span class="tag">QUEM SOMOS</span>
-                    <h2 class="titulo">O que é o <span class="o">MAG</span></h2>
-                    <p class="lead">
-                        <b>MAG</b> vem de <b>Marcando a Geração</b>. É um espaço para relacionamentos significativos e
-                        espirituais, através de diferentes formas de expressão: música, dança, teatro, arte em geral e desafios.
-                    </p>
-                    <p class="texto">
-                        É a forma que a Comunidade da Graça Zona Sul encontrou para apoiar o crescimento espiritual dos
-                        adolescentes e jovens, ajudar a criar boas amizades e envolver cada um na vida da igreja.
-                    </p>
-                    <p class="texto">
-                        Nosso alvo é um estilo de vida cristão que faça diferença em casa, na escola e em todos os lugares.
-                    </p>
-                </div>
-
-                <div class="col valores">
-                    <div class="tile rev">
+        <!-- Primeira vez -->
+        <section class="secao" id="primeira-vez">
+            <div class="wrap col">
+                <span class="tag rev">PRIMEIRA VEZ</span>
+                <h2 class="titulo dividir">Seu primeiro <span class="o">sábado</span></h2>
+                <p class="lead rev">Não precisa conhecer ninguém. Veja como é e chega junto.</p>
+                <ol class="passos">
+                    <li class="passo">
                         <span class="num">01</span>
-                        <b>Amor</b>
-                        <span>Amar a Deus e ao próximo, de verdade.</span>
-                    </div>
-                    <div class="tile rev">
+                        <b>Chega um pouco antes</b>
+                        <span>O MAG começa às 15h30 na CG Zona Sul, Rua Moreira e Costa, no Ipiranga. A recepção te recebe na porta.</span>
+                    </li>
+                    <li class="passo">
                         <span class="num">02</span>
-                        <b>Comunidade</b>
-                        <span>Crescer juntos, com amizades que levam pra perto de Jesus.</span>
-                    </div>
-                    <div class="tile rev">
+                        <b>Louvor e Palavra</b>
+                        <span>A galera adora junto, ouve a Palavra e tem espaço pra música, dança, teatro e arte.</span>
+                    </li>
+                    <li class="passo">
                         <span class="num">03</span>
-                        <b>Excelência</b>
-                        <span>Fazer tudo para a glória de Deus.</span>
-                    </div>
+                        <b>Fica pra conhecer a galera</b>
+                        <span>Depois a gente te apresenta uma célula perto de você, pra continuar durante a semana.</span>
+                    </li>
+                </ol>
+                <div class="acoes rev">
+                    <a class="btn ima" href="https://wa.me/5511994728440?text=Oi!%20Vou%20no%20MAG%20pela%20primeira%20vez%20e%20queria%20saber%20mais." target="_blank" rel="noopener noreferrer">Avisar que eu vou</a>
+                    <a class="btn borda ima" href="https://www.google.com/maps/search/?api=1&amp;query=Comunidade%20da%20Gra%C3%A7a%20Zona%20Sul%2C%20Rua%20Moreira%20e%20Costa%2C%20Ipiranga%2C%20S%C3%A3o%20Paulo" target="_blank" rel="noopener noreferrer">Ver no mapa</a>
                 </div>
-            </div>
-        </section>
-
-        <!-- Versículo -->
-        <section class="versiculo">
-            <div class="wrap">
-                <blockquote class="rev">
-                    <p>“Ninguém despreze a sua juventude; pelo contrário, seja um exemplo para os fiéis na palavra, no procedimento, no amor, na fé e na pureza.”</p>
-                    <cite>1 TIMÓTEO 4:12</cite>
-                </blockquote>
             </div>
         </section>
 
         <!-- Encontros -->
-        <section class="secao" id="encontros">
+        <section class="secao faixa-cima" id="encontros">
             <div class="wrap col">
                 <span class="tag rev">AGENDA</span>
-                <h2 class="titulo rev">Onde a gente <span class="o">se encontra</span></h2>
+                <h2 class="titulo dividir">Onde a gente <span class="o">se encontra</span></h2>
 
                 <div class="grade">
                     <article class="card destaque rev">
                         <span class="rot">TODO SÁBADO</span>
                         <h3 class="grande">MAG • 15h30</h3>
-                        <p>Nosso encontro semanal com louvor, Palavra e muita comunhão. Primeira vez? Chega um pouco antes que a gente te recebe.</p>
+                        <p>Nosso encontro semanal com louvor, Palavra e muita comunhão.</p>
                         <div class="linha"><span>Onde</span><b>CG Zona Sul</b></div>
                         <div class="linha"><span>Endereço</span><b>Rua Moreira e Costa, Ipiranga</b></div>
                     </article>
@@ -166,16 +135,70 @@
                     <article class="card rev">
                         <span class="rot">DURANTE A SEMANA</span>
                         <h3 class="grande">Células</h3>
-                        <p>Grupos pequenos nas casas para estudar a Bíblia, orar e se conhecer de perto. Fale com a gente que te indicamos a célula mais perto de você.</p>
+                        <p>Grupos pequenos nas casas para estudar a Bíblia, orar e se conhecer de perto. Fale com a gente que te indicamos a mais perto de você.</p>
+                        <a href="#contato" class="mais">Quero uma célula →</a>
                     </article>
 
                     <article class="card tracejado rev">
                         <span class="rot">UMA VEZ POR ANO</span>
                         <h3 class="grande">Acamp do MAG</h3>
-                        <p>Um fim de semana fora da cidade com louvor, Palavra, culto da fogueira, piscina e noite temática. O último foi o S.O.M do Chamado.</p>
-                        <a href="#acamp" class="mais">Ver como foi →</a>
+                        <p>Um fim de semana fora da cidade com louvor, Palavra, culto da fogueira, piscina e noite temática.</p>
+                        <a href="#acamp" class="mais">Ver o último →</a>
                     </article>
                 </div>
+            </div>
+        </section>
+
+        <!-- Sobre -->
+        <section class="secao faixa-cima" id="sobre">
+            <div class="wrap grade sobre">
+                <div class="col">
+                    <span class="tag rev">QUEM SOMOS</span>
+                    <h2 class="titulo dividir">O que é o <span class="o">MAG</span></h2>
+                    <p class="lead rev">
+                        <b>MAG</b> vem de <b>Marcando a Geração</b>. É um espaço para relacionamentos significativos e
+                        espirituais, através de diferentes formas de expressão: música, dança, teatro, arte em geral e desafios.
+                    </p>
+                    <p class="texto rev">
+                        É a forma que a Comunidade da Graça Zona Sul encontrou para apoiar o crescimento espiritual dos
+                        adolescentes e jovens, ajudar a criar boas amizades e envolver cada um na vida da igreja. Nosso alvo é
+                        um estilo de vida cristão que faça diferença em casa, na escola e em todos os lugares.
+                    </p>
+                </div>
+
+                <div class="col valores">
+                    <div class="tile rev"><span class="num">01</span><b>Amor</b><span>Amar a Deus e ao próximo, de verdade.</span></div>
+                    <div class="tile rev"><span class="num">02</span><b>Comunidade</b><span>Crescer juntos, com amizades que levam pra perto de Jesus.</span></div>
+                    <div class="tile rev"><span class="num">03</span><b>Excelência</b><span>Fazer tudo para a glória de Deus.</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Versículo -->
+        <section class="versiculo">
+            <div class="wrap">
+                <blockquote>
+                    <p class="palavras">“Ninguém despreze a sua juventude; pelo contrário, seja um exemplo para os fiéis na palavra, no procedimento, no amor, na fé e na pureza.”</p>
+                    <cite>1 TIMÓTEO 4:12</cite>
+                </blockquote>
+            </div>
+        </section>
+
+        <!-- Servir -->
+        <section class="secao" id="servir">
+            <div class="wrap col">
+                <span class="tag rev">SIRVA COM SEUS DONS</span>
+                <h2 class="titulo dividir">Áreas do <span class="o">MAG</span></h2>
+                <p class="lead rev">Tem lugar pra você servir. Escolha por onde começar e fale com a liderança.</p>
+
+                <ul class="indice">
+                    <li class="item rev"><a href="https://wa.me/5511994728440?text=Oi!%20Vim%20pelo%20site%20do%20MAG%20e%20quero%20saber%20mais." target="_blank" rel="noopener noreferrer"><span class="num">01</span><b>Louvor</b><span>Banda e vocal conduzindo a galera na adoração.</span><i aria-hidden="true">→</i></a></li>
+                    <li class="item rev"><a href="https://wa.me/5511994728440?text=Oi!%20Vim%20pelo%20site%20do%20MAG%20e%20quero%20saber%20mais." target="_blank" rel="noopener noreferrer"><span class="num">02</span><b>Mídia</b><span>Fotos, vídeos, artes e as redes do MAG.</span><i aria-hidden="true">→</i></a></li>
+                    <li class="item rev"><a href="https://wa.me/5511994728440?text=Oi!%20Vim%20pelo%20site%20do%20MAG%20e%20quero%20saber%20mais." target="_blank" rel="noopener noreferrer"><span class="num">03</span><b>Recepção</b><span>Receber cada pessoa como em casa.</span><i aria-hidden="true">→</i></a></li>
+                    <li class="item rev"><a href="https://wa.me/5511994728440?text=Oi!%20Vim%20pelo%20site%20do%20MAG%20e%20quero%20saber%20mais." target="_blank" rel="noopener noreferrer"><span class="num">04</span><b>Teatro</b><span>Esquetes e encenações que contam a mensagem.</span><i aria-hidden="true">→</i></a></li>
+                    <li class="item rev"><a href="https://wa.me/5511994728440?text=Oi!%20Vim%20pelo%20site%20do%20MAG%20e%20quero%20saber%20mais." target="_blank" rel="noopener noreferrer"><span class="num">05</span><b>Dança</b><span>Adoração através do movimento.</span><i aria-hidden="true">→</i></a></li>
+                    <li class="item rev"><a href="https://wa.me/5511994728440?text=Oi!%20Vim%20pelo%20site%20do%20MAG%20e%20quero%20saber%20mais." target="_blank" rel="noopener noreferrer"><span class="num">06</span><b>Missões</b><span>Evangelismo e ações sociais na comunidade.</span><i aria-hidden="true">→</i></a></li>
+                </ul>
             </div>
         </section>
 
@@ -183,43 +206,42 @@
         <section class="secao acamp com-luz" id="acamp" data-temporada="som-do-chamado">
             <div class="luzes esquerda" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span><span class="luz l3"></span></div>
             <div class="wrap grade">
-                <div class="col rev">
-                    <span class="tag">ACAMP 2K26</span>
-                    <h2 class="titulo">S.O.M do <span class="o">Chamado</span></h2>
-                    <p class="lead">
+                <div class="col">
+                    <span class="tag rev">ÚLTIMO ACAMP · 2K26</span>
+                    <h2 class="titulo dividir">S.O.M do <span class="o">Chamado</span></h2>
+                    <p class="lead rev">
                         De 04 a 06 de dezembro, a galera subiu pro Recanto Julubi, em Atibaia. Foram três dias de
                         louvor e Palavra, culto da fogueira e a festa dos personagens bíblicos.
                     </p>
-                    <div class="acoes">
+                    <div class="acoes rev">
                         <div class="hora"><small>QUANDO</small><strong>04–06.12</strong></div>
                         <div class="hora"><small class="l">ONDE</small><strong>ATIBAIA</strong></div>
                     </div>
-                    <p class="texto">Valeu, galera! Fique de olho no Instagram para saber do próximo.</p>
-                    <div class="acoes">
-                        <a class="btn" href="https://www.youtube.com/watch?v=37q4z-d1Z58" target="_blank" rel="noopener noreferrer">Música tema ▶</a>
-                        <a class="btn borda" href="https://acamp-mag-2026.vercel.app" target="_blank" rel="noopener noreferrer">Hub do acamp</a>
+                    <p class="texto rev">Valeu, galera! Fique de olho no Instagram para saber do próximo.</p>
+                    <div class="acoes rev">
+                        <a class="btn ima" href="https://www.youtube.com/watch?v=37q4z-d1Z58" target="_blank" rel="noopener noreferrer">Música tema ▶</a>
+                        <a class="btn borda ima" href="https://acamp-mag-2026.vercel.app" target="_blank" rel="noopener noreferrer">Hub do acamp</a>
                     </div>
                 </div>
-                <figure class="acamp-arte rev">
+                <figure class="acamp-arte">
                     <img src="/assets/img/acamp-2k26.jpg" alt="Arte do ACAMP 2K26 S.O.M do Chamado, de 04 a 06 de dezembro no Recanto Julubi, Atibaia" width="1200" height="630" loading="lazy">
                 </figure>
             </div>
         </section>
 
-        <!-- Ministérios -->
-        <section class="secao" id="ministerios">
-            <div class="wrap col">
-                <span class="tag rev">SIRVA COM SEUS DONS</span>
-                <h2 class="titulo rev">Áreas do <span class="o">MAG</span></h2>
-                <p class="lead rev">Tem lugar pra você servir. Fale com a liderança e escolha por onde começar.</p>
-
-                <div class="grade tiles">
-                    <div class="tile rev"><b>Louvor</b><span>Banda e vocal conduzindo a galera na adoração.</span></div>
-                    <div class="tile rev"><b>Mídia</b><span>Fotos, vídeos, artes e as redes do MAG.</span></div>
-                    <div class="tile rev"><b>Recepção</b><span>Receber cada pessoa como em casa.</span></div>
-                    <div class="tile rev"><b>Teatro</b><span>Esquetes e encenações que contam a mensagem.</span></div>
-                    <div class="tile rev"><b>Dança</b><span>Adoração através do movimento.</span></div>
-                    <div class="tile rev"><b>Missões</b><span>Evangelismo e ações sociais na comunidade.</span></div>
+        <!-- Dúvidas -->
+        <section class="secao" id="duvidas">
+            <div class="wrap grade duvidas">
+                <div class="col">
+                    <span class="tag rev">DÚVIDAS</span>
+                    <h2 class="titulo dividir">Antes de <span class="o">vir</span></h2>
+                    <p class="lead rev">Ficou alguma pergunta? Chama no WhatsApp que a gente responde.</p>
+                </div>
+                <div class="perguntas">
+                    <details class="rev"><summary>Preciso ser da igreja pra ir?</summary><p>Não. O MAG é aberto pra todo adolescente e jovem que quiser conhecer.</p></details>
+                    <details class="rev"><summary>Posso levar um amigo?</summary><p>Pode e deve. É o jeito mais fácil de chegar a primeira vez.</p></details>
+                    <details class="rev"><summary>Tem que pagar alguma coisa?</summary><p>Não. O encontro de sábado é aberto. Eventos como o acamp têm inscrição à parte.</p></details>
+                    <details class="rev"><summary>Como entro numa célula?</summary><p>Fale com a gente no WhatsApp ou no sábado. A gente te indica a célula mais perto de você.</p></details>
                 </div>
             </div>
         </section>
@@ -228,13 +250,13 @@
         <section class="secao contato com-luz" id="contato">
             <div class="luzes" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span><span class="luz l3"></span></div>
             <div class="wrap grade">
-                <div class="col rev">
-                    <span class="tag">FALE COM A GENTE</span>
-                    <h2 class="titulo">Faça parte <span class="o">dessa família</span></h2>
-                    <p class="lead">Quer visitar, entrar numa célula, servir em uma área ou pedir oração? Chama a gente.</p>
-                    <div class="acoes">
-                        <a class="btn" id="whatsBtn" href="https://wa.me/5511994728440?text=Oi!%20Vim%20pelo%20site%20do%20MAG%20e%20quero%20saber%20mais." target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
-                        <a class="btn borda" href="https://instagram.com/magzonasul" target="_blank" rel="noopener noreferrer">Instagram</a>
+                <div class="col">
+                    <span class="tag rev">FALE COM A GENTE</span>
+                    <h2 class="titulo dividir">Faça parte <span class="o">dessa família</span></h2>
+                    <p class="lead rev">Quer visitar, entrar numa célula, servir em uma área ou pedir oração? Chama a gente.</p>
+                    <div class="acoes rev">
+                        <a class="btn ima" id="whatsBtn" href="https://wa.me/5511994728440?text=Oi!%20Vim%20pelo%20site%20do%20MAG%20e%20quero%20saber%20mais." target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
+                        <a class="btn borda ima" href="https://instagram.com/magzonasul" target="_blank" rel="noopener noreferrer">Instagram</a>
                     </div>
                 </div>
 
@@ -252,6 +274,7 @@
     </main>
 
     <footer class="rodape">
+        <div class="gigante" aria-hidden="true"><div class="gigante-trilho"><span>MARCANDO A GERAÇÃO ✦&nbsp;</span><span>MARCANDO A GERAÇÃO ✦&nbsp;</span></div></div>
         <div class="wrap">
             <span>MARCANDO A <span class="o">geração</span></span>
             <span>MAG ZONA SUL • <span id="ano">2026</span></span>

@@ -4,12 +4,13 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import '@fontsource-variable/unbounded';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/dm-mono/latin-500.css';
 import './styles/main.css';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -60,31 +61,164 @@ function initContagem() {
 }
 
 // ============================================
-// Loader e animações
+// Animações (referências: Dunamis, Elevation Rhythm, Lagoinha, Bethel)
+// Tudo desliga com "reduzir movimento".
 // ============================================
-function initLoader() {
-    const loader = document.getElementById('loader');
-    if (!loader) return;
-    if (reduzirMovimento) {
-        loader.remove();
-        return;
-    }
-    gsap.timeline({ onComplete: () => loader.remove() })
-        .to('.loader-progress', { width: '100%', duration: 0.7, ease: 'power2.inOut' })
-        .to(loader, { opacity: 0, duration: 0.35 })
-        .from('.entra', { y: 30, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out' }, '-=0.15');
+const ehPonteiroFino = window.matchMedia('(pointer: fine)').matches;
+
+/** Títulos sobem linha a linha por trás de uma máscara. */
+function initTitulos() {
+    gsap.utils.toArray('.dividir').forEach((el) => {
+        const intro = el.hasAttribute('data-intro');
+        SplitText.create(el, {
+            type: 'lines',
+            mask: 'lines',
+            linesClass: 'linha-txt',
+            autoSplit: true,
+            onSplit: (self) => gsap.from(self.lines, {
+                yPercent: 110,
+                duration: intro ? 1 : 0.9,
+                stagger: 0.1,
+                ease: 'expo.out',
+                delay: intro ? 0.1 : 0,
+                scrollTrigger: intro ? undefined : { trigger: el, start: 'top 85%', once: true },
+            }),
+        });
+    });
+}
+
+function initEntrada() {
+    gsap.from('.entra', { y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out', delay: 0.35 });
 }
 
 function initReveal() {
-    if (reduzirMovimento) return;
-    gsap.utils.toArray('.rev').forEach((el) => {
-        gsap.from(el, {
-            y: 36,
-            opacity: 0,
-            duration: 0.7,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+    ScrollTrigger.batch('.rev', {
+        start: 'top 88%',
+        once: true,
+        onEnter: (els) => gsap.from(els, { y: 36, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' }),
+    });
+}
+
+/** Faixas correndo: aceleram com a rolagem e invertem o sentido ao subir. */
+function initFaixas() {
+    const trilhos = [...document.querySelectorAll('.faixa-trilho, .gigante-trilho')];
+    if (!trilhos.length) return;
+    document.documentElement.classList.add('js-faixa');
+    let sentido = 1;
+    const tweens = trilhos.map((t, i) => {
+        const tw = gsap.to(t, { xPercent: -50, duration: t.classList.contains('gigante-trilho') ? 40 : 50, ease: 'none', repeat: -1 });
+        tw.totalTime(tw.duration() * 100 + i * 7); // margem para poder voltar
+        return tw;
+    });
+    ScrollTrigger.create({
+        onUpdate: (self) => {
+            sentido = self.direction;
+            const extra = Math.min(Math.abs(self.getVelocity()) / 250, 6);
+            tweens.forEach((tw) => {
+                tw.timeScale(sentido * (1 + extra));
+                gsap.to(tw, { timeScale: sentido, duration: 0.8, ease: 'power2.out', overwrite: true });
+            });
+        },
+    });
+}
+
+/** Luzes: seguem o mouse no topo e andam em paralaxe com a rolagem. */
+function initLuzes() {
+    gsap.utils.toArray('.com-luz').forEach((secao) => {
+        secao.querySelectorAll('.luz').forEach((luz, i) => {
+            gsap.fromTo(luz, { '--sy': `${-60 - i * 30}px` }, {
+                '--sy': `${60 + i * 30}px`,
+                ease: 'none',
+                scrollTrigger: { trigger: secao, start: 'top bottom', end: 'bottom top', scrub: true },
+            });
         });
+    });
+    if (!ehPonteiroFino) return;
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    const luzes = [...hero.querySelectorAll('.luz')].map((luz, i) => ({
+        f: [60, -45, 35][i] || 30,
+        x: gsap.quickTo(luz, '--px', { duration: 1.4, ease: 'power3.out', unit: 'px' }),
+        y: gsap.quickTo(luz, '--py', { duration: 1.4, ease: 'power3.out', unit: 'px' }),
+    }));
+    hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        luzes.forEach((l) => { l.x(nx * l.f * 2); l.y(ny * l.f * 2); });
+    });
+}
+
+/** Versículo acende palavra por palavra conforme rola. */
+function initVersiculo() {
+    const p = document.querySelector('.palavras');
+    if (!p) return;
+    const split = SplitText.create(p, { type: 'words', wordsClass: 'w' });
+    gsap.fromTo(split.words, { opacity: 0.15 }, {
+        opacity: 1,
+        stagger: 0.1,
+        ease: 'none',
+        scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 45%', scrub: true },
+    });
+}
+
+/** Primeira vez: a barra de cada passo enche em sequência. */
+function initPassos() {
+    const passos = gsap.utils.toArray('.passo');
+    if (!passos.length) return;
+    gsap.set(passos, { '--progresso': 0 });
+    gsap.from(passos, {
+        y: 40, opacity: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out',
+        scrollTrigger: { trigger: '.passos', start: 'top 85%', once: true },
+    });
+    gsap.to(passos, {
+        '--progresso': 1,
+        stagger: 0.5,
+        ease: 'none',
+        scrollTrigger: { trigger: '.passos', start: 'top 75%', end: 'bottom 40%', scrub: true },
+    });
+}
+
+/** Arte do acamp abre como uma janela (clip) e a imagem desacelera. */
+function initAcamp() {
+    const fig = document.querySelector('.acamp-arte');
+    if (!fig) return;
+    const img = fig.querySelector('img');
+    const tl = gsap.timeline({ scrollTrigger: { trigger: fig, start: 'top 90%', end: 'center 55%', scrub: true } });
+    tl.fromTo(fig, { clipPath: 'inset(16% 14% 16% 14% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', ease: 'none' }, 0)
+      .fromTo(img, { scale: 1.25 }, { scale: 1, ease: 'none' }, 0);
+}
+
+/** Botões magnéticos (só com mouse). */
+function initIma() {
+    if (!ehPonteiroFino) return;
+    document.querySelectorAll('.ima').forEach((el) => {
+        const x = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power3.out' });
+        const y = gsap.quickTo(el, 'y', { duration: 0.4, ease: 'power3.out' });
+        el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            x((e.clientX - r.left - r.width / 2) * 0.25);
+            y((e.clientY - r.top - r.height / 2) * 0.35);
+        });
+        el.addEventListener('pointerleave', () => {
+            gsap.to(el, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)', overwrite: true });
+        });
+    });
+}
+
+function initAnimacoes() {
+    if (reduzirMovimento) return;
+    document.fonts.ready.then(() => {
+        initTitulos();
+        initEntrada();
+        initReveal();
+        initFaixas();
+        initLuzes();
+        initVersiculo();
+        initPassos();
+        initAcamp();
+        initIma();
+        ScrollTrigger.refresh();
     });
 }
 
@@ -206,8 +340,7 @@ function initEaster() {
 document.addEventListener('DOMContentLoaded', () => {
     const ano = document.getElementById('ano');
     if (ano) ano.textContent = String(new Date().getFullYear());
-    initLoader();
-    initReveal();
+    initAnimacoes();
     initParticulas();
     initMenu();
     initNavAtiva();
