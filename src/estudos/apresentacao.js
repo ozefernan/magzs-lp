@@ -1,5 +1,5 @@
 // Tutoriais em janela: as partes do Hub no primeiro acesso e, para quem lidera, o que dá para
-// fazer em cada tela da liderança. Cada um aparece sozinho uma vez; dá para rever no “?” ao lado do título (ajuda.js).
+// fazer em cada tela da liderança. Cada um aparece sozinho uma vez por conta; dá para rever no “?” ao lado do título (ajuda.js).
 import { FUNCIONALIDADES, PAPEIS, pode } from './acesso.js';
 import { abasLiberadas, OPCOES } from './admin.js';
 import { secaoDa, SECOES } from './navegacao.js';
@@ -92,20 +92,40 @@ const TUTORIAIS = {
     hub: {
         rotulo: 'Conheça o MAG Hub',
         passos: passosDoHub,
+        campo: () => 'hub',
         chave: ({ usuario }) => `mag-apresentacao:${usuario.id}`,
     },
     lideranca: {
         rotulo: 'Tutorial da liderança',
         passos: passosDaLideranca,
         // quem muda de perfil passa a ver outras telas: o tutorial aparece de novo
+        campo: ({ acesso }) => `lideranca:${acesso.papel}`,
         chave: ({ usuario, acesso }) => `mag-tutorial-lideranca:${usuario.id}:${acesso.papel}`,
     },
 };
 
+// O que a pessoa já viu fica na conta, junto das anotações dela (não mudar o nome nem os campos).
+// O aparelho guarda uma cópia para não consultar toda vez: '2' já está na conta, '1' ainda não.
+const NA_CONTA = 'tutoriais';
+const lerAparelho = (chave) => {
+    try {
+        return localStorage.getItem(chave);
+    } catch {
+        return null;
+    }
+};
+const guardarNoAparelho = (chave, valor) => {
+    try {
+        localStorage.setItem(chave, valor);
+    } catch {
+        // sem localStorage vale só o que está na conta
+    }
+};
+
 const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? 'Acessos', OPCOES[id][2]]);
 
-/** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado, passo), mostrarSeNova(slug, estado) } */
-export function iniciarApresentacao() {
+/** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado, passo), mostrarSeNova(tela, estado, pronta) } */
+export function iniciarApresentacao(api) {
     const janela = document.getElementById('janelaApresentacao');
     const arte = janela.querySelector('.n-arte');
     const [rotulo, titulo, texto, itens] = janela.querySelector('.n-texto').children;
@@ -114,6 +134,7 @@ export function iniciarApresentacao() {
     let tutorial = TUTORIAIS.hub;
     let passos = [];
     let atual = 0;
+    const cuidando = new Set(); // consultas em andamento e tutoriais já resolvidos nesta visita
 
     const icone = (id, tamanho) =>
         `<svg width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${parteDe(id)[1]}</svg>`;
@@ -162,22 +183,48 @@ export function iniciarApresentacao() {
         janela.showModal();
     }
 
+    async function guardarNaConta(campo, chave) {
+        guardarNoAparelho(chave, '1');
+        try {
+            await api.salvarAnotacao(NA_CONTA, campo, new Date().toISOString());
+            guardarNoAparelho(chave, '2');
+        } catch (erro) {
+            console.error(erro); // tenta de novo na próxima visita
+        }
+    }
+
     return {
         abrir,
-        /** Primeira vez no Início ou em qualquer tela da liderança: abre o tutorial dela */
-        mostrarSeNova(slug, estado) {
-            const secao = secaoDa(slug);
-            const qual = { inicio: 'hub', lideranca: 'lideranca' }[secao];
-            if (!qual || janela.open) return;
+        /**
+         * Primeira vez da conta no Início ou em qualquer tela da liderança: abre o tutorial dela.
+         * tela(): endereço da tela atual; pronta: promessa de que a troca de tela terminou.
+         */
+        async mostrarSeNova(tela, estado, pronta) {
+            const { usuario } = estado;
+            const slug = tela();
+            const qual = { inicio: 'hub', lideranca: 'lideranca' }[secaoDa(slug)];
+            if (!qual) return;
             const chave = TUTORIAIS[qual].chave(estado);
+            const campo = TUTORIAIS[qual].campo(estado);
+            const noAparelho = lerAparelho(chave);
+            if (noAparelho === '2' || cuidando.has(chave)) return;
+            cuidando.add(chave);
+            if (noAparelho) return guardarNaConta(campo, chave);
+            let vistos;
             try {
-                if (localStorage.getItem(chave)) return;
-                // guarda ao abrir: fechar a página no meio também conta como visto
-                localStorage.setItem(chave, '1');
-            } catch {
-                return; // sem localStorage ele apareceria toda vez
+                [vistos] = await Promise.all([api.carregarAnotacoes(usuario.id, NA_CONTA), pronta]);
+            } catch (erro) {
+                console.error(erro);
+            }
+            if (vistos?.[campo]) return guardarNoAparelho(chave, '2');
+            // sem resposta não dá para saber se é a primeira vez; ou a pessoa já foi para outra tela
+            if (!vistos || estado.usuario !== usuario || tela() !== slug || document.querySelector('dialog[open]')) {
+                cuidando.delete(chave);
+                return;
             }
             abrir(qual, estado);
+            // guarda ao abrir: fechar a página no meio também conta como visto
+            guardarNaConta(campo, chave);
         },
     };
 }

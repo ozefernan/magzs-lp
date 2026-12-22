@@ -760,7 +760,7 @@ const ctx = {
 
 const feedback = iniciarFeedback(ctx);
 const lembrete = iniciarLembrete();
-const apresentacao = iniciarApresentacao();
+const apresentacao = iniciarApresentacao(api);
 app.addEventListener('click', (e) => {
     const ajuda = e.target.closest('[data-tutorial]');
     if (ajuda) apresentacao.abrir(ajuda.dataset.tutorial, estado, ajuda.dataset.passo);
@@ -824,10 +824,11 @@ function anunciarTela() {
 const TITULO = document.title;
 
 /** Tutorial da primeira vez; sem permissão, o endereço da liderança mostra o Início */
-const apresentar = async () => {
-    await fimDaTroca(); // aberta no meio da animação, a janela aparece por baixo da tela que entra
+const telaDoTutorial = () => (app.querySelector('.i-grade') ? '' : slugDe(location.hash));
+const apresentar = () => {
     if (!estado.usuario || estado.falha) return;
-    apresentacao.mostrarSeNova(app.querySelector('.i-grade') ? '' : slugDe(location.hash), estado);
+    // aberta no meio da animação, a janela apareceria por baixo da tela que entra
+    apresentacao.mostrarSeNova(telaDoTutorial, estado, fimDaTroca());
 };
 
 /** Encostou no link (mouse, toque ou teclado): busca os dados da tela antes do clique */
