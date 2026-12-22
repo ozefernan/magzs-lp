@@ -185,6 +185,10 @@ export function initTemporada() {
     if (t.site && !emBreve) {
         for (const [nome, cor] of Object.entries(t.site)) raiz.style.setProperty(`--${nome}`, cor);
     }
+    // guarda para a volta à página inicial, que não tem abertura para esconder a troca (ver index.html)
+    if (!new URLSearchParams(location.search).has('temporada')) {
+        try { sessionStorage.setItem('mag-cores', JSON.stringify(emBreve ? null : t.site)); } catch { /* sem armazenamento */ }
+    }
     const vars = `--t-l1:${t.cores.l1};--t-l2:${t.cores.l2};--t-l3:${t.cores.l3};--t-destaque:${t.cores.destaque};--t-folha:${t.cores.folha}`;
 
     const aba = document.createElement('button');

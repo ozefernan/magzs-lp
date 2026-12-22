@@ -286,7 +286,15 @@ main { counter-reset: secao; }
 .js-rev .rev { opacity: 0; }
 .intro .abertura { display: grid; }
 .intro .abertura .logo { opacity: 0; }
-.abertura .logo-abertura { height: clamp(96px, 15vw, 170px); transform-origin: 0 0; }
+/* brilho leve da temporada no pé da tela, ondulando (degradê e transform, sem blur, pra não pesar no celular) */
+.abertura { overflow: hidden; }
+.abertura-luz { position: absolute; inset: auto 0 0; height: 45%; opacity: 0; }
+.abertura-luz::before, .abertura-luz::after { content: ""; position: absolute; bottom: -20%; width: 110%; height: 120%; transform-origin: 50% 100%; will-change: transform; }
+.abertura-luz::before { left: -30%; background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--luz-1) 24%, transparent), transparent); animation: onda-a 1.7s ease-in-out infinite alternate; }
+.abertura-luz::after { right: -30%; background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--luz-2) 30%, transparent), transparent); animation: onda-b 2.1s ease-in-out infinite alternate; }
+@keyframes onda-a { from { transform: translateX(-10%) scaleY(.7); } to { transform: translateX(46%) scaleY(1.1); } }
+@keyframes onda-b { from { transform: translateX(8%) scaleY(1.1); } to { transform: translateX(-46%) scaleY(.72); } }
+.abertura .logo-abertura { position: relative; height: clamp(96px, 15vw, 170px); transform-origin: 0 0; }
 
 /* texto dividido em linhas (animação) */
 .linha-mask, .linha-txt-mask { padding: .16em 0 .14em; margin: -.16em 0 -.14em; }
