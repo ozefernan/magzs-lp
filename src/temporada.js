@@ -240,9 +240,10 @@ export function initTemporada() {
     desenharArvore(arvore, pr.ano);
 
     let aberta = false;
+    let animando = false; // trava cliques enquanto a tela abre ou fecha
     const estado = { p: 0 };
     const abrir = () => {
-        if (aberta) return;
+        if (aberta || animando) return;
         aberta = true;
         tela.hidden = false;
         aba.setAttribute('aria-expanded', 'true');
@@ -255,13 +256,14 @@ export function initTemporada() {
         // raio exato até o canto mais longe: assim o círculo cresce visível o tempo todo
         const raio = `${Math.ceil(Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy))) + 2}px`;
         gsap.killTweensOf([tela, estado, '.tp-anima']);
+        animando = true;
         // preenchimento em ondas: uma onda na cor de destaque, outra na cor da luz e, por cima, a tela
         const [o1, o2] = ondas.children;
         gsap.killTweensOf([o1, o2]);
         gsap.set(ondas, { display: 'block' });
         gsap.fromTo(o1, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(${raio} at ${origem})`, duration: 0.85, ease: 'power1.inOut' });
         gsap.fromTo(o2, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(${raio} at ${origem})`, duration: 0.9, delay: 0.15, ease: 'power1.inOut' });
-        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(${raio} at ${origem})`, duration: 0.95, delay: 0.3, ease: 'power1.inOut', onComplete: () => { gsap.set(ondas, { display: 'none' }); raiz.classList.add('temporada-cobriu'); } });
+        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(${raio} at ${origem})`, duration: 0.95, delay: 0.3, ease: 'power1.inOut', onComplete: () => { animando = false; gsap.set(ondas, { display: 'none' }); if (aberta) raiz.classList.add('temporada-cobriu'); } });
         gsap.fromTo('.tp-luz', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: (i) => [0.75, 0.55, 0.3][i], duration: 1, delay: 0.6, ease: 'power2.out' });
         gsap.fromTo('.tp-anima', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.06, delay: 0.75, ease: 'power3.out' });
         gsap.fromTo('.tp-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.9, delay: 0.9, ease: 'power3.out' });
@@ -270,7 +272,7 @@ export function initTemporada() {
         gsap.to(estado, { p: pr.ano, duration: 1.8, delay: 0.7, ease: 'power2.out', onUpdate: () => desenharArvore(arvore, estado.p) });
     };
     const fechar = () => {
-        if (!aberta) return;
+        if (!aberta || animando) return;
         aberta = false;
         aba.setAttribute('aria-expanded', 'false');
         aba.classList.remove('aberta');
@@ -278,7 +280,11 @@ export function initTemporada() {
         const fim = () => { tela.hidden = true; raiz.classList.remove('temporada-aberta'); };
         if (reduzir) return fim();
         const r = aba.getBoundingClientRect();
-        gsap.to(tela, { clipPath: `circle(0px at ${r.left + r.width / 2}px ${r.top + r.height / 2}px)`, duration: 0.35, ease: 'power2.in', onComplete: fim });
+        // para tudo o que ainda estiver crescendo antes de fechar
+        gsap.killTweensOf([tela, estado, '.tp-anima', '.tp-luz', '.tp-fill', ...ondas.children]);
+        gsap.set(ondas, { display: 'none' });
+        animando = true;
+        gsap.to(tela, { clipPath: `circle(0px at ${r.left + r.width / 2}px ${r.top + r.height / 2}px)`, duration: 0.35, ease: 'power2.in', onComplete: () => { animando = false; fim(); } });
     };
 
     aba.addEventListener('click', () => (aberta ? fechar() : abrir()));
