@@ -404,6 +404,11 @@ function initTopo() {
     let ultimo = window.scrollY;
     let subiu = 0;
     const limite = () => topo.offsetHeight + 40;
+    // Só troca de fixa para "no lugar dela" com a barra parada: trocar no meio da animação faz ela pular.
+    const encaixar = () => {
+        if (ultimo <= 2 && topo.classList.contains('visivel') && !topo.getAnimations().length) topo.classList.remove('fixo', 'visivel');
+    };
+    topo.addEventListener('transitionend', encaixar);
     window.addEventListener('scroll', () => {
         const y = Math.max(0, window.scrollY);
         const menuAberto = nav && nav.classList.contains('aberto');
@@ -412,23 +417,25 @@ function initTopo() {
         if (!topo.classList.contains('fixo')) {
             if (subindo) subiu += ultimo - y;
             if (y > limite() && subindo && subiu > 60) {
-                topo.classList.add('fixo');
-                topo.getBoundingClientRect(); // garante a transição de entrada
+                // vai direto pra fora da tela, sem animar, e só então desliza pra dentro
+                topo.classList.add('fixo', 'sem-animar');
+                topo.getBoundingClientRect();
+                topo.classList.remove('sem-animar');
                 topo.classList.add('visivel');
             }
         } else if (y <= 2) {
-            topo.classList.remove('fixo', 'visivel'); // encaixa no lugar
+            topo.classList.add('visivel'); // termina de entrar e encaixa no lugar
         } else if (subindo) {
             subiu += ultimo - y;
-            if (subiu > 60) topo.classList.add('visivel'); // só depois de subir um pouco
+            if (subiu > 60 || y <= limite()) topo.classList.add('visivel'); // só depois de subir um pouco
         } else if (!subindo && y - ultimo > 2) {
             subiu = 0;
             topo.classList.remove('visivel');
-            if (y <= limite()) topo.classList.remove('fixo');
         }
         if (!subindo) subiu = 0;
         topo.classList.toggle('rolado', y > 40);
         ultimo = y;
+        encaixar();
     }, { passive: true });
 
     // indicador que desliza atrás do link (desktop)
