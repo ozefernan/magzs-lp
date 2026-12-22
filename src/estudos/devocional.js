@@ -15,15 +15,6 @@ const SUGESTOES = [
 ];
 const DIAS = [['Dom', 'domingo'], ['Seg', 'segunda'], ['Ter', 'terça'], ['Qua', 'quarta'], ['Qui', 'quinta'], ['Sex', 'sexta'], ['Sáb', 'sábado']];
 
-export const cardDevocional = () => `
-        <section class="card p-convite">
-            <div class="col">
-                <h2 class="grande">Monte seu devocional</h2>
-                <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
-            </div>
-            <a class="btn borda" href="#/devocional">Montar agenda</a>
-        </section>`;
-
 const duracao = (min) => {
     const h = Math.floor(min / 60);
     return [h && `${h}h`, (min % 60 || !h) && `${min % 60} min`].filter(Boolean).join(' ');
@@ -48,7 +39,7 @@ export async function telaDevocional(ctx) {
     const { app, estado, api, voltar, setCarregando } = ctx;
     const { anotacoes, usuario } = estado;
     if (!anotacoes[SLUG]) {
-        setCarregando(voltar());
+        setCarregando(voltar('devocionais'));
         let notas;
         try {
             notas = await api.carregarAnotacoes(usuario.id, SLUG);
@@ -62,7 +53,7 @@ export async function telaDevocional(ctx) {
         if (location.hash !== `#/${SLUG}`) return;
         if (!anotacoes[SLUG]) {
             // não abre com a agenda padrão: mexer nela salvaria por cima da que está na conta
-            app.innerHTML = `${voltar()}
+            app.innerHTML = `${voltar('devocionais')}
                 <p class="e-aviso erro" role="alert">Não foi possível carregar sua agenda.</p>
                 <div class="acoes"><button class="btn" type="button" id="recarregar">Tentar de novo</button></div>`;
             app.querySelector('#recarregar').addEventListener('click', () => telaDevocional(ctx));
@@ -104,7 +95,7 @@ function desenhar(ctx, agenda) {
     const { app, esc, voltar } = ctx;
 
     app.innerHTML = `
-        ${voltar()}
+        ${voltar('devocionais')}
         <section class="e-topo-pagina col">
             <span class="tag">Agenda</span>
             <h1 class="titulo">Meu <span class="o">devocional</span></h1>

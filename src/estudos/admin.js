@@ -3,7 +3,7 @@
 import { blocoFalha, ligarFalha } from './avisos.js';
 import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
-import { pode } from './acesso.js';
+import { PAPEIS, pode } from './acesso.js';
 import { buscarComMemoria } from './memoria.js';
 import { secaoAniversarios } from './aniversarios.js';
 import { buscarAcessos } from './acessos.js';
@@ -46,14 +46,46 @@ const ABAS = [
     ['#/acessos', 'Acessos', 'acessos'],
 ];
 
-/** Abas do alto da página, só com o que a pessoa pode ver (vazio para quem só tem os estudos) */
+export const abasLiberadas = (acesso) => ABAS.filter(([, , funcionalidade]) => pode(acesso, funcionalidade));
+
+// tela de entrada da liderança: o que se faz em cada parte
+const OPCOES = {
+    integrantes: ['Ver integrantes', 'Cadastros, progresso nos estudos e aniversários da galera.', '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-1.500-5-4-5.700"/>'],
+    feedbacks: ['Ler feedbacks', 'O que a galera achou do MAG Hub e o que quer ver mais.', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12z"/>'],
+    fotos: ['Enviar fotos', 'Crie eventos e publique fotos na galeria do site.', '<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/>'],
+    acessos: ['Definir acessos', 'Escolha quem é líder ou admin e o que cada pessoa pode ver.', '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'],
+};
+
+/** Liderança (#/lideranca): uma opção para cada tela que a pessoa pode abrir */
+export function telaLideranca({ app, estado }) {
+    app.innerHTML = `
+        <section class="e-topo-pagina col">
+            <span class="tag">${PAPEIS[estado.acesso.papel]}</span>
+            <h1 class="titulo">Lide<span class="o">rança</span></h1>
+            <p class="lead">Escolha o que você quer fazer.</p>
+        </section>
+        <div class="grade l-opcoes">
+            ${abasLiberadas(estado.acesso).map(([href, nome, funcionalidade]) => {
+        const [acao, texto, icone] = OPCOES[funcionalidade];
+        return `
+            <a class="card e-estudo" href="${href}">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icone}</svg>
+                <h2 class="grande">${nome}</h2>
+                <p>${texto}</p>
+                <span class="mais">${acao} →</span>
+            </a>`;
+    }).join('')}
+        </div>`;
+}
+
+/** Abas da liderança, só com o que a pessoa pode ver (com uma só, a barra do Hub já leva direto a ela) */
 export function abasAdmin(atual, acesso) {
-    const liberadas = ABAS.filter(([, , funcionalidade]) => pode(acesso, funcionalidade));
-    if (!liberadas.length) return '';
+    const liberadas = abasLiberadas(acesso);
+    if (liberadas.length < 2) return '';
     const aba = ([href, nome]) => `<a href="${href}" ${nome === atual ? 'aria-current="page"><i aria-hidden="true"></i' : ''}><span>${nome}</span></a>`;
     return `
-        <nav class="a-abas" aria-label="Seções">
-            ${[['#/', 'Meus estudos'], ...liberadas].map(aba).join('')}
+        <nav class="a-abas" aria-label="Liderança">
+            ${liberadas.map(aba).join('')}
         </nav>`;
 }
 
