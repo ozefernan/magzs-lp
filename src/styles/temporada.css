@@ -1,22 +1,21 @@
 /* Temporada: aba lateral + tela cheia com tema, progresso e árvore */
 
 .temporada-aba {
-  position: fixed; right: 0; top: 50%; z-index: 76;
-  translate: 0 -50%;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-  padding: 14px 9px 12px;
-  border: 1px solid var(--linha); border-right: 0; border-radius: 14px 0 0 14px;
-  background: rgba(21, 21, 23, .72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  color: var(--texto); cursor: pointer;
-  box-shadow: inset 3px 0 0 var(--t-destaque);
-  transition: padding .35s cubic-bezier(.2,.7,.2,1), background .3s ease;
+  position: fixed; right: 24px; bottom: 24px; z-index: 76;
+  width: 108px; height: 108px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--linha); background: var(--bg); color: var(--texto); cursor: pointer;
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--t-l1) 45%, transparent);
+  transition: scale .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease;
 }
-.temporada-aba:hover, .temporada-aba.aberta { padding-left: 14px; background: rgba(21, 21, 23, .9); }
-.temporada-aba:focus-visible { outline: 2px solid var(--t-destaque); outline-offset: 3px; }
-.ta-icone { width: 20px; height: 20px; color: var(--t-destaque); }
-.ta-icone svg { width: 100%; height: 100%; display: block; }
-.ta-nome { writing-mode: vertical-rl; rotate: 180deg; font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
-.ta-t { font-family: var(--rotulo); font-weight: 500; font-size: 11px; letter-spacing: .1em; color: var(--t-destaque); }
+.temporada-aba:hover, .temporada-aba.aberta { scale: 1.06; box-shadow: 0 12px 50px color-mix(in srgb, var(--t-l1) 70%, transparent); }
+.temporada-aba:focus-visible { outline: 2px solid var(--t-destaque); outline-offset: 4px; }
+.ta-anel { position: absolute; inset: 0; width: 100%; height: 100%; animation: ta-gira 16s linear infinite; }
+.temporada-aba:hover .ta-anel { animation-duration: 6s; }
+.ta-anel text { font-family: var(--rotulo); font-weight: 500; font-size: 10.5px; fill: var(--texto); }
+.ta-icone { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--t-destaque); color: var(--bg); }
+.ta-icone svg { width: 26px; height: 26px; display: block; }
+@keyframes ta-gira { to { rotate: 360deg; } }
 .intro .temporada-aba { opacity: 0; pointer-events: none; }
 .temporada-aberta { overflow: hidden; }
 
@@ -93,11 +92,13 @@
   .tp-lead { font-size: 16px; }
   .tp-itens { grid-template-columns: 1fr; }
   .tp-itens div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--linha); }
-  .temporada-aba { padding: 10px 7px 9px; gap: 8px; }
-  .ta-nome { font-size: 12px; }
+  .temporada-aba { width: 86px; height: 86px; right: 14px; bottom: 14px; }
+  .ta-anel text { font-size: 11px; }
+  .ta-icone { width: 40px; height: 40px; }
+  .ta-icone svg { width: 21px; height: 21px; }
   .temporada-aba.aberta { opacity: 0; pointer-events: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tp-luz, .temporada[data-estacao="abrigo"] .arv-neve { animation: none; }
+  .tp-luz, .ta-anel, .temporada[data-estacao="abrigo"] .arv-neve { animation: none; }
 }

@@ -156,7 +156,9 @@ export function initTemporada() {
     aba.setAttribute('aria-controls', 'temporada');
     aba.setAttribute('aria-expanded', 'false');
     aba.setAttribute('style', vars);
-    aba.innerHTML = `<span class="ta-icone">${ICONE[t.id]}</span><span class="ta-nome">${t.verbo}</span><span class="ta-t">${t.t}</span>`;
+    aba.setAttribute('aria-label', `Tempo de ${t.verbo}: ${t.t} ${pr.anoNum}`);
+    const roda = `TEMPO DE ${t.verbo.toUpperCase()} ✦ ${t.t} ✦ ${pr.anoNum} ✦ `;
+    aba.innerHTML = `<svg class="ta-anel" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="taCirculo" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"/></defs><text><textPath href="#taCirculo" textLength="288" lengthAdjust="spacing">${roda}</textPath></text></svg><span class="ta-icone">${ICONE[t.id]}</span>`;
 
     const tela = document.createElement('div');
     tela.className = 'temporada';
