@@ -19,7 +19,7 @@ const TEMPORADAS = [
         versiculo: ['“Semeie a sua semente pela manhã, e à tarde não descanse as mãos.”', 'Eclesiastes 11:6'],
     },
     {
-        id: 'inverno', t: 'T2', meses: [7, 7], estacao: 'Inverno', verbo: 'inverno', periodo: 'Julho',
+        id: 'inverno', t: 'T2', meses: [7, 7], estacao: 'Inverno', verbo: 'esperar', periodo: 'Julho',
         cores: { l1: '#3d8bff', l2: '#1f3fd1', l3: '#9fdcff', destaque: '#a9d8ff', folha: '#a9d8ff' },
         texto: 'Julho é pausa. Férias, frio e tempo pra ficar perto: intensivos, missões e a fogueira com a galera. A raiz cresce quando ninguém está vendo.',
         itens: [['Foco', 'Descansar, se aprofundar e servir nas férias.'], ['Na prática', 'Programações especiais de férias, avisadas no Instagram.']],
