@@ -24,7 +24,8 @@ const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').m
 // ============================================
 const ENCONTRO = { diaSemana: 6, semanas: [1, 3], hora: 18, minuto: 0, duracaoMin: 180 };
 // Férias: deixe vazio enquanto a data de volta não estiver definida (o card mostra "Em férias").
-// Quando definir, coloque a data do primeiro sábado, ex.: '2027-02-06', e a contagem volta sozinha.
+// Quando definir, coloque a data do primeiro sábado, ex.: '2027-02-06', e a contagem volta no card.
+// Os avisos de "volta em fevereiro" da faixa, da agenda e do contato são fixos: troque no index.html.
 const RETORNO = '';
 const FUSO_SP_MIN = -3 * 60;
 
