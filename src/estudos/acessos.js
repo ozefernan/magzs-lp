@@ -1,5 +1,6 @@
 // Perfis de acesso (#/acessos), só para o master: escolher o perfil de cada conta
 // ou liberar funcionalidades uma a uma. O banco recusa a mudança de qualquer outra pessoa.
+import { avisarErro, blocoFalha, ligarFalha } from './avisos.js';
 import { abasAdmin } from './admin.js';
 import { FUNCIONALIDADES, PAPEIS, resumoAcesso } from './acesso.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
@@ -40,7 +41,7 @@ function formulario(p, esc) {
         </form>`;
 }
 
-function ligarFormulario(bloco, p, { api, mensagemErro, carregandoBotao, pararBotao }) {
+function ligarFormulario(bloco, p, { api, carregandoBotao, pararBotao }) {
     const form = bloco.querySelector('form');
     if (!form) return;
     const { papel, gcem } = form.elements;
@@ -92,8 +93,14 @@ function ligarFormulario(bloco, p, { api, mensagemErro, carregandoBotao, pararBo
             marcadas = new Set(novo.permissoes);
             ok.hidden = false;
         } catch (err) {
-            erro.textContent = `Não foi possível salvar: ${mensagemErro(err)}`;
-            erro.hidden = false;
+            avisarErro(err, {
+                oque: `Não foi possível salvar o acesso de ${p.nome}.`,
+                campo: (texto) => {
+                    erro.textContent = texto;
+                    erro.hidden = false;
+                },
+                repetir: () => form.requestSubmit(),
+            });
         } finally {
             form.inert = false;
             pararBotao(botao);
@@ -102,7 +109,7 @@ function ligarFormulario(bloco, p, { api, mensagemErro, carregandoBotao, pararBo
 }
 
 export async function telaAcessos(ctx) {
-    const { app, esc, estado, api, mensagemErro, setCarregando } = ctx;
+    const { app, esc, estado, api, setCarregando } = ctx;
     const abas = abasAdmin('Acessos', estado.acesso);
     setCarregando(abas);
     let pessoas = [];
@@ -110,7 +117,7 @@ export async function telaAcessos(ctx) {
     try {
         pessoas = await buscarAcessos(api);
     } catch (erro) {
-        falha = mensagemErro(erro);
+        falha = blocoFalha('Não foi possível carregar os acessos.', erro);
     }
     // a pessoa pode ter saído da tela enquanto carregava
     if (location.hash !== '#/acessos') return;
@@ -123,7 +130,7 @@ export async function telaAcessos(ctx) {
             <p class="lead">Escolha o perfil de cada pessoa ou libere só o que ela precisa. O Admin vê tudo, menos esta
             tela. O Líder e o Integrante veem apenas as funcionalidades marcadas.</p>
         </section>
-        ${falha ? `<p class="e-aviso erro" role="alert">Não foi possível carregar os acessos: ${esc(falha)}</p>` : `
+        ${falha ? falha : `
         <label class="e-campo"><span>Buscar</span><input id="busca" type="search" placeholder="Nome ou e-mail"></label>
         <section class="a-lista" aria-label="Contas">
             ${pessoas.map((p, i) => `
@@ -136,7 +143,7 @@ export async function telaAcessos(ctx) {
             </details>`).join('')}
             <p class="e-situacao" id="ninguem" hidden>Ninguém encontrado com essa busca.</p>
         </section>`}`;
-    if (falha) return;
+    if (falha) return ligarFalha(app, () => telaAcessos(ctx));
 
     const blocos = [...app.querySelectorAll('[data-i]')];
     blocos.forEach((bloco) => ligarFormulario(bloco, pessoas[bloco.dataset.i], ctx));

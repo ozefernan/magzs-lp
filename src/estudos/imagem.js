@@ -1,5 +1,7 @@
 // Prepara a foto no navegador antes do envio: reduz o tamanho e refaz o arquivo,
 // o que também tira os dados escondidos da câmera, como a localização.
+import { ErroClaro } from './erros.js';
+
 const LADO_MAIOR = 2048; // em pixels
 
 /** Medidas novas, sem passar do lado maior e sem ampliar */
@@ -16,7 +18,7 @@ export async function prepararFoto(arquivo) {
         const img = new Image();
         img.src = url;
         await img.decode().catch(() => {
-            throw new Error('formato não aceito, use JPG ou PNG');
+            throw new ErroClaro('formato não aceito, use JPG ou PNG');
         });
         const medidas = caber(img.naturalWidth, img.naturalHeight);
         const tela = document.createElement('canvas');
@@ -28,7 +30,7 @@ export async function prepararFoto(arquivo) {
         pincel.fillRect(0, 0, tela.width, tela.height);
         pincel.drawImage(img, 0, 0, tela.width, tela.height);
         const foto = await new Promise((r) => tela.toBlob(r, 'image/jpeg', 0.84));
-        if (!foto) throw new Error('não foi possível preparar a foto');
+        if (!foto) throw new ErroClaro('não foi possível preparar a foto');
         return { foto, ...medidas };
     } finally {
         URL.revokeObjectURL(url);

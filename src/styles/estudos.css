@@ -191,7 +191,19 @@ body.estudos { min-height: 100vh; }
 [data-parte="cartao"]::view-transition-group(cartao) { overflow: clip; border-radius: 20px; animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 
 @keyframes e-gira { to { transform: rotate(360deg); } }
-.e-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--bg2); border: 1px solid rgba(255, 80, 80, .45); color: #fff; font-size: 15px; }
+.e-falha { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+
+/* avisos flutuantes: no alto, porque embaixo o teclado do celular cobriria */
+.avisos { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60; width: min(460px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+[data-troca] .avisos { view-transition-name: avisos; }
+.aviso { pointer-events: auto; display: grid; grid-template-columns: 1fr auto; align-items: start; padding: 6px 6px 6px 18px; border-radius: 18px; background: var(--bg2); border: 1px solid rgba(255, 80, 80, .55); color: #fff; font-size: 15px; line-height: 1.4; box-shadow: 0 18px 44px -12px #000; animation: aviso-entra .24s ease both; }
+.aviso.ok { border-color: color-mix(in srgb, var(--luz-1) 60%, transparent); }
+.aviso p { margin: 0; padding: 11px 0; color: inherit; }
+.aviso button { min-height: 44px; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
+.aviso-acao { grid-row: 2; justify-self: start; margin-top: -8px; padding: 0 12px 0 0; font-weight: 700 !important; color: var(--destaque) !important; }
+.aviso-fechar { grid-area: 1 / 2; width: 44px; color: var(--sub) !important; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .aviso { animation: none; } }
 
 /* rodapé */
 .e-rodape { border-top: 1px solid var(--linha2); padding: 24px 0; color: var(--fraco); font-size: 14px; }

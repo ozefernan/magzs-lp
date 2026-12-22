@@ -73,6 +73,7 @@ export async function telaDevocional(ctx) {
 }
 
 let relogio = null;
+let fecharFalha = null;
 let fila = Promise.resolve(); // um salvamento por vez, para o mais novo ser sempre o último
 
 function salvar(ctx, agenda, avisar) {
@@ -88,9 +89,12 @@ function salvar(ctx, agenda, avisar) {
             try {
                 await api.salvarAnotacao(SLUG, CAMPO, texto);
                 if (estado.anotacoes[SLUG]?.[CAMPO] === texto) avisar('Agenda salva na sua conta.');
+                fecharFalha?.();
             } catch (erro) {
-                avisar('Não foi possível salvar. Mude algo para tentar de novo.');
-                alertaErro(erro);
+                // já existe um salvamento mais novo: ele avisa se também falhar
+                if (estado.anotacoes[SLUG]?.[CAMPO] !== texto) return;
+                avisar('Agenda não salva.');
+                fecharFalha = alertaErro(erro, { oque: 'Não foi possível salvar sua agenda.', repetir: () => salvar(ctx, agenda, avisar) });
             }
         });
     }, ESPERA_SALVAR);

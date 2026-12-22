@@ -22,6 +22,17 @@
     <link rel="preconnect" href="https://ep-silent-butterfly-bblxuuya.apirest.c-15.us-east-1.aws.neon.tech" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" crossorigin>
+    <!-- se o código da página não baixar (internet ou site sendo atualizado), avisa em vez de girar para sempre -->
+    <script>
+        addEventListener('error', function (e) {
+            if (!e.target || e.target.tagName !== 'SCRIPT') return;
+            var avisar = function () {
+                document.getElementById('app').innerHTML = '<div class="card e-falha" role="alert"><p>Não foi possível abrir o MAG Hub. Confira sua internet e recarregue. Se o site estiver sendo atualizado, espere um minuto.</p><button class="btn" type="button" onclick="location.reload()">Recarregar</button></div>';
+            };
+            if (document.readyState === 'loading') addEventListener('DOMContentLoaded', avisar);
+            else avisar();
+        }, true);
+    </script>
     <!-- baixa o site quando a pessoa vai clicar em voltar -->
     <script type="speculationrules">{ "prefetch": [{ "where": { "href_matches": "/" }, "eagerness": "moderate" }] }</script>
     <link rel="icon" type="image/png" href="/assets/icons/favicon-64.png">

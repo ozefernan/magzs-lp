@@ -1,5 +1,6 @@
 // Visão da liderança (#/admin). O banco só devolve quem deu o aceite no cadastro
 // e só para quem tem a permissão "integrantes" (do GCEM liberado); aqui é apenas a apresentação.
+import { blocoFalha, ligarFalha } from './avisos.js';
 import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
 import { pode } from './acesso.js';
@@ -99,7 +100,7 @@ function linhaPessoa(p, esc, contasLivres) {
 export const buscarIntegrantes = (api) => buscarComMemoria('integrantes', api.carregarIntegrantes);
 
 export async function telaAdmin(ctx) {
-    const { app, esc, estado, api, mensagemErro, setCarregando } = ctx;
+    const { app, esc, estado, api, setCarregando } = ctx;
     const abas = abasAdmin('Integrantes', estado.acesso);
     setCarregando(abas);
     let pessoas;
@@ -113,7 +114,8 @@ export async function telaAdmin(ctx) {
         if (contas) contasLivres = sugerir(pessoas, contas);
     } catch (erro) {
         if (location.hash !== '#/admin') return;
-        app.innerHTML = `${abas}<p class="e-aviso erro" role="alert">Não foi possível carregar os integrantes: ${esc(mensagemErro(erro))}</p>`;
+        app.innerHTML = `${abas}${blocoFalha('Não foi possível carregar os integrantes.', erro)}`;
+        ligarFalha(app, () => telaAdmin(ctx));
         return;
     }
     // a pessoa pode ter saído da tela enquanto carregava
