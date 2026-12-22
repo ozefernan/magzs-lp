@@ -333,7 +333,6 @@ a.e-nome:hover { color: #fff; text-decoration-color: var(--destaque); }
 .e-campo select:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--luz-1) 30%, transparent); }
 .e-campo select option { background: var(--bg2); }
 .e-campo input { width: 100%; min-height: 54px; color-scheme: dark; }
-.e-campo small { font-family: var(--corpo); font-size: 14px; letter-spacing: 0; text-transform: none; line-height: 1.4; }
 
 .p-convite { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
 .p-convite .col { flex: 1 1 18rem; gap: 6px; }

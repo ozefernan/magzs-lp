@@ -1,6 +1,9 @@
 // Cadastro do integrante (#/perfil). Só o nome é obrigatório; a liderança
 // só vê o cadastro e o progresso de quem autoriza (regra garantida no banco).
 
+// mesmas células (GCEMs) das inscrições do ACAMP 2K26
+export const CELULAS = ['Asaph', 'Betel', 'MAG', 'Rhema', 'Teens', 'UFC'];
+const CELULA_OPCOES = [...CELULAS, 'Outra', 'Ainda não participo'];
 export const AREAS = ['Louvor', 'Mídia', 'Recepção', 'Teatro', 'Missões'];
 export const TEMPOS_CG = ['Estou visitando', 'Menos de 1 ano', '1 a 3 anos', '3 a 5 anos', 'Mais de 5 anos', 'Desde criança'];
 
@@ -55,11 +58,18 @@ function validar(p) {
 export function telaPerfil(ctx) {
     const { app, esc, estado, api, voltar, carregandoBotao, pararBotao, mensagemErro } = ctx;
     const p = estado.perfil ?? { nome: estado.usuario.name };
-    const campo = (nome, rotulo, extra = '', dica = '') => `
+    const campo = (nome, rotulo, extra = '') => `
         <label class="e-campo">
             <span>${rotulo}</span>
             <input name="${nome}" value="${esc(p[nome])}" ${extra}>
-            ${dica ? `<small>${dica}</small>` : ''}
+        </label>`;
+    const lista = (nome, rotulo, opcoes) => `
+        <label class="e-campo">
+            <span>${rotulo}</span>
+            <select name="${nome}">
+                <option value="">Escolha</option>
+                ${opcoes.map((o) => `<option ${o === p[nome] ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
         </label>`;
 
     app.innerHTML = `
@@ -84,14 +94,8 @@ export function telaPerfil(ctx) {
             <fieldset class="card">
                 <legend class="grande">Você no MAG</legend>
                 <div class="p-campos">
-                    ${campo('celula', 'Célula', 'type="text" maxlength="120"', 'Nome da célula ou do líder. Deixe em branco se ainda não participa.')}
-                    <label class="e-campo">
-                        <span>Tempo de Comunidade da Graça</span>
-                        <select name="tempo_cg">
-                            <option value="">Escolha</option>
-                            ${TEMPOS_CG.map((t) => `<option ${t === p.tempo_cg ? 'selected' : ''}>${t}</option>`).join('')}
-                        </select>
-                    </label>
+                    ${lista('celula', 'Célula', CELULA_OPCOES)}
+                    ${lista('tempo_cg', 'Tempo de Comunidade da Graça', TEMPOS_CG)}
                 </div>
                 <div class="e-campo" role="group" aria-label="Áreas em que você serve">
                     <span>Áreas em que você serve</span>

@@ -101,6 +101,8 @@ export async function telaAdmin(ctx) {
     const ativos = pessoas.filter((p) => p.ultimo && Date.now() - new Date(p.ultimo) < 7 * DIA_MS).length;
     const aniversarios = pessoas.filter((p) => Number(p.nascimento?.split('-')[1]) === mes).length;
 
+    const celulas = [...new Set(pessoas.map((p) => p.celula).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
     app.innerHTML = `
         ${voltar()}
         <section class="e-topo-pagina col">
@@ -116,7 +118,13 @@ export async function telaAdmin(ctx) {
         </section>
         ${pessoas.length ? `
         <div class="p-campos">
-            <label class="e-campo"><span>Buscar</span><input id="busca" type="search" placeholder="Nome, célula ou área"></label>
+            <label class="e-campo"><span>Buscar</span><input id="busca" type="search" placeholder="Nome ou área"></label>
+            <label class="e-campo"><span>Célula</span>
+                <select id="celula">
+                    <option value="">Todas</option>
+                    ${celulas.map((c) => `<option>${esc(c)}</option>`).join('')}
+                </select>
+            </label>
             <label class="e-campo"><span>Ordenar por</span>
                 <select id="ordem">
                     <option value="nome">Nome</option>
@@ -133,16 +141,19 @@ export async function telaAdmin(ctx) {
     if (!pessoas.length) return;
 
     const busca = app.querySelector('#busca');
+    const celula = app.querySelector('#celula');
     const ordem = app.querySelector('#ordem');
     const desenhar = () => {
         const termo = simplificar(busca.value.trim());
         const visiveis = pessoas
-            .filter((p) => simplificar([p.nome, p.celula, ...(p.areas || [])].join(' ')).includes(termo))
+            .filter((p) => !celula.value || p.celula === celula.value)
+            .filter((p) => simplificar([p.nome, ...(p.areas || [])].join(' ')).includes(termo))
             .sort(ORDENS[ordem.value]);
         app.querySelector('#lista').innerHTML =
             visiveis.map((p) => linhaPessoa(p, esc)).join('') || '<p class="e-situacao">Ninguém encontrado com essa busca.</p>';
     };
     busca.addEventListener('input', desenhar);
+    celula.addEventListener('change', desenhar);
     ordem.addEventListener('change', desenhar);
     desenhar();
 }
