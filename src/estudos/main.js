@@ -550,6 +550,7 @@ function telaEstudo(estudo) {
                 <h2 class="grande e-passagem">${leituras(destaque)}</h2>
                 ${destaque.titulo ? `<p class="e-sub">${esc(destaque.titulo)}</p>` : ''}
                 ${destaque.reflexao ? `<p>${esc(destaque.reflexao)}</p>` : ''}
+                ${discipulado(estudo)}
                 <button class="btn" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>
             </section>` : `
             <section class="card destaque e-hoje">
@@ -697,6 +698,7 @@ function calendario(estudo, hoje, destaque, rotuloDestaque) {
                     <h3 class="grande e-passagem">${leituras(sel)}</h3>
                     ${sel.titulo ? `<p class="e-sub">${esc(sel.titulo)}</p>` : ''}
                     ${sel.reflexao ? `<p>${esc(sel.reflexao)}</p>` : ''}
+                    ${discipulado(estudo)}
                     <button type="button" class="btn ${selFeito ? 'borda' : ''}" data-alternar="${sel.dia}">
                         ${selFeito ? '✓ Lido · desmarcar' : 'Marcar como lido'}
                     </button>
@@ -741,6 +743,16 @@ function comoFunciona() {
         </section>`;
 }
 
+function discipulado(estudo) {
+    const itens = estudo.metodo?.discipulado;
+    if (!itens) return '';
+    return `
+        <div class="e-discipulado">
+            <span class="rot">Depois de ler, responda</span>
+            <ol>${itens.map((q) => `<li><b>${esc(q.nome)}</b>${esc(q.pergunta)}</li>`).join('')}</ol>
+        </div>`;
+}
+
 function metodo(m) {
     return `
         <section class="card e-metodo">
@@ -753,16 +765,6 @@ function metodo(m) {
                     <span><b>${esc(p.nome)}</b> <small>${p.minutos} min</small><br>${esc(p.pergunta)}</span>
                 </li>`).join('')}
             </ol>
-            ${m.discipulado ? `
-            <div class="e-discipulado">
-                <span class="rot">Da leitura ao discipulado</span>
-                <ol>${m.discipulado.map((q) => `
-                    <li>
-                        <span class="e-letra">${esc(q.nome[0])}</span>
-                        <span><b>${esc(q.nome)}</b><br>${esc(q.pergunta)}</span>
-                    </li>`).join('')}
-                </ol>
-            </div>` : ''}
         </section>`;
 }
 
