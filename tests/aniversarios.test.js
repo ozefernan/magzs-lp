@@ -22,17 +22,18 @@ test('aniversários: 29/02 vale em 28/02 nos anos comuns', () => {
     assert.deepEqual(resumo(proximosAniversarios(bia, 1, new Date(2028, 1, 28))), [['Bia', 1, 20]]);
 });
 
-test('aniversários: lista escapa o nome e não inclui a própria pessoa', () => {
+test('aniversários: um card por dia, com o nome escapado e sem a própria pessoa', () => {
     globalThis.navigator ??= { userAgent: '' };
     const d = new Date();
     const hoje = `2005-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
     const html = secaoAniversarios(
-        [pessoa('<b>Ana', hoje), pessoa('eu', hoje)],
+        [pessoa('<b>Ana', hoje), pessoa('Bia', hoje), pessoa('eu', hoje)],
         { esc, estado: { usuario: { id: 'eu' } } }
     );
     assert.ok(html.includes('&lt;b>Ana') && !html.includes('<b>Ana'));
-    assert.equal(html.match(/<li/g).length, 1);
+    assert.equal(html.match(/class="n-data"/g).length, 1);
+    assert.equal(html.match(/<small>/g).length, 2);
 });
 
 test('lembrete semanal: próxima segunda às 9h de São Paulo', () => {

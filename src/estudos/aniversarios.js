@@ -33,20 +33,26 @@ const formatoSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
 const formatoMes = new Intl.DateTimeFormat('pt-BR', { month: 'short' });
 const quando = ({ faltam, data }) => (faltam === 0 ? 'Hoje' : faltam === 1 ? 'Amanhã' : formatoSemana.format(data));
 
-function item(a, esc) {
-    const { pessoa, data, faltam, anos } = a;
+/** Um card por dia, com todos os aniversariantes daquele dia */
+function cardDia(doDia, esc) {
+    const { data, faltam } = doDia[0];
     return `
         <li class="${faltam === 0 ? 'hoje' : ''}">
             <span class="n-data"><b>${data.getDate()}</b> ${formatoMes.format(data).replace('.', '')}</span>
-            <span class="n-pessoa">
-                <span class="n-quando">${quando(a)}</span>
-                <b>${esc(pessoa.nome)}</b>
-                <small>${[`Faz ${anos} ${anos === 1 ? 'ano' : 'anos'}`, esc(pessoa.celula)].filter(Boolean).join(' · ')}</small>
-            </span>
+            <div class="n-dia">
+                <span class="n-quando">${quando(doDia[0])}</span>
+                <ul>${doDia.map(({ pessoa, anos }) => `
+                    <li><b>${esc(pessoa.nome)}</b> <small>${[`Faz ${anos} ${anos === 1 ? 'ano' : 'anos'}`, esc(pessoa.celula)].filter(Boolean).join(' · ')}</small></li>`).join('')}
+                </ul>
+            </div>
         </li>`;
 }
 
-const lista = (aniversarios, esc) => `<ul class="n-lista">${aniversarios.map((a) => item(a, esc)).join('')}</ul>`;
+function lista(aniversarios, esc) {
+    const dias = new Map();
+    for (const a of aniversarios) dias.set(a.faltam, [...(dias.get(a.faltam) ?? []), a]);
+    return `<ul class="n-lista">${[...dias.values()].map((doDia) => cardDia(doDia, esc)).join('')}</ul>`;
+}
 
 /** A própria pessoa não precisa ser avisada do aniversário dela */
 const outros = (pessoas, usuario) => pessoas.filter((p) => p.user_id !== usuario.id);
