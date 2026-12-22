@@ -283,8 +283,10 @@ export function initTemporada() {
 
     aba.addEventListener('click', () => (aberta ? fechar() : abrir()));
     // o anel gira sempre; no hover acelera aos poucos, sem dar tranco
-    const giro = reduzir ? null : gsap.to(aba.querySelector('.ta-roda'), { rotation: 360, duration: 16, ease: 'none', repeat: -1 });
-    const acelera = (v) => giro && gsap.to(giro, { timeScale: v, duration: 0.6, ease: 'power2.out', overwrite: true });
+    // o giro é uma animação CSS; aqui só mudamos a velocidade dela (playbackRate não volta o anel pro início)
+    const giro = reduzir ? null : aba.querySelector('.ta-roda').getAnimations()[0];
+    const vel = { v: 1 };
+    const acelera = (v) => giro && gsap.to(vel, { v, duration: 0.6, ease: 'power2.out', overwrite: true, onUpdate: () => { giro.playbackRate = vel.v; } });
     if (fino) {
         aba.addEventListener('pointerenter', () => { acelera(2.6); abrir(); });
         aba.addEventListener('pointerleave', () => acelera(1));
