@@ -1,0 +1,148 @@
+// Visão da liderança (#/admin). O banco só devolve quem autorizou no cadastro
+// e só para quem está em estudos.admins; aqui é apenas a apresentação.
+import { estudos, totalItens } from './conteudo/index.js';
+import { idade } from './perfil.js';
+
+const DIA_MS = 86400000;
+const comConteudo = estudos.filter((e) => totalItens(e) > 0);
+const simplificar = (s) => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Junta perfis e resumos por pessoa: { ...perfil, estudos: {slug: {feitos, ultimo}}, ultimo } */
+export function juntar(perfis, resumo) {
+    const pessoas = new Map(perfis.map((p) => [p.user_id, { ...p, estudos: {}, ultimo: null }]));
+    for (const r of resumo) {
+        const pessoa = pessoas.get(r.user_id);
+        if (!pessoa) continue;
+        pessoa.estudos[r.estudo] = { feitos: Number(r.feitos), ultimo: r.ultimo_em };
+        if (!pessoa.ultimo || new Date(r.ultimo_em) > new Date(pessoa.ultimo)) pessoa.ultimo = r.ultimo_em;
+    }
+    return [...pessoas.values()];
+}
+
+/** "Ativo hoje", "Ativo ontem", "Ativo há N dias", contando pelos dias do calendário local */
+export function quando(iso, agora = new Date()) {
+    if (!iso) return 'Sem atividade';
+    const meiaNoite = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const dias = Math.max(0, Math.round((meiaNoite(agora) - meiaNoite(new Date(iso))) / DIA_MS));
+    return `Ativo ${dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`}`;
+}
+
+const ORDENS = {
+    nome: (a, b) => a.nome.localeCompare(b.nome, 'pt-BR'),
+    recente: (a, b) => new Date(b.ultimo || 0) - new Date(a.ultimo || 0) || ORDENS.nome(a, b),
+    parado: (a, b) => new Date(a.ultimo || 0) - new Date(b.ultimo || 0) || ORDENS.nome(a, b),
+};
+
+export function cardAdmin() {
+    return `
+        <a class="card e-estudo p-convite" href="#/admin">
+            <div class="col">
+                <span class="rot">Liderança</span>
+                <h2 class="grande">Integrantes do MAG</h2>
+                <p>Veja os cadastros e acompanhe quem está fazendo os estudos.</p>
+            </div>
+            <span class="mais">Abrir →</span>
+        </a>`;
+}
+
+function linhaPessoa(p, esc) {
+    const anos = idade(p.nascimento);
+    const zap = (p.whatsapp || '').replace(/\D/g, '');
+    const nasc = p.nascimento?.split('-').reverse().join('/');
+    const dados = [
+        ['Célula', esc(p.celula)],
+        ['WhatsApp', zap && `<a href="https://wa.me/${zap.length > 11 ? zap : `55${zap}`}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a>`],
+        ['Instagram', p.instagram && `<a href="https://www.instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">@${esc(p.instagram)}</a>`],
+        ['E-mail', esc(p.email)],
+        ['Nascimento', nasc && `${esc(nasc)} (${anos} anos)`],
+        ['Tempo de CG', esc(p.tempo_cg)],
+        ['Escola, curso ou profissão', esc(p.atividade)],
+        ['Áreas', esc(p.areas?.join(', '))],
+    ].filter(([, valor]) => valor);
+    const progresso = comConteudo.map((e) => {
+        const feitos = p.estudos[e.slug]?.feitos ?? 0;
+        const total = totalItens(e);
+        const pct = Math.min(100, Math.round((feitos / total) * 100));
+        return `
+            <div class="a-progresso">
+                <span>${esc(e.titulo)}</span><b>${feitos} de ${total}</b>
+                <div class="e-barra" role="progressbar" aria-label="${esc(e.titulo)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+            </div>`;
+    });
+    return `
+        <details class="e-mes a-pessoa">
+            <summary>
+                <span class="a-nome">${esc(p.nome)}<small>${[anos !== null && `${anos} anos`, esc(p.celula)].filter(Boolean).join(' · ')}</small></span>
+                <span class="e-mes-conta">${quando(p.ultimo)}</span>
+            </summary>
+            <div class="a-corpo">
+                <dl>${dados.map(([rotulo, valor]) => `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>`).join('')}</dl>
+                <div class="a-estudos">${progresso.join('')}</div>
+            </div>
+        </details>`;
+}
+
+export async function telaAdmin(ctx) {
+    const { app, esc, api, voltar, mensagemErro, setCarregando } = ctx;
+    setCarregando();
+    let pessoas;
+    try {
+        const { perfis, resumo } = await api.carregarIntegrantes();
+        pessoas = juntar(perfis, resumo);
+    } catch (erro) {
+        if (location.hash !== '#/admin') return;
+        app.innerHTML = `${voltar()}<p class="e-aviso erro" role="alert">Não foi possível carregar os integrantes: ${esc(mensagemErro(erro))}</p>`;
+        return;
+    }
+    // a pessoa pode ter saído da tela enquanto carregava
+    if (location.hash !== '#/admin') return;
+
+    const mes = new Date().getMonth() + 1;
+    const ativos = pessoas.filter((p) => p.ultimo && Date.now() - new Date(p.ultimo) < 7 * DIA_MS).length;
+    const aniversarios = pessoas.filter((p) => Number(p.nascimento?.split('-')[1]) === mes).length;
+
+    app.innerHTML = `
+        ${voltar()}
+        <section class="e-topo-pagina col">
+            <span class="tag">Liderança</span>
+            <h1 class="titulo">Integrantes</h1>
+            <p class="lead">Aparece aqui só quem completou o cadastro e autorizou a liderança a ver. Use estes dados
+            apenas para cuidar da galera e não compartilhe fora da liderança.</p>
+        </section>
+        <section class="e-numeros a-numeros" aria-label="Resumo">
+            <div class="hora"><small class="l">Integrantes</small><strong>${pessoas.length}</strong></div>
+            <div class="hora"><small>Ativos em 7 dias</small><strong>${ativos}</strong></div>
+            <div class="hora"><small>Aniversários no mês</small><strong>${aniversarios}</strong></div>
+        </section>
+        ${pessoas.length ? `
+        <div class="p-campos">
+            <label class="e-campo"><span>Buscar</span><input id="busca" type="search" placeholder="Nome, célula ou área"></label>
+            <label class="e-campo"><span>Ordenar por</span>
+                <select id="ordem">
+                    <option value="nome">Nome</option>
+                    <option value="recente">Atividade mais recente</option>
+                    <option value="parado">Mais tempo sem atividade</option>
+                </select>
+            </label>
+        </div>
+        <section class="a-lista" id="lista" aria-label="Integrantes"></section>` : `
+        <div class="card tracejado e-vazio">
+            <h2 class="grande">Ninguém por aqui ainda</h2>
+            <p>Assim que alguém completar o cadastro e autorizar, aparece nesta lista.</p>
+        </div>`}`;
+    if (!pessoas.length) return;
+
+    const busca = app.querySelector('#busca');
+    const ordem = app.querySelector('#ordem');
+    const desenhar = () => {
+        const termo = simplificar(busca.value.trim());
+        const visiveis = pessoas
+            .filter((p) => simplificar([p.nome, p.celula, ...(p.areas || [])].join(' ')).includes(termo))
+            .sort(ORDENS[ordem.value]);
+        app.querySelector('#lista').innerHTML =
+            visiveis.map((p) => linhaPessoa(p, esc)).join('') || '<p class="e-situacao">Ninguém encontrado com essa busca.</p>';
+    };
+    busca.addEventListener('input', desenhar);
+    ordem.addEventListener('change', desenhar);
+    desenhar();
+}
