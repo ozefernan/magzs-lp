@@ -1,5 +1,5 @@
 // Tutoriais em janela: as partes do Hub no primeiro acesso e, para quem lidera, o que dá para
-// fazer em cada tela da liderança. Cada um aparece sozinho uma vez; dá para rever em Minha conta.
+// fazer em cada tela da liderança. Cada um aparece sozinho uma vez; dá para rever no “?” ao lado do título (ajuda.js).
 import { FUNCIONALIDADES, PAPEIS, pode } from './acesso.js';
 import { abasLiberadas, OPCOES } from './admin.js';
 import { secaoDa, SECOES } from './navegacao.js';
@@ -104,7 +104,7 @@ const TUTORIAIS = {
 
 const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? 'Acessos', OPCOES[id][2]]);
 
-/** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado), mostrarSeNova(slug, estado) } */
+/** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado, passo), mostrarSeNova(slug, estado) } */
 export function iniciarApresentacao() {
     const janela = document.getElementById('janelaApresentacao');
     const arte = janela.querySelector('.n-arte');
@@ -153,10 +153,10 @@ export function iniciarApresentacao() {
     avancar.addEventListener('click', () => andar(1));
     janela.querySelector('[data-fechar]').addEventListener('click', () => janela.close());
 
-    function abrir(qual, { acesso }) {
+    function abrir(qual, { acesso }, passo = '') {
         tutorial = TUTORIAIS[qual];
         passos = tutorial.passos(acesso);
-        atual = 0;
+        atual = Math.max(0, passos.findIndex(({ id }) => id === passo));
         janela.classList.toggle('n-detalhada', qual === 'lideranca');
         desenhar();
         janela.showModal();

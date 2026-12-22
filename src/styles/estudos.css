@@ -770,6 +770,12 @@ h1[tabindex="-1"]:focus { outline: none; }
   .dv-embreve .card { padding: 16px; }
 }
 @media (max-width: 380px) { .dv-embreve .grande { font-size: 16px; } }
-.l-tutorial { align-self: flex-start; }
-@media (max-width: 560px) { .p-tutoriais .acoes, .p-tutoriais .btn { width: 100%; } }
-.p-tutoriais { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; }
+/* "?" ao lado do título */
+.e-titulo-ajuda { display: flex; align-items: center; gap: 20px; }
+.e-titulo-ajuda .titulo { min-width: 0; overflow-wrap: anywhere; }
+.e-ajuda { flex: none; width: 44px; height: 44px; border: 1px solid var(--destaque); border-radius: 50%; background: none; color: var(--destaque); font: 700 20px/1 var(--corpo); cursor: pointer; }
+.e-ajuda:hover { color: #fff; background: color-mix(in srgb, var(--luz-1) 40%, transparent); }
+.e-ajuda:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+@media (max-width: 960px) { .e-titulo-ajuda { justify-content: space-between; width: 100%; } }
+/* "Integrantes" cabe em uma linha ao lado do botão */
+@media (max-width: 480px) { .e-titulo-ajuda { gap: 10px; } .e-titulo-ajuda .titulo { font-size: 8.6vw; } }

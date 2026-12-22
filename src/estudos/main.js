@@ -756,12 +756,15 @@ const alertaErro = (erro, opcoes) => avisarErro(erro, { oque: 'Não foi possíve
 const ctx = {
     estado, app, esc, api, alternar, concluidos, voltar: voltarPara, alertaErro,
     diaDeHoje, dataDoDia, rotuloData, proximoPendente, leituras, ligarLembrete, carregandoBotao, pararBotao, setCarregando, atualizarConta, recarregarPerfil,
-    abrirTutorial: (qual) => apresentacao.abrir(qual, estado),
 };
 
 const feedback = iniciarFeedback(ctx);
 const lembrete = iniciarLembrete();
 const apresentacao = iniciarApresentacao();
+app.addEventListener('click', (e) => {
+    const ajuda = e.target.closest('[data-tutorial]');
+    if (ajuda) apresentacao.abrir(ajuda.dataset.tutorial, estado, ajuda.dataset.passo);
+});
 
 // ---------- Roteamento ----------
 

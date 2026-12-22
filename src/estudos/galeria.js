@@ -1,5 +1,6 @@
 // Fotos da galeria do site (#/fotos), só para quem tem a permissão "fotos": criar evento, enviar e apagar fotos.
 // Tudo fica no Google Drive do MAG, uma pasta por evento. Quem barra os outros é lib/galeria.ts, no repo acamp-hub.
+import { tituloComAjuda } from './ajuda.js';
 import { avisarErro, blocoFalha, ligarFalha } from './avisos.js';
 import { mensagemErro } from './erros.js';
 import { abasAdmin } from './admin.js';
@@ -92,7 +93,7 @@ export async function telaGaleria(ctx, abrir = null) {
         ${abas}
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
-            <h1 class="titulo">Fotos</h1>
+            ${tituloComAjuda('Fotos', 'lideranca', 'fotos')}
             <p class="lead">O que você enviar aqui aparece para todo mundo na <a href="/galeria/">galeria do site</a> em até 1 minuto.
             As fotos ficam no Google Drive do MAG, na pasta "Galeria do site MAG". Envie sempre por aqui: o que for colocado direto no Drive não aparece no site.</p>
             <p class="lead">Publique só fotos de quem autorizou o uso da imagem. Para menores, a autorização é dos responsáveis.</p>

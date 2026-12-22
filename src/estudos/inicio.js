@@ -1,6 +1,7 @@
 // Início do MAG Hub: a leitura de hoje, a sequência, o caderno e o próximo encontro.
 // Cada bloco diz uma coisa só; os números do plano ficam na página do plano.
 import { proximoMag } from '../encontro.js';
+import { tituloComAjuda } from './ajuda.js';
 import { avisar } from './avisos.js';
 import { totalItens } from './conteudo/index.js';
 import { botaoLembrete } from './lembrete.js';
@@ -19,7 +20,7 @@ export function telaInicio(estudos, ctx) {
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Início</span>
-            <h1 class="titulo">Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}</h1>
+            ${tituloComAjuda(`Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}`, 'hub')}
             <p class="lead">${saudacao(plano, ctx)}</p>
         </section>
         ${estado.perfilCarregado ? convitePerfil(estado.perfil) : ''}

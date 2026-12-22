@@ -2,7 +2,6 @@
 // um passo de boas-vindas. Nome e aceite são obrigatórios; a
 // liderança só vê o cadastro e o progresso de quem aceitou (regra garantida no banco).
 
-import { abasLiberadas } from './admin.js';
 import { mascarar, mascaraTelefone, mascaraData, mascaraInstagram, dataParaIso, isoParaData } from './mascaras.js';
 
 // mesmos GCEMs (células) das inscrições do ACAMP 2K26
@@ -173,18 +172,7 @@ export function telaPerfil(ctx) {
             </div>
             ${primeiroPasso ? '' : `
             <p class="p-apagar">Não quer mais compartilhar? <button type="button" class="e-link-hoje" id="apagar">Apagar meu cadastro</button></p>`}
-        </form>
-        ${primeiroPasso ? '' : `
-        <section class="card p-tutoriais" aria-labelledby="tituloTutoriais">
-            <div class="col">
-                <h2 class="grande" id="tituloTutoriais">Tutoriais</h2>
-                <p>Reveja como tudo funciona quando quiser.</p>
-            </div>
-            <div class="acoes">
-                <button class="btn borda" type="button" data-tutorial="hub">Conhecer o Hub</button>
-                ${abasLiberadas(estado.acesso).length ? '<button class="btn borda" type="button" data-tutorial="lideranca">Usar a liderança</button>' : ''}
-            </div>
-        </section>`}`;
+        </form>`;
 
     const form = app.querySelector('#formPerfil');
     const erro = app.querySelector('#erroPerfil');
@@ -215,7 +203,6 @@ export function telaPerfil(ctx) {
         }
         location.hash = '#/';
     });
-    app.querySelectorAll('[data-tutorial]').forEach((el) => el.addEventListener('click', () => ctx.abrirTutorial(el.dataset.tutorial)));
     // dois toques para apagar; o progresso e as anotações dos estudos ficam
     const apagar = app.querySelector('#apagar');
     apagar?.addEventListener('click', async () => {

@@ -1,5 +1,6 @@
 // Visão da liderança (#/admin). O banco só devolve quem deu o aceite no cadastro
 // e só para quem tem a permissão "integrantes" (do GCEM liberado); aqui é apenas a apresentação.
+import { tituloComAjuda } from './ajuda.js';
 import { blocoFalha, ligarFalha } from './avisos.js';
 import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
@@ -57,13 +58,12 @@ export const OPCOES = {
 };
 
 /** Liderança (#/lideranca): uma opção para cada tela que a pessoa pode abrir */
-export function telaLideranca({ app, estado, abrirTutorial }) {
+export function telaLideranca({ app, estado }) {
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">${PAPEIS[estado.acesso.papel]}</span>
-            <h1 class="titulo">Lide<span class="o">rança</span></h1>
+            ${tituloComAjuda('Lide<span class="o">rança</span>', 'lideranca')}
             <p class="lead">Escolha o que você quer fazer.</p>
-            <button class="btn borda pequeno l-tutorial" type="button">Como usar a liderança</button>
         </section>
         <div class="grade l-opcoes">
             ${abasLiberadas(estado.acesso).map(([href, nome, funcionalidade]) => {
@@ -77,7 +77,6 @@ export function telaLideranca({ app, estado, abrirTutorial }) {
             </a>`;
     }).join('')}
         </div>`;
-    app.querySelector('.l-tutorial').addEventListener('click', () => abrirTutorial('lideranca'));
 }
 
 /** Abas da liderança, só com o que a pessoa pode ver (com uma só, a barra do Hub já leva direto a ela) */
@@ -167,7 +166,7 @@ export async function telaAdmin(ctx) {
         ${abas}
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
-            <h1 class="titulo">Integrantes</h1>
+            ${tituloComAjuda('Integrantes', 'lideranca', 'integrantes')}
             <p class="lead">${estado.acesso.gcem ? `Você acompanha o GCEM ${esc(estado.acesso.gcem)}. ` : ''}Quem ainda não tem conta aparece com os dados da inscrição do
             acampamento. O resto aparece quando a pessoa salva o cadastro e aceita compartilhar com a liderança. Use estes dados
             apenas para cuidar da galera e não compartilhe fora da liderança.</p>
