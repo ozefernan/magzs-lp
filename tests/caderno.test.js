@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { JSDOM } from 'jsdom';
-import { telaCaderno } from '../src/estudos/caderno.js';
+import { cardCaderno, telaCaderno } from '../src/estudos/caderno.js';
 
 const estudo = {
     slug: 'teste', titulo: 'Teste', subtitulo: '', lema: 'A • B', aviso: '', ficha: [],
@@ -67,4 +67,13 @@ test('anotações que chegam depois de sair da conta são descartadas', async ()
     ctx.estado.anotacoes = {};
     await tela;
     assert.deepEqual(ctx.estado.anotacoes, {});
+});
+
+test('os parabéns aparecem só quando todas as ministrações foram lidas', async () => {
+    await telaCaderno(estudo, ctx);
+    assert.equal(app.querySelector('#fimCaderno'), null);
+    ctx.concluidos = () => new Set(['s1']);
+    assert.match(cardCaderno(estudo, ctx), /Rever caderno/);
+    await telaCaderno(estudo, ctx);
+    assert.ok(app.querySelector('#fimCaderno'));
 });

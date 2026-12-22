@@ -85,15 +85,37 @@ function secao(s, estudo) {
     </section>`;
 }
 
+function concluiu(estudo) {
+    const feitos = ctx.concluidos(estudo.slug);
+    const marcaveis = estudo.secoes.filter((s) => s.marcar);
+    return marcaveis.length > 0 && marcaveis.every((s) => feitos.has(s.id));
+}
+
+function parabens(estudo) {
+    const { esc } = ctx;
+    return `
+    <section class="c-fim" id="fimCaderno" aria-labelledby="tituloFim">
+        <span class="c-selo">✓ Concluído</span>
+        <h2 class="c-titulo" id="tituloFim" tabindex="-1">Parabéns, você <span class="o">concluiu</span> o caderno!</h2>
+        <p>Você leu todas as ministrações de ${esc(estudo.titulo)}. Suas respostas e anotações continuam salvas aqui para você rever quando quiser.</p>
+        <div class="acoes">
+            <a class="btn" href="#/">Voltar para Meus estudos</a>
+            <button type="button" class="btn borda" id="reverCaderno">Rever do começo</button>
+        </div>
+    </section>`;
+}
+
 export function cardCaderno(estudo, c) {
     ctx = c;
     const { esc, concluidos } = ctx;
     const total = estudo.secoes.filter((s) => s.marcar).length;
     const feitos = concluidos(estudo.slug).size;
     const pct = total ? Math.round((feitos / total) * 100) : 0;
+    const fim = concluiu(estudo);
     return `
         <a class="card e-estudo c-card" data-temporada="${esc(estudo.temporada || '')}" href="#/${esc(estudo.slug)}">
             ${estudo.arte ? `<div class="e-capa e-capa-arte" aria-hidden="true"><img src="${esc(estudo.arte)}" alt="" width="900" height="707" loading="lazy"></div>` : ''}
+            ${fim ? '<span class="c-selo">✓ Concluído</span>' : ''}
             <span class="rot">${esc(estudo.subtitulo)} · ${total} ministrações</span>
             <h3 class="grande">${esc(estudo.titulo)}</h3>
             <p class="e-sub">${esc(estudo.lema)}</p>
@@ -101,7 +123,7 @@ export function cardCaderno(estudo, c) {
             ${feitos ? `
                 <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
                 <p class="e-situacao">${feitos} de ${total} lidas · ${pct}%</p>` : ''}
-            <span class="mais">${feitos ? 'Continuar' : 'Abrir o caderno'} →</span>
+            <span class="mais">${fim ? 'Rever caderno' : feitos ? 'Continuar' : 'Abrir o caderno'} →</span>
         </a>`;
 }
 
@@ -192,7 +214,8 @@ function desenhar(estudo) {
             </button>`).join('')}
         </nav>
 
-        ${estudo.secoes.map((s) => secao(s, estudo)).join('')}`;
+        ${estudo.secoes.map((s) => secao(s, estudo)).join('')}
+        ${concluiu(estudo) ? parabens(estudo) : ''}`;
 
     app.querySelectorAll('[data-ir]').forEach((el) =>
         el.addEventListener('click', () =>
@@ -200,9 +223,18 @@ function desenhar(estudo) {
         )
     );
     app.querySelectorAll('[data-lida]').forEach((el) =>
-        el.addEventListener('click', () =>
-            alternar(estudo, el.dataset.lida, !concluidos(estudo.slug).has(el.dataset.lida), () => desenhar(estudo))
-        )
+        el.addEventListener('click', () => {
+            const antes = concluiu(estudo);
+            alternar(estudo, el.dataset.lida, !concluidos(estudo.slug).has(el.dataset.lida), () => desenhar(estudo));
+            // marcou a última: leva até os parabéns, no fim da página
+            if (!antes && concluiu(estudo)) {
+                app.querySelector('#tituloFim').focus({ preventScroll: true });
+                app.querySelector('#fimCaderno').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        })
+    );
+    app.querySelector('#reverCaderno')?.addEventListener('click', () =>
+        app.querySelector('.c-secao').scrollIntoView({ behavior: 'smooth', block: 'start' })
     );
     app.querySelectorAll('textarea[data-campo]').forEach((el) => {
         el.addEventListener('input', () => agendar(estudo.slug, el));
