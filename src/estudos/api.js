@@ -1,5 +1,6 @@
 import { createClient } from '@neon/neon-js';
 import { NEON_DATABASE_URL, SCHEMA } from './config.js';
+import { comPrazo, ErroClaro, explicarErro, insistir } from './erros.js';
 import { SEM_ACESSO } from './acesso.js';
 import { GALERIA } from '../galeria/comum.js';
 
@@ -8,17 +9,19 @@ const db = () => client.schema(SCHEMA);
 
 // ---------- Autenticação ----------
 
+/** Conta aberta neste aparelho, ou null. Sem conexão dá erro: não é o mesmo que estar fora da conta */
 export async function sessaoAtual() {
     try {
-        const { data } = await client.auth.getSession();
+        const { data } = await insistir(() => client.auth.getSession());
         return data?.session ? data.user : null;
-    } catch {
-        return null;
+    } catch (erro) {
+        if (explicarErro(erro).tipo === 'sessao' || erro?.status === 401) return null;
+        throw erro;
     }
 }
 
 export async function entrar(email, senha) {
-    const { data } = await client.auth.signIn.email({ email, password: senha });
+    const { data } = await insistir(() => client.auth.signIn.email({ email, password: senha }));
     return data?.user;
 }
 
@@ -52,36 +55,44 @@ export async function definirNovaSenha(token, novaSenha) {
 // ---------- Progresso ----------
 
 function checar({ data, error }) {
-    if (error) throw new Error(error.message || 'Erro ao falar com o servidor');
+    if (error) throw Object.assign(new Error(error.message || 'Erro ao falar com o servidor'), { code: error.code });
     return data;
 }
+
+/** Leitura do banco: insiste uma vez se a conexão falhar */
+const ler = (consulta) => insistir(async () => checar(await consulta()));
+
+/** Gravação que pode ser repetida sem duplicar nada */
+const gravar = async (consulta) => checar(await comPrazo(consulta));
 
 /** Retorna { inscricoes: {slug: iniciado_em}, progresso: {slug: Set(itens)} } */
 export async function carregarProgresso(userId) {
     // filtra pelo próprio usuário: admins também podem ler o progresso dos outros
     const [insc, prog] = await Promise.all([
-        db().from('inscricoes').select('estudo, iniciado_em').eq('user_id', userId),
-        db().from('progresso').select('estudo, item').eq('user_id', userId),
+        ler(() => db().from('inscricoes').select('estudo, iniciado_em').eq('user_id', userId)),
+        ler(() => db().from('progresso').select('estudo, item').eq('user_id', userId)),
     ]);
     const inscricoes = {};
-    for (const r of checar(insc)) inscricoes[r.estudo] = r.iniciado_em;
+    for (const r of insc) inscricoes[r.estudo] = r.iniciado_em;
     const progresso = {};
-    for (const r of checar(prog)) (progresso[r.estudo] ??= new Set()).add(r.item);
+    for (const r of prog) (progresso[r.estudo] ??= new Set()).add(r.item);
     return { inscricoes, progresso };
 }
 
-export async function iniciarEstudo(slug) {
-    const res = await db().from('inscricoes').insert({ estudo: slug }).select('iniciado_em');
-    return checar(res)?.[0]?.iniciado_em;
+export async function iniciarEstudo(slug, userId) {
+    const res = await comPrazo(db().from('inscricoes').insert({ estudo: slug }).select('iniciado_em'));
+    // já existe: a primeira tentativa chegou ao banco, mas a resposta se perdeu na conexão
+    const linhas = res.error?.code === '23505'
+        ? await ler(() => db().from('inscricoes').select('iniciado_em').eq('user_id', userId).eq('estudo', slug))
+        : checar(res);
+    return linhas?.[0]?.iniciado_em;
 }
 
 export async function marcarItem(slug, item, concluido) {
     if (concluido) {
-        checar(await db().from('progresso').upsert({ estudo: slug, item: String(item) }, { ignoreDuplicates: true }));
+        await gravar(db().from('progresso').upsert({ estudo: slug, item: String(item) }, { ignoreDuplicates: true }));
     } else {
-        checar(
-            await db().from('progresso').delete().eq('estudo', slug).eq('item', String(item))
-        );
+        await gravar(db().from('progresso').delete().eq('estudo', slug).eq('item', String(item)));
     }
 }
 
@@ -89,15 +100,13 @@ export async function marcarItem(slug, item, concluido) {
 
 /** Retorna { campo: texto } das anotações do usuário nesse estudo */
 export async function carregarAnotacoes(userId, slug) {
-    const linhas = checar(
-        await db().from('anotacoes').select('campo, texto').eq('user_id', userId).eq('estudo', slug)
-    );
+    const linhas = await ler(() => db().from('anotacoes').select('campo, texto').eq('user_id', userId).eq('estudo', slug));
     return Object.fromEntries(linhas.map((r) => [r.campo, r.texto]));
 }
 
 export async function salvarAnotacao(slug, campo, texto) {
-    checar(
-        await db()
+    await gravar(
+        db()
             .from('anotacoes')
             .upsert(
                 { estudo: slug, campo, texto, atualizado_em: new Date().toISOString() },
@@ -113,15 +122,15 @@ const CAMPOS_PERFIL = 'nome, email, whatsapp, nascimento, celula, tempo_cg, ativ
 /** Retorna { perfil: cadastro da pessoa ou null, acesso: { papel, permissoes, gcem } } */
 export async function carregarPerfil(userId) {
     const [perfil, acesso] = await Promise.all([
-        db().from('perfis').select(CAMPOS_PERFIL).eq('user_id', userId),
-        db().from('acessos').select('papel, permissoes, gcem').eq('user_id', userId),
+        ler(() => db().from('perfis').select(CAMPOS_PERFIL).eq('user_id', userId)),
+        ler(() => db().from('acessos').select('papel, permissoes, gcem').eq('user_id', userId)),
     ]);
-    return { perfil: checar(perfil)[0] ?? null, acesso: checar(acesso)[0] ?? SEM_ACESSO };
+    return { perfil: perfil[0] ?? null, acesso: acesso[0] ?? SEM_ACESSO };
 }
 
 export async function salvarPerfil(dados) {
-    checar(
-        await db()
+    await gravar(
+        db()
             .from('perfis')
             .upsert({ ...dados, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' })
     );
@@ -136,11 +145,11 @@ export async function apagarPerfil(userId) {
 export async function carregarIntegrantes() {
     const [perfis, resumo, pre] = await Promise.all([
         // o filtro tira o cadastro do próprio admin quando ele não autorizou
-        db().from('perfis').select(`user_id, ${CAMPOS_PERFIL}`).eq('autoriza_lideranca', true),
-        db().from('resumo_progresso').select('user_id, estudo, feitos, ultimo_em'),
-        db().from('pre_cadastros').select('id, nome, celula, nascimento, whatsapp, user_id'),
+        ler(() => db().from('perfis').select(`user_id, ${CAMPOS_PERFIL}`).eq('autoriza_lideranca', true)),
+        ler(() => db().from('resumo_progresso').select('user_id, estudo, feitos, ultimo_em')),
+        ler(() => db().from('pre_cadastros').select('id, nome, celula, nascimento, whatsapp, user_id')),
     ]);
-    return { perfis: checar(perfis), resumo: checar(resumo), preCadastros: checar(pre) };
+    return { perfis, resumo, preCadastros: pre };
 }
 
 /** Só o master: liga um pré-cadastro a uma conta; conta null desfaz */
@@ -151,7 +160,7 @@ export async function vincularConta(preCadastro, conta) {
 // ---------- Perfis de acesso (só o master) ----------
 
 export async function carregarAcessos() {
-    return checar(await db().rpc('listar_acessos'));
+    return ler(() => db().rpc('listar_acessos'));
 }
 
 export async function salvarAcesso(userId, { papel, permissoes, gcem }) {
@@ -168,9 +177,7 @@ export async function enviarFeedback({ nome, tipo, texto }) {
 
 /** Só para quem tem "feedbacks" (o banco não devolve nada para os outros): os 200 mais novos */
 export async function carregarFeedbacks() {
-    return checar(
-        await db().from('feedback').select('nome, tipo, texto, criado_em').order('criado_em', { ascending: false }).limit(200)
-    );
+    return ler(() => db().from('feedback').select('nome, tipo, texto, criado_em').order('criado_em', { ascending: false }).limit(200));
 }
 
 // ---------- Galeria de fotos do site ----------
@@ -180,12 +187,12 @@ async function pedirGaleria(caminho, method = 'GET', body) {
     const { data } = await client.auth.getSession();
     const r = await fetch(`${GALERIA}/${caminho}`, { method, body, headers: { Authorization: `Bearer ${data?.session?.token}` } });
     const resposta = await r.json().catch(() => null);
-    if (!r.ok) throw new Error(resposta?.erro || 'Não deu certo agora. Tente de novo.');
+    if (!r.ok) throw resposta?.erro ? new ErroClaro(resposta.erro) : Object.assign(new Error(`galeria ${r.status}`), { status: r.status });
     return resposta;
 }
 
 /** Todos os eventos com as fotos, do mais novo para o mais antigo (inclui os que ainda não têm foto) */
-export const carregarGaleria = () => pedirGaleria('eventos');
+export const carregarGaleria = () => insistir(() => pedirGaleria('eventos'));
 
 export const criarEvento = async (dados) => (await pedirGaleria('eventos', 'POST', JSON.stringify(dados))).id;
 

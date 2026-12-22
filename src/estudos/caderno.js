@@ -7,6 +7,8 @@ import { buscarComMemoria, esquecer } from './memoria.js';
 let ctx;
 const salvando = new Map(); // campo -> timeout
 const falhas = new Set(); // slugs cujas anotações não carregaram
+const naoSalvos = new Map(); // `slug/campo` -> [slug, campo] que falharam ao salvar
+let fecharFalha = null;
 
 function letraDestacada(esc, palavra) {
     return `<span class="o">${esc(palavra[0])}</span>${esc(palavra.slice(1))}`;
@@ -272,11 +274,33 @@ async function salvarJa(slug, el) {
     if (!salvando.has(nome)) return;
     clearTimeout(salvando.get(nome));
     salvando.delete(nome);
+    await gravar(slug, nome, el.value);
+}
+
+async function gravar(slug, nome, texto) {
+    const { api, estado, alertaErro } = ctx;
+    const { anotacoes } = estado;
     try {
-        await ctx.api.salvarAnotacao(slug, nome, el.value);
+        await api.salvarAnotacao(slug, nome, texto);
+        // digitou mais durante o envio: vale o salvamento seguinte
+        if (anotacoes[slug][nome] !== texto) return;
+        naoSalvos.delete(`${slug}/${nome}`);
+        if (!naoSalvos.size) fecharFalha?.();
         status(nome, 'Salvo');
     } catch (erro) {
-        status(nome, 'Não foi possível salvar. Tente de novo.');
-        ctx.alertaErro(erro);
+        // saiu da conta durante o envio
+        if (estado.anotacoes !== anotacoes) return;
+        naoSalvos.set(`${slug}/${nome}`, [slug, nome]);
+        status(nome, 'Não salvo');
+        fecharFalha = alertaErro(erro, {
+            oque: 'Não foi possível salvar sua anotação.',
+            antesDeEntrar: 'Antes, copie o que você escreveu.',
+            repetir: () => {
+                for (const [estudo, campo] of naoSalvos.values()) {
+                    status(campo, 'Salvando…');
+                    gravar(estudo, campo, anotacoes[estudo][campo]);
+                }
+            },
+        });
     }
 }

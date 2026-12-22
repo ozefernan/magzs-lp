@@ -1,5 +1,7 @@
 // Fotos da galeria do site (#/fotos), só para quem tem a permissão "fotos": criar evento, enviar e apagar fotos.
 // Tudo fica no Google Drive do MAG, uma pasta por evento. Quem barra os outros é lib/galeria.ts, no repo acamp-hub.
+import { avisarErro, blocoFalha, ligarFalha } from './avisos.js';
+import { mensagemErro } from './erros.js';
 import { abasAdmin } from './admin.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
 import { prepararFoto } from './imagem.js';
@@ -72,7 +74,7 @@ function confirmarNoBotao(botao, texto) {
 }
 
 export async function telaGaleria(ctx, abrir = null) {
-    const { app, esc, api, mensagemErro, setCarregando, carregandoBotao, pararBotao } = ctx;
+    const { app, esc, api, setCarregando, carregandoBotao, pararBotao } = ctx;
     const naTela = () => location.hash === '#/fotos';
     const abas = abasAdmin('Fotos', ctx.estado.acesso);
     if (!abrir) setCarregando(abas);
@@ -81,7 +83,7 @@ export async function telaGaleria(ctx, abrir = null) {
     try {
         albuns = await buscarGaleria(api);
     } catch (erro) {
-        falha = mensagemErro(erro);
+        falha = blocoFalha('Não foi possível carregar os eventos.', erro);
     }
     // a pessoa pode ter saído da tela enquanto carregava
     if (!naTela()) return;
@@ -95,7 +97,7 @@ export async function telaGaleria(ctx, abrir = null) {
             As fotos ficam no Google Drive do MAG, na pasta "Galeria do site MAG". Envie sempre por aqui: o que for colocado direto no Drive não aparece no site.</p>
             <p class="lead">Publique só fotos de quem autorizou o uso da imagem. Para menores, a autorização é dos responsáveis.</p>
         </section>
-        ${falha ? `<p class="e-aviso erro" role="alert">Não foi possível carregar os eventos: ${esc(falha)}</p>` : `
+        ${falha ? falha : `
         <form class="card g-novo" id="novoEvento" novalidate>
             <h2 class="grande">Novo evento</h2>
             ${camposEvento({ titulo: '', data: hoje() }, esc)}
@@ -105,7 +107,7 @@ export async function telaGaleria(ctx, abrir = null) {
         <section class="a-lista" aria-label="Eventos">
             ${albuns.map((a) => blocoEvento(a, esc, a.id === abrir)).join('') || '<p class="e-situacao">Nenhum evento ainda. Crie o primeiro para enviar as fotos.</p>'}
         </section>`}`;
-    if (falha) return;
+    if (falha) return ligarFalha(app, () => telaGaleria(ctx, abrir));
 
     const recarregar = (id) => {
         esquecer('galeria');
@@ -130,7 +132,8 @@ export async function telaGaleria(ctx, abrir = null) {
             app.querySelector(`[data-album="${id}"]`)?.scrollIntoView({ block: 'center' });
         } catch (erro) {
             pararBotao(botao);
-            mostrarErro(`Não foi possível criar: ${mensagemErro(erro)}`);
+            // sem "tentar de novo": se só a resposta se perdeu, criaria o evento duas vezes
+            avisarErro(erro, { oque: 'Não foi possível criar o evento.', campo: mostrarErro });
         }
     });
 
@@ -155,7 +158,7 @@ export async function telaGaleria(ctx, abrir = null) {
                 botao.disabled = false;
                 delete botao.dataset.certeza;
                 botao.textContent = 'Apagar';
-                mostrarErro(`Não foi possível apagar: ${mensagemErro(erro)}`);
+                avisarErro(erro, { oque: 'Não foi possível apagar a foto.', campo: mostrarErro });
             }
         }));
 
@@ -171,7 +174,7 @@ export async function telaGaleria(ctx, abrir = null) {
                 await recarregar(id);
             } catch (erro) {
                 pararBotao(botao);
-                mostrarErro(`Não foi possível salvar: ${mensagemErro(erro)}`);
+                avisarErro(erro, { oque: 'Não foi possível salvar o evento.', campo: mostrarErro, repetir: () => form.requestSubmit() });
             }
         });
 
@@ -188,7 +191,7 @@ export async function telaGaleria(ctx, abrir = null) {
                 pararBotao(apagarEvento);
                 delete apagarEvento.dataset.certeza;
                 apagarEvento.textContent = 'Apagar evento';
-                mostrarErro(`Não foi possível apagar: ${mensagemErro(erro)}`);
+                avisarErro(erro, { oque: 'Não foi possível apagar o evento.', campo: mostrarErro });
             }
         });
     });

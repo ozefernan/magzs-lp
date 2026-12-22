@@ -77,3 +77,27 @@ test('os parabéns aparecem só quando todas as ministrações foram lidas', asy
     await telaCaderno(estudo, ctx);
     assert.ok(app.querySelector('#fimCaderno'));
 });
+
+test('anotação que não salvou: o "tentar de novo" envia o texto mais novo', async () => {
+    let repetir;
+    const enviados = [];
+    ctx.alertaErro = (_erro, opcoes) => { repetir = opcoes.repetir; };
+    ctx.api.salvarAnotacao = async (_slug, _campo, texto) => {
+        enviados.push(texto);
+        if (enviados.length === 1) throw new Error('Load failed');
+    };
+    await telaCaderno(estudo, ctx);
+    const digitar = (texto) => {
+        campo().value = texto;
+        campo().dispatchEvent(new janela.Event('input'));
+    };
+    digitar('um');
+    campo().dispatchEvent(new janela.Event('blur'));
+    await espera();
+    assert.equal(app.querySelector('.c-status').textContent, 'Não salvo');
+    ctx.estado.anotacoes.teste.nota = 'um dois';
+    repetir();
+    await espera();
+    assert.deepEqual(enviados, ['um', 'um dois']);
+    assert.equal(app.querySelector('.c-status').textContent, 'Salvo');
+});

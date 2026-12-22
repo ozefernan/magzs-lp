@@ -82,10 +82,20 @@ function validar(p, form) {
 }
 
 export function telaPerfil(ctx) {
-    const { app, esc, estado, api, voltar, carregandoBotao, pararBotao, mensagemErro } = ctx;
+    const { app, esc, estado, api, voltar, carregandoBotao, pararBotao, alertaErro } = ctx;
     if (!estado.perfilCarregado) {
         // não mostra o formulário vazio: salvar por cima apagaria o cadastro existente
-        app.innerHTML = `${voltar()}<p class="e-aviso erro" role="alert">Não foi possível carregar seu cadastro. Recarregue a página para tentar de novo.</p>`;
+        app.innerHTML = `${voltar()}
+            <div class="card e-falha" role="alert">
+                <p>Não foi possível carregar seu cadastro.</p>
+                <button class="btn" type="button" id="recarregar">Tentar de novo</button>
+            </div>`;
+        const botao = app.querySelector('#recarregar');
+        botao.addEventListener('click', async () => {
+            carregandoBotao(botao, 'Carregando…');
+            await ctx.recarregarPerfil();
+            pararBotao(botao);
+        });
         return;
     }
     const primeiroPasso = !estado.perfil;
@@ -209,8 +219,7 @@ export function telaPerfil(ctx) {
             location.hash = '#/';
         } catch (err) {
             apagar.disabled = false;
-            erro.textContent = mensagemErro(err);
-            erro.hidden = false;
+            alertaErro(err, { oque: 'Não foi possível apagar seu cadastro.', repetir: () => apagar.click() });
         }
     });
     form.addEventListener('input', (e) => {
@@ -245,8 +254,7 @@ export function telaPerfil(ctx) {
             avisoFalta();
             ok.hidden = false;
         } catch (err) {
-            erro.textContent = mensagemErro(err);
-            erro.hidden = false;
+            alertaErro(err, { oque: 'Não foi possível salvar seu cadastro.', repetir: () => form.requestSubmit() });
         } finally {
             pararBotao(botao);
         }

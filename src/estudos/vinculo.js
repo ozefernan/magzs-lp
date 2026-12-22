@@ -1,6 +1,7 @@
 // Pré-cadastro: nome, GCEM, nascimento e WhatsApp de quem a liderança já conhece, antes de a pessoa criar a conta.
 // O site só sugere contas parecidas; quem confirma que é a mesma pessoa é o master
 // (o banco recusa os outros), porque dado igual não prova quem criou a conta.
+import { avisarErro } from './avisos.js';
 import { esquecer } from './memoria.js';
 import { mascaraTelefone } from './mascaras.js';
 
@@ -91,7 +92,7 @@ export function blocoVinculo(p, livres, esc) {
 }
 
 /** Trata o toque nos botões do bloco; aoSalvar redesenha a tela com os dados novos */
-export async function aoTocarVinculo(botao, pessoa, { api, mensagemErro, carregandoBotao, pararBotao }, aoSalvar) {
+export async function aoTocarVinculo(botao, pessoa, { api, carregandoBotao, pararBotao }, aoSalvar) {
     const bloco = botao.closest('.v-vinculo');
     const erro = bloco.querySelector('[role=alert]');
     const conta = botao.dataset.vincular ? bloco.querySelector('select').value : null;
@@ -104,9 +105,15 @@ export async function aoTocarVinculo(botao, pessoa, { api, mensagemErro, carrega
     try {
         await api.vincularConta(pessoa.pre.id, conta);
     } catch (err) {
-        erro.textContent = `Não foi possível salvar: ${mensagemErro(err)}`;
-        erro.hidden = false;
         pararBotao(botao);
+        avisarErro(err, {
+            oque: 'Não foi possível salvar o vínculo.',
+            campo: (texto) => {
+                erro.textContent = texto;
+                erro.hidden = false;
+            },
+            repetir: () => botao.click(),
+        });
         return;
     }
     esquecer('integrantes');

@@ -6,6 +6,8 @@ import '@fontsource/silkscreen/latin-400.css';
 import '../styles/main.css';
 import '../styles/estudos.css';
 import * as api from './api.js';
+import { avisar, avisarErro, blocoFalha, fecharAviso, fecharAvisos, iniciarAvisos, ligarFalha } from './avisos.js';
+import { explicarErro } from './erros.js';
 import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno, precarregarCaderno } from './caderno.js';
@@ -35,6 +37,7 @@ const estado = {
     perfil: null,
     acesso: SEM_ACESSO,
     perfilCarregado: false,
+    falha: null, // erro ao carregar o progresso
 };
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -47,18 +50,6 @@ const esc = (s) =>
     String(s ?? '').replace(/[&<>"']/g, (c) =>
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
     );
-
-function mensagemErro(erro) {
-    const mapa = {
-        invalid_credentials: 'E-mail ou senha incorretos.',
-        user_already_exists: 'Já existe uma conta com esse e-mail. Tente entrar.',
-        weak_password: 'Senha muito fraca. Use pelo menos 8 caracteres.',
-        password_too_short: 'A senha precisa ter pelo menos 8 caracteres.',
-        invalid_email: 'E-mail inválido.',
-        rate_limited: 'Muitas tentativas. Espere um pouco e tente de novo.',
-    };
-    return mapa[erro?.code] || erro?.message || 'Algo deu errado. Tente novamente.';
-}
 
 /** Data local "AAAA-MM-DD" → Date à meia-noite local */
 function paraData(iso) {
@@ -218,7 +209,7 @@ function telaLogin(modo = 'entrar', aviso = '') {
             // a página vai para o Google; o botão fica carregando até sair daqui
         } catch (erro) {
             pararBotao(botao);
-            mostrarErro(mensagemErro(erro));
+            avisarErro(erro, { oque: 'Não foi possível abrir o Google.', campo: mostrarErro, repetir: () => botao.click() });
         }
     });
 
@@ -235,6 +226,8 @@ function telaLogin(modo = 'entrar', aviso = '') {
             );
             return;
         }
+        app.querySelector('#erroAuth').hidden = true;
+        fecharAvisos();
         carregandoBotao(botao, modo === 'esqueci' ? 'Enviando…' : modo === 'cadastrar' ? 'Criando conta…' : 'Entrando…');
         try {
             if (modo === 'entrar') {
@@ -248,7 +241,8 @@ function telaLogin(modo = 'entrar', aviso = '') {
                 trocarCartaoLogin('entrar', 'Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.');
             }
         } catch (erro) {
-            mostrarErro(mensagemErro(erro));
+            const oque = { entrar: 'Não foi possível entrar.', cadastrar: 'Não foi possível criar a conta.', esqueci: 'Não foi possível enviar o link.' }[modo];
+            avisarErro(erro, { oque, campo: mostrarErro, repetir: () => form.requestSubmit() });
         } finally {
             pararBotao(botao);
         }
@@ -290,13 +284,36 @@ function telaNovaSenha(token) {
             erro.hidden = false;
             return;
         }
+        erro.hidden = true;
+        fecharAvisos();
+        const botao = form.querySelector('[type=submit]');
+        carregandoBotao(botao, 'Salvando…');
         try {
             await api.definirNovaSenha(token, senha);
             history.replaceState(null, '', '/estudos/');
             telaLogin('entrar', 'Senha alterada! Agora é só entrar.');
         } catch (err) {
-            erro.textContent = mensagemErro(err);
-            erro.hidden = false;
+            pararBotao(botao);
+            if (explicarErro(err).tipo === 'sessao') {
+                avisar('Este link expirou ou já foi usado.', {
+                    acao: {
+                        rotulo: 'Pedir novo link',
+                        fazer: () => {
+                            history.replaceState(null, '', '/estudos/');
+                            telaLogin('esqueci');
+                        },
+                    },
+                });
+                return;
+            }
+            avisarErro(err, {
+                oque: 'Não foi possível trocar a senha.',
+                campo: (texto) => {
+                    erro.textContent = texto;
+                    erro.hidden = false;
+                },
+                repetir: () => form.requestSubmit(),
+            });
         }
     });
 }
@@ -788,23 +805,27 @@ function metodo(m) {
         </section>`;
 }
 
-async function alternar(estudo, item, concluido, render = () => telaEstudo(estudo)) {
+async function alternar(estudo, item, concluido, render = () => telaEstudo(estudo), tela = location.hash) {
     const conjunto = (estado.progresso[estudo.slug] ??= new Set());
     const chave = String(item);
+    const aviso = `${estudo.slug}:${chave}`;
+    fecharAviso(aviso); // a pessoa já está tentando de novo
     const anterior = conjunto.has(chave);
-    const tela = location.hash;
     concluido ? conjunto.add(chave) : conjunto.delete(chave);
-    redesenharNoLugar(app, render);
+    // a pessoa pode já ter ido para outra tela
+    const redesenhar = () => location.hash === tela && redesenharNoLugar(app, render);
+    redesenhar();
     try {
         if (!estado.inscricoes[estudo.slug]) {
-            estado.inscricoes[estudo.slug] = await api.iniciarEstudo(estudo.slug);
+            estado.inscricoes[estudo.slug] = await api.iniciarEstudo(estudo.slug, estado.usuario.id);
         }
         await api.marcarItem(estudo.slug, chave, concluido);
     } catch (erro) {
         anterior ? conjunto.add(chave) : conjunto.delete(chave);
-        // a pessoa pode já ter ido para outra tela
-        if (location.hash === tela) redesenharNoLugar(app, render);
-        alertaErro(erro);
+        // saiu da conta durante o envio
+        if (estado.progresso[estudo.slug] !== conjunto) return;
+        redesenhar();
+        alertaErro(erro, { chave: aviso, repetir: () => alternar(estudo, item, concluido, render, tela) });
     }
 }
 
@@ -812,19 +833,12 @@ function voltar() {
     return '<a class="e-voltar" href="#/"><i aria-hidden="true">←</i>Voltar para Meus estudos</a>';
 }
 
-function alertaErro(erro) {
-    const aviso = document.createElement('div');
-    aviso.className = 'e-toast';
-    aviso.setAttribute('role', 'alert');
-    aviso.textContent = `Não foi possível salvar: ${mensagemErro(erro)}`;
-    document.body.appendChild(aviso);
-    setTimeout(() => aviso.remove(), 5000);
-}
+const alertaErro = (erro, opcoes) => avisarErro(erro, { oque: 'Não foi possível salvar.', ...opcoes });
 
 // o que o caderno, o devocional, o perfil e o admin usam daqui (evita dependência circular de estado)
 const ctx = {
     estado, app, esc, api, alternar, concluidos, voltar, alertaErro,
-    mensagemErro, carregandoBotao, pararBotao, setCarregando, atualizarConta,
+    carregandoBotao, pararBotao, setCarregando, atualizarConta, recarregarPerfil,
 };
 
 const feedback = iniciarFeedback(ctx);
@@ -849,6 +863,7 @@ const telaLideranca = (slug) => {
 
 function desenharTela() {
     if (!estado.usuario) return telaLogin();
+    if (estado.falha) return telaFalha();
     const slug = slugDe(location.hash);
     const estudo = slug && buscarEstudo(slug);
     document.body.dataset.temporada = estudo?.temporada || '';
@@ -886,10 +901,34 @@ function atualizarConta() {
     linkConta.setAttribute('aria-label', detalhes ? `Minha conta (${detalhes})` : 'Minha conta');
 }
 
+/** Sem o progresso, os estudos apareceriam zerados: melhor dizer que não carregou */
+function telaFalha() {
+    botaoFeedback.hidden = true;
+    app.innerHTML = blocoFalha('Não foi possível carregar seus estudos. Seu progresso continua salvo na sua conta.', estado.falha);
+    ligarFalha(app, iniciarAreaLogada);
+}
+
+/** Nova tentativa quando só o cadastro não carregou na entrada */
+async function recarregarPerfil() {
+    const { usuario } = estado;
+    try {
+        const dados = await api.carregarPerfil(usuario.id);
+        if (estado.usuario !== usuario) return;
+        Object.assign(estado, dados, { perfilCarregado: true });
+        atualizarConta();
+        if (['', 'perfil'].includes(slugDe(location.hash))) trocarTela(desenharTela, { y: window.scrollY });
+    } catch (erro) {
+        if (estado.usuario === usuario) avisarFaltaPerfil(erro);
+    }
+}
+
+const avisarFaltaPerfil = (erro) => avisarErro(erro, { oque: 'Não foi possível carregar seu cadastro.', repetir: recarregarPerfil });
+
 async function iniciarAreaLogada() {
     const usuario = estado.usuario;
     if (!usuario) return trocarTela(telaLogin);
     caixaUsuario.hidden = false;
+    estado.falha = null;
     setCarregando();
     const [progresso, perfil] = await Promise.allSettled([
         api.carregarProgresso(usuario.id),
@@ -900,14 +939,13 @@ async function iniciarAreaLogada() {
     if (progresso.status === 'fulfilled') {
         Object.assign(estado, progresso.value);
     } else {
-        console.error(progresso.reason);
-        alertaErro(progresso.reason);
+        estado.falha = progresso.reason;
     }
     // sem o cadastro a pessoa ainda consegue usar os estudos
     if (perfil.status === 'fulfilled') Object.assign(estado, perfil.value, { perfilCarregado: true });
-    else console.error(perfil.reason);
+    else if (!estado.falha) avisarFaltaPerfil(perfil.reason);
     atualizarConta();
-    if (mostrarPrimeiroPasso(estado)) history.replaceState(history.state, '', '#/perfil');
+    if (!estado.falha && mostrarPrimeiroPasso(estado)) history.replaceState(history.state, '', '#/perfil');
     trocarTela(desenharTela, { y: rolagemInicial() });
 }
 
@@ -924,16 +962,33 @@ function telaDespedida(nome) {
 
 const DESPEDIDA_MS = 1600;
 
-document.getElementById('botaoSair').addEventListener('click', async () => {
-    const nome = (estado.usuario?.name || '').split(' ')[0];
-    // a saída acontece enquanto a despedida está na tela
-    const saida = Promise.all([api.sair().catch(() => {}), new Promise((r) => setTimeout(r, DESPEDIDA_MS))]);
-    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, acesso: SEM_ACESSO, perfilCarregado: false });
+/** Tira da tela e da memória tudo o que é da conta */
+function limparConta() {
+    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, acesso: SEM_ACESSO, perfilCarregado: false, falha: null });
     delete document.body.dataset.temporada;
     botaoFeedback.hidden = true;
     feedback.limpar();
     lembrete.fechar();
+    fecharAvisos();
     limparMemoria();
+}
+
+// a sessão terminou: volta ao login sem mudar o endereço, para a pessoa continuar de onde estava
+iniciarAvisos(() => {
+    limparConta();
+    trocarTela(telaLogin);
+});
+
+const sairDaConta = () => api.sair().catch((erro) => avisarErro(erro, {
+    oque: 'Sua conta continua aberta neste aparelho.',
+    repetir: () => sairDaConta(),
+}));
+
+document.getElementById('botaoSair').addEventListener('click', async () => {
+    const nome = (estado.usuario?.name || '').split(' ')[0];
+    limparConta();
+    // a saída acontece enquanto a despedida está na tela
+    const saida = Promise.all([sairDaConta(), new Promise((r) => setTimeout(r, DESPEDIDA_MS))]);
     history.replaceState(history.state, '', '/estudos/');
     trocarTela(() => telaDespedida(nome));
     await saida;
@@ -962,7 +1017,17 @@ function entreAbas(y) {
 (async function iniciar() {
     const token = new URLSearchParams(location.search).get('token');
     if (token) return telaNovaSenha(token);
-    estado.usuario = await api.sessaoAtual();
+    try {
+        estado.usuario = await api.sessaoAtual();
+    } catch (erro) {
+        // sem conexão não dá para saber se a pessoa está na conta: não mostra o login à toa
+        app.innerHTML = blocoFalha('Não foi possível abrir o MAG Hub.', erro);
+        ligarFalha(app, () => {
+            setCarregando();
+            iniciar();
+        });
+        return;
+    }
     if (estado.usuario) await iniciarAreaLogada();
     else trocarTela(telaLogin);
 })();
