@@ -2,18 +2,21 @@
 // HTML de e-mail: tabelas e estilos inline, sem fontes da web (os clientes ignoram).
 
 const SITE = 'https://www.magzs.com.br'
-const LOGO = `${SITE}/assets/img/email/logo-mag.png`
+const LOGO = `${SITE}/assets/img/email/logo-mag-violeta.png`
 
+// Claro de propósito: o Gmail do celular inverte e-mails escuros no modo escuro
+// e esconde o texto branco. Um e-mail claro é invertido para escuro de forma legível.
 const COR = {
-  fundo: '#09090b',
-  card: '#151517',
-  linha: '#2a2a2f',
-  texto: '#f4f4f5',
-  sub: '#a1a1aa',
-  fraco: '#71717a',
+  fundo: '#f4f2fa',
+  card: '#ffffff',
+  linha: '#e4e0ef',
+  texto: '#111114',
+  sub: '#4a4a55',
+  fraco: '#7a7a85',
   violeta: '#8b3dff',
-  lilas: '#b892ff',
-  lima: '#d4ff3d',
+  lilas: '#6d28d9',
+  rotulo: '#7c3aed',
+  codigoFundo: '#f1eaff',
 }
 
 const TITULO = "font-family:'Arial Black',Arial,Helvetica,sans-serif"
@@ -83,7 +86,7 @@ function layout({ rotulo, titulo, saudacao, texto, miolo, rodape, preheader }) {
   return `<!doctype html>
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
 <title>${esc(titulo.join(' '))}</title>
 </head>
 <body style="margin:0;padding:0;background:${COR.fundo};">
@@ -95,7 +98,7 @@ function layout({ rotulo, titulo, saudacao, texto, miolo, rodape, preheader }) {
       <a href="${SITE}/" style="text-decoration:none;"><img src="${LOGO}" width="120" alt="MAG Zona Sul" style="display:block;border:0;width:120px;height:auto;"></a>
     </td></tr>
     <tr><td bgcolor="${COR.card}" style="background:${COR.card};border:1px solid ${COR.linha};border-radius:20px;padding:36px 32px;">
-      <p style="margin:0 0 18px;${MONO};font-size:12px;letter-spacing:3px;text-transform:uppercase;color:${COR.lima};">&mdash;&mdash;&nbsp; ${esc(rotulo)}</p>
+      <p style="margin:0 0 18px;${MONO};font-size:12px;letter-spacing:3px;text-transform:uppercase;color:${COR.rotulo};font-weight:bold;">&mdash;&mdash;&nbsp; ${esc(rotulo)}</p>
       <h1 style="margin:0 0 22px;${TITULO};font-size:30px;line-height:1.05;text-transform:uppercase;color:${COR.texto};font-weight:900;">${esc(titulo[0])}<br><span style="color:${COR.lilas};">${esc(titulo[1])}</span></h1>
       ${saudacao ? `<p style="margin:0 0 10px;${CORPO};font-size:16px;line-height:1.55;color:${COR.texto};">${esc(saudacao)}</p>` : ''}
       <p style="margin:0 0 26px;${CORPO};font-size:16px;line-height:1.55;color:${COR.sub};">${esc(texto)}</p>
@@ -105,7 +108,7 @@ function layout({ rotulo, titulo, saudacao, texto, miolo, rodape, preheader }) {
     <tr><td align="center" style="padding:28px 8px 0;">
       <p style="margin:0 0 6px;${CORPO};font-size:13px;line-height:1.5;color:${COR.sub};font-style:italic;">&ldquo;Lâmpada para os meus pés é a tua palavra.&rdquo; &mdash; Salmos 119:105</p>
       <p style="margin:0;${MONO};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${COR.fraco};">
-        <span style="color:${COR.lima};">&#10022;</span>&nbsp; MAG Zona Sul &middot; Comunidade da Graça &middot; <a href="${SITE}/" style="color:${COR.fraco};text-decoration:underline;">magzs.com.br</a>
+        <span style="color:${COR.violeta};">&#10022;</span>&nbsp; MAG Zona Sul &middot; Comunidade da Graça &middot; <a href="${SITE}/" style="color:${COR.fraco};text-decoration:underline;">magzs.com.br</a>
       </p>
     </td></tr>
   </table>
@@ -124,7 +127,7 @@ function botao(url, texto) {
 
 function blocoCodigo(codigo) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="border:1px solid ${COR.violeta};border-radius:14px;padding:16px 26px;background:#1d1530;">
+<td style="border:1px solid ${COR.violeta};border-radius:14px;padding:16px 26px;background:${COR.codigoFundo};">
 <span style="${MONO};font-size:32px;font-weight:bold;letter-spacing:10px;color:${COR.texto};">${esc(codigo)}</span>
 </td></tr></table>`
 }
