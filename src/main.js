@@ -464,7 +464,7 @@ function initMenu() {
 }
 
 function initNavAtiva() {
-    const links = [...document.querySelectorAll('.nav .link')];
+    const links = [...document.querySelectorAll('.nav .link[href^="#"]')];
     const secoes = links.map((l) => document.querySelector(l.getAttribute('href'))).filter(Boolean);
     const obs = new IntersectionObserver((entradas) => {
         entradas.forEach((e) => {

@@ -1,0 +1,722 @@
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/dm-sans';
+import '@fontsource/dm-mono/latin-500.css';
+import '../styles/main.css';
+import '../styles/estudos.css';
+import * as api from './api.js';
+import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
+import { porExtenso } from './livros.js';
+
+const app = document.getElementById('app');
+const caixaUsuario = document.getElementById('usuario');
+const nomeUsuario = document.getElementById('usuarioNome');
+
+const estado = {
+    usuario: null,
+    inscricoes: {},
+    progresso: {},
+};
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const MES_CURTO = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+const DIA_MS = 86400000;
+
+// ---------- Utilidades ----------
+
+const esc = (s) =>
+    String(s ?? '').replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+    );
+
+function mensagemErro(erro) {
+    const mapa = {
+        invalid_credentials: 'E-mail ou senha incorretos.',
+        user_already_exists: 'Já existe uma conta com esse e-mail. Tente entrar.',
+        weak_password: 'Senha muito fraca. Use pelo menos 8 caracteres.',
+        password_too_short: 'A senha precisa ter pelo menos 8 caracteres.',
+        invalid_email: 'E-mail inválido.',
+        rate_limited: 'Muitas tentativas. Espere um pouco e tente de novo.',
+    };
+    return mapa[erro?.code] || erro?.message || 'Algo deu errado. Tente novamente.';
+}
+
+/** Data local "AAAA-MM-DD" → Date à meia-noite local */
+function paraData(iso) {
+    const [a, m, d] = iso.split('-').map(Number);
+    return new Date(a, m - 1, d);
+}
+
+function hojeLocal() {
+    const h = new Date();
+    return new Date(h.getFullYear(), h.getMonth(), h.getDate());
+}
+
+const diasEntre = (a, b) => Math.round((b - a) / DIA_MS);
+
+/** Data do dia N do plano (só para planos com data de início fixa) */
+function dataDoDia(estudo, n) {
+    if (!estudo.inicio) return null;
+    const d = paraData(estudo.inicio);
+    d.setDate(d.getDate() + n - 1);
+    return d;
+}
+
+const rotuloData = (d) => `${String(d.getDate()).padStart(2, '0')} ${MES_CURTO[d.getMonth()]}`;
+
+function concluidos(slug) {
+    return estado.progresso[slug] ?? new Set();
+}
+
+function percentual(estudo) {
+    const total = totalItens(estudo);
+    return total ? Math.round((concluidos(estudo.slug).size / total) * 100) : 0;
+}
+
+/**
+ * Dia do plano que corresponde a hoje. Plano com data fixa: igual para todos
+ * (0 = ainda não começou). Sem data fixa: conta a partir de quando a pessoa começou.
+ */
+function diaDeHoje(estudo) {
+    const total = totalItens(estudo);
+    const inicio = estudo.inicio || estado.inscricoes[estudo.slug];
+    if (!inicio) return 1;
+    const n = diasEntre(paraData(inicio), hojeLocal()) + 1;
+    if (n < 1) return 0;
+    return Math.min(n, total);
+}
+
+/** Dias seguidos lidos até hoje (ou até ontem, se hoje ainda não leu) */
+function sequencia(estudo) {
+    const feitos = concluidos(estudo.slug);
+    let n = diaDeHoje(estudo);
+    if (n < 1) return 0;
+    if (!feitos.has(String(n))) n -= 1;
+    let total = 0;
+    while (n >= 1 && feitos.has(String(n))) {
+        total += 1;
+        n -= 1;
+    }
+    return total;
+}
+
+function proximoPendente(estudo) {
+    const feitos = concluidos(estudo.slug);
+    return estudo.dias.find((d) => !feitos.has(String(d.dia)));
+}
+
+const leituras = (d) => d.leituras.map((r) => esc(porExtenso(r))).join(' · ');
+
+function setCarregando() {
+    app.innerHTML = '<div class="e-carregando"><span></span></div>';
+}
+
+// ---------- Telas: autenticação ----------
+
+function telaLogin(modo = 'entrar', aviso = '') {
+    caixaUsuario.hidden = true;
+    const titulos = {
+        entrar: ['Entrar', 'Acesse seus estudos e continue de onde parou.'],
+        cadastrar: ['Criar conta', 'Só nome, e-mail e senha. Seu progresso fica salvo.'],
+        esqueci: ['Recuperar senha', 'Enviamos um link para você criar uma nova senha.'],
+    };
+    const [titulo, sub] = titulos[modo];
+
+    app.innerHTML = `
+        <section class="e-auth">
+            <div class="col">
+                <span class="tag">Área de estudos</span>
+                <h1 class="titulo">Cresça na <span class="o">Palavra</span></h1>
+                <p class="lead">Planos de leitura e estudos para a galera do MAG. Marque o que leu e
+                acompanhe seu progresso no celular ou no computador.</p>
+            </div>
+            <form class="card e-form" id="formAuth" novalidate>
+                <h2 class="grande">${titulo}</h2>
+                <p>${sub}</p>
+                ${aviso ? `<p class="e-aviso ok">${esc(aviso)}</p>` : ''}
+                <p class="e-aviso erro" id="erroAuth" hidden></p>
+                ${modo === 'cadastrar' ? `
+                <label class="e-campo">
+                    <span>Nome</span>
+                    <input name="nome" type="text" autocomplete="name" required>
+                </label>` : ''}
+                <label class="e-campo">
+                    <span>E-mail</span>
+                    <input name="email" type="email" autocomplete="email" required>
+                </label>
+                ${modo !== 'esqueci' ? `
+                <label class="e-campo">
+                    <span>Senha</span>
+                    <input name="senha" type="password" minlength="8"
+                        autocomplete="${modo === 'cadastrar' ? 'new-password' : 'current-password'}" required>
+                </label>` : ''}
+                <button class="btn cheio" type="submit">
+                    ${modo === 'entrar' ? 'Entrar' : modo === 'cadastrar' ? 'Criar conta' : 'Enviar link'}
+                </button>
+                ${modo !== 'esqueci' ? `
+                <div class="e-ou"><span>ou</span></div>
+                <button class="btn borda cheio" type="button" id="botaoGoogle">
+                    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+                    Continuar com Google
+                </button>` : ''}
+                <div class="e-links">
+                    ${modo === 'entrar' ? `
+                        <a href="#" data-modo="cadastrar">Não tem conta? <b>Criar conta</b></a>
+                        <a href="#" data-modo="esqueci">Esqueci minha senha</a>` : ''}
+                    ${modo !== 'entrar' ? `<a href="#" data-modo="entrar">Já tenho conta. <b>Entrar</b></a>` : ''}
+                </div>
+            </form>
+        </section>`;
+
+    app.querySelectorAll('[data-modo]').forEach((a) =>
+        a.addEventListener('click', (e) => {
+            e.preventDefault();
+            telaLogin(a.dataset.modo);
+        })
+    );
+
+    app.querySelector('#botaoGoogle')?.addEventListener('click', async () => {
+        try {
+            await api.entrarComGoogle();
+        } catch (erro) {
+            mostrarErro(mensagemErro(erro));
+        }
+    });
+
+    const form = app.querySelector('#formAuth');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const dados = Object.fromEntries(new FormData(form));
+        const botao = form.querySelector('[type=submit]');
+        if (!form.checkValidity()) {
+            mostrarErro(
+                modo === 'cadastrar' && dados.senha?.length < 8
+                    ? 'A senha precisa ter pelo menos 8 caracteres.'
+                    : 'Preencha todos os campos corretamente.'
+            );
+            return;
+        }
+        botao.disabled = true;
+        try {
+            if (modo === 'entrar') {
+                estado.usuario = await api.entrar(dados.email.trim(), dados.senha);
+                await iniciarAreaLogada();
+            } else if (modo === 'cadastrar') {
+                estado.usuario = await api.cadastrar(dados.nome.trim(), dados.email.trim(), dados.senha);
+                await iniciarAreaLogada();
+            } else {
+                await api.pedirNovaSenha(dados.email.trim());
+                telaLogin('entrar', 'Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.');
+            }
+        } catch (erro) {
+            mostrarErro(mensagemErro(erro));
+        } finally {
+            botao.disabled = false;
+        }
+    });
+
+    function mostrarErro(texto) {
+        const caixa = app.querySelector('#erroAuth');
+        caixa.textContent = texto;
+        caixa.hidden = false;
+    }
+}
+
+function telaNovaSenha(token) {
+    caixaUsuario.hidden = true;
+    app.innerHTML = `
+        <section class="e-auth so">
+            <form class="card e-form" id="formSenha" novalidate>
+                <h2 class="grande">Nova senha</h2>
+                <p>Escolha uma nova senha com pelo menos 8 caracteres.</p>
+                <p class="e-aviso erro" id="erroSenha" hidden></p>
+                <label class="e-campo">
+                    <span>Nova senha</span>
+                    <input name="senha" type="password" minlength="8" autocomplete="new-password" required>
+                </label>
+                <button class="btn cheio" type="submit">Salvar senha</button>
+            </form>
+        </section>`;
+    const form = app.querySelector('#formSenha');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const senha = new FormData(form).get('senha');
+        const erro = app.querySelector('#erroSenha');
+        if (senha.length < 8) {
+            erro.textContent = 'A senha precisa ter pelo menos 8 caracteres.';
+            erro.hidden = false;
+            return;
+        }
+        try {
+            await api.definirNovaSenha(token, senha);
+            history.replaceState(null, '', '/estudos/');
+            telaLogin('entrar', 'Senha alterada! Agora é só entrar.');
+        } catch (err) {
+            erro.textContent = mensagemErro(err);
+            erro.hidden = false;
+        }
+    });
+}
+
+// ---------- Telas: área logada ----------
+
+function telaPainel() {
+    const primeiroNome = (estado.usuario?.name || '').split(' ')[0];
+    const ativo = estudos.find((e) => totalItens(e) > 0);
+    app.innerHTML = `
+        <section class="e-topo-pagina col">
+            <span class="tag">Meus estudos</span>
+            <h1 class="titulo">Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}</h1>
+            <p class="lead">${saudacao(ativo)}</p>
+        </section>
+        ${ativo ? resumoHoje(ativo) : ''}
+        <section class="e-bloco">
+            <h2 class="e-secao-titulo">Seus estudos</h2>
+            <div class="grade">
+                ${estudos.map(cardEstudo).join('')}
+                ${EM_BREVE.map(cardEmBreve).join('')}
+            </div>
+        </section>
+        <section class="e-bloco">
+            <h2 class="e-secao-titulo">Como funciona</h2>
+            <div class="grade tiles">
+                <div class="tile"><span class="num">PASSO 1</span><b>Leia o trecho do dia</b><span>Cerca de 15 minutos com o método LOMA: leitura, observação, meditação e aplicação.</span></div>
+                <div class="tile"><span class="num">PASSO 2</span><b>Marque como lido</b><span>Seu progresso fica salvo na conta. Dá para adiantar ou colocar em dia o que ficou para trás.</span></div>
+                <div class="tile"><span class="num">PASSO 3</span><b>Compartilhe</b><span>Leve o que aprendeu para a sua célula e para o MAG. Com quem você pode compartilhar hoje?</span></div>
+            </div>
+        </section>`;
+    app.querySelectorAll('[data-marcar]').forEach((el) =>
+        el.addEventListener('click', async () => {
+            await alternar(ativo, el.dataset.marcar, true, telaPainel);
+        })
+    );
+}
+
+// estudos que ainda vão chegar (aparecem no painel como "Em breve")
+const EM_BREVE = [
+    { rot: 'Série de estudos', titulo: 'Estudos das células', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
+    { rot: 'Devocional', titulo: 'Devocionais do MAG', texto: 'Textos curtos para os dias especiais, como o Acampamento.' },
+];
+
+function cardEmBreve(e) {
+    return `
+        <div class="card tracejado e-estudo em-breve">
+            <span class="rot">${esc(e.rot)}</span>
+            <h3 class="grande">${esc(e.titulo)}</h3>
+            <p>${esc(e.texto)}</p>
+            <span class="e-situacao">Em breve</span>
+        </div>`;
+}
+
+function saudacao(estudo) {
+    if (!estudo) return 'Escolha um estudo para começar.';
+    const hoje = diaDeHoje(estudo);
+    if (estudo.inicio && hoje === 0) {
+        const faltam = diasEntre(hojeLocal(), paraData(estudo.inicio));
+        return `Faltam ${faltam} ${faltam === 1 ? 'dia' : 'dias'} para começar o ${esc(estudo.titulo)}. Que tal já se preparar?`;
+    }
+    const feitos = concluidos(estudo.slug);
+    if (feitos.has(String(hoje))) return 'Leitura de hoje feita. Bom demais!';
+    return 'Sua leitura de hoje está esperando por você.';
+}
+
+function resumoHoje(estudo) {
+    const total = totalItens(estudo);
+    const hoje = diaDeHoje(estudo);
+    const feitos = concluidos(estudo.slug);
+    const naoComecou = hoje === 0;
+    const leuHoje = !naoComecou && feitos.has(String(hoje));
+    const destaque = naoComecou || leuHoje ? proximoPendente(estudo) : estudo.dias[hoje - 1];
+    const data = destaque && dataDoDia(estudo, destaque.dia);
+    const seq = sequencia(estudo);
+    const pct = percentual(estudo);
+    const atrasados = hoje ? estudo.dias.filter((d) => d.dia < hoje && !feitos.has(String(d.dia))).length : 0;
+    let rotulo = 'Leitura de hoje';
+    if (naoComecou) rotulo = destaque?.dia === 1 ? 'Primeira leitura' : 'Próxima leitura';
+    else if (leuHoje) rotulo = 'Hoje já foi. Próxima';
+    else if (destaque && destaque.dia < hoje) rotulo = 'Continue daqui';
+    return `
+        <section class="e-hub">
+            ${destaque ? `
+            <div class="card destaque e-hoje">
+                <span class="rot">${rotulo}${data ? ` · ${rotuloData(data)}` : ''}</span>
+                <p class="e-dia">${esc(estudo.titulo)} · dia ${destaque.dia} de ${total}</p>
+                <h2 class="grande e-passagem">${leituras(destaque)}</h2>
+                <div class="acoes">
+                    <button class="btn" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>
+                    <a class="btn borda" href="#/${esc(estudo.slug)}">Ver o plano</a>
+                </div>
+            </div>` : `
+            <div class="card destaque e-hoje">
+                <span class="rot">Plano concluído</span>
+                <h2 class="grande">Você leu os ${total} dias!</h2>
+                <a class="btn borda" href="#/${esc(estudo.slug)}">Ver o plano</a>
+            </div>`}
+            <div class="e-hub-lado">
+                <div class="e-numeros dois">
+                    <div class="hora"><small class="l">Sequência</small><strong>${seq} ${seq === 1 ? 'dia' : 'dias'}</strong></div>
+                    <div class="hora"><small>Lidos</small><strong>${feitos.size}/${total}</strong></div>
+                    <div class="hora"><small>Concluído</small><strong>${pct}%</strong></div>
+                    <div class="hora"><small>${naoComecou ? 'Começa em' : 'Atrasados'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : atrasados}</strong></div>
+                </div>
+                <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+                ${estudo.versiculo ? `<p class="e-mini-versiculo">“${esc(estudo.versiculo.texto)}” <b>${esc(estudo.versiculo.referencia)}</b></p>` : ''}
+            </div>
+        </section>`;
+}
+
+function cardEstudo(estudo) {
+    const total = totalItens(estudo);
+    const disponivel = total > 0;
+    const feitos = concluidos(estudo.slug).size;
+    const pct = percentual(estudo);
+    const hoje = disponivel ? diaDeHoje(estudo) : 0;
+    const rotulo = !disponivel ? 'Em breve' : feitos ? 'Continuar' : 'Começar';
+    let situacao = '';
+    if (disponivel && estudo.inicio && hoje === 0) {
+        const faltam = diasEntre(hojeLocal(), paraData(estudo.inicio));
+        situacao = `Começa em ${rotuloData(paraData(estudo.inicio))} · faltam ${faltam} ${faltam === 1 ? 'dia' : 'dias'}`;
+    } else if (disponivel && hoje) {
+        situacao = `Hoje: dia ${hoje} · ${leituras(estudo.dias[hoje - 1])}`;
+    }
+    return `
+        <a class="card e-estudo ${disponivel ? '' : 'tracejado'}" href="#/${esc(estudo.slug)}">
+            <span class="rot">${estudo.tipo === 'plano-leitura' ? 'Plano de leitura' : 'Estudo'}${disponivel ? ` · ${total} dias` : ''}</span>
+            <h3 class="grande">${esc(estudo.titulo)}</h3>
+            ${estudo.subtitulo ? `<p class="e-sub">${esc(estudo.subtitulo)}</p>` : ''}
+            <p>${esc(estudo.descricao)}</p>
+            ${situacao ? `<p class="e-situacao">${situacao}</p>` : ''}
+            ${feitos ? `
+                <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+                <p class="e-situacao">${feitos} de ${total} dias · ${pct}%</p>` : ''}
+            <span class="mais">${rotulo} →</span>
+        </a>`;
+}
+
+function telaEstudo(estudo) {
+    const total = totalItens(estudo);
+
+    if (!total) {
+        app.innerHTML = `
+            ${voltar()}
+            <section class="e-topo-pagina col">
+                <span class="tag">Plano de leitura</span>
+                <h1 class="titulo">${esc(estudo.titulo)}</h1>
+                <p class="lead">${esc(estudo.descricao)}</p>
+            </section>
+            <div class="card tracejado e-vazio">
+                <h3 class="grande">Em breve</h3>
+                <p>O estudo está sendo preparado pela liderança do MAG. Assim que for publicado, ele aparece aqui.</p>
+            </div>`;
+        return;
+    }
+
+    const hoje = diaDeHoje(estudo);
+    const feitos = concluidos(estudo.slug);
+    const pct = percentual(estudo);
+    const atrasados = hoje ? estudo.dias.filter((d) => d.dia < hoje && !feitos.has(String(d.dia))).length : 0;
+    const seq = sequencia(estudo);
+    const naoComecou = hoje === 0;
+    const destaque = naoComecou
+        ? proximoPendente(estudo)
+        : feitos.has(String(hoje))
+          ? proximoPendente(estudo)
+          : estudo.dias[hoje - 1];
+    const palavras = estudo.titulo.split(' ');
+    const tituloHtml = `${esc(palavras.slice(0, -1).join(' '))} <span class="o">${esc(palavras.at(-1))}</span>`;
+
+    let rotuloDestaque = 'Leitura de hoje';
+    if (naoComecou) rotuloDestaque = destaque?.dia === 1 ? 'Primeira leitura' : 'Próxima leitura';
+    else if (destaque && destaque.dia < hoje) rotuloDestaque = 'Continue daqui';
+    else if (destaque && destaque.dia > hoje) rotuloDestaque = 'Hoje já foi. Quer adiantar?';
+    const dataDestaque = destaque && dataDoDia(estudo, destaque.dia);
+
+    app.innerHTML = `
+        ${voltar()}
+        <section class="e-topo-pagina col">
+            <span class="tag">${esc(estudo.subtitulo || 'Plano de leitura')} · ${total} dias</span>
+            <h1 class="titulo">${tituloHtml}</h1>
+            ${estudo.lema ? `<p class="e-lema">${esc(estudo.lema)}</p>` : ''}
+            <p class="lead">${esc(estudo.descricao)}</p>
+        </section>
+
+        <section class="e-numeros" aria-label="Resumo">
+            <div class="hora"><small class="l">${naoComecou ? 'Começa em' : 'Hoje'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : `Dia ${hoje}`}</strong></div>
+            <div class="hora"><small>Lidos</small><strong>${feitos.size}</strong></div>
+            <div class="hora"><small>Sequência</small><strong>${seq} ${seq === 1 ? 'dia' : 'dias'}</strong></div>
+            <div class="hora"><small>Atrasados</small><strong>${atrasados}</strong></div>
+        </section>
+        <div class="e-barra larga" role="progressbar" aria-label="Progresso do plano" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+        <p class="e-situacao">${pct}% do plano concluído</p>
+
+        <div class="e-colunas">
+            ${destaque ? `
+            <section class="card destaque e-hoje">
+                <span class="rot">${rotuloDestaque}${dataDestaque ? ` · ${rotuloData(dataDestaque)}` : ''}</span>
+                <p class="e-dia">Dia ${destaque.dia} de ${total}</p>
+                <h2 class="grande e-passagem">${leituras(destaque)}</h2>
+                ${destaque.titulo ? `<p class="e-sub">${esc(destaque.titulo)}</p>` : ''}
+                ${destaque.reflexao ? `<p>${esc(destaque.reflexao)}</p>` : ''}
+                <button class="btn" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>
+            </section>` : `
+            <section class="card destaque e-hoje">
+                <span class="rot">Plano concluído</span>
+                <h2 class="grande">Você leu os ${total} dias!</h2>
+                <p>Que a Palavra continue marcando a sua vida. Com quem você pode compartilhar o que aprendeu?</p>
+            </section>`}
+            ${estudo.metodo ? metodo(estudo.metodo) : ''}
+        </div>
+
+        ${estudo.inicio ? calendario(estudo, hoje, destaque) : `
+        <section class="e-dias" aria-label="Todos os dias">
+            <h2 class="e-secao-titulo">Todos os dias</h2>
+            ${listaDias(estudo, hoje)}
+        </section>`}
+
+        ${estudo.versiculo ? `
+        <blockquote class="e-versiculo">
+            <p>“${esc(estudo.versiculo.texto)}”</p>
+            <cite>${esc(estudo.versiculo.referencia)}</cite>
+        </blockquote>` : ''}`;
+
+    app.querySelectorAll('[data-marcar]').forEach((el) =>
+        el.addEventListener('click', () => alternar(estudo, el.dataset.marcar, true))
+    );
+    app.querySelectorAll('.e-dia-linha input[type=checkbox]').forEach((el) =>
+        el.addEventListener('change', () => alternar(estudo, el.value, el.checked))
+    );
+    app.querySelectorAll('[data-sel]').forEach((el) =>
+        el.addEventListener('click', () => {
+            cal.sel = Number(el.dataset.sel);
+            redesenharCal(estudo);
+        })
+    );
+    app.querySelectorAll('[data-mes]').forEach((el) =>
+        el.addEventListener('click', () => {
+            cal.mes = el.dataset.mes;
+            const primeiro = estudo.dias.find((d) => chaveMes(dataDoDia(estudo, d.dia)) === cal.mes);
+            if (primeiro && chaveMes(dataDoDia(estudo, cal.sel)) !== cal.mes) cal.sel = primeiro.dia;
+            redesenharCal(estudo);
+        })
+    );
+    app.querySelectorAll('[data-alternar]').forEach((el) =>
+        el.addEventListener('click', () =>
+            alternar(estudo, el.dataset.alternar, !concluidos(estudo.slug).has(el.dataset.alternar))
+        )
+    );
+}
+
+// ---------- Calendário (planos com data fixa) ----------
+
+// mês visível e dia selecionado (mantidos ao marcar um dia)
+const cal = { slug: null, mes: null, sel: null };
+const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+const SEMANA_LONGA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const chaveMes = (d) => `${d.getFullYear()}-${d.getMonth()}`;
+
+function redesenharCal(estudo) {
+    const y = window.scrollY;
+    telaEstudo(estudo);
+    window.scrollTo({ top: y });
+}
+
+function calendario(estudo, hoje, destaque) {
+    const feitos = concluidos(estudo.slug);
+    const total = totalItens(estudo);
+    if (cal.slug !== estudo.slug) {
+        cal.slug = estudo.slug;
+        cal.sel = destaque?.dia ?? Math.max(hoje, 1);
+        cal.mes = chaveMes(dataDoDia(estudo, cal.sel));
+    }
+    // meses do plano
+    const meses = [];
+    for (const d of estudo.dias) {
+        const data = dataDoDia(estudo, d.dia);
+        const chave = chaveMes(data);
+        let m = meses.at(-1);
+        if (!m || m.chave !== chave) meses.push((m = { chave, ano: data.getFullYear(), mes: data.getMonth(), dias: [] }));
+        m.dias.push({ d, data });
+    }
+    const i = Math.max(0, meses.findIndex((m) => m.chave === cal.mes));
+    const m = meses[i];
+    const lidosMes = m.dias.filter(({ d }) => feitos.has(String(d.dia))).length;
+    const vazios = m.dias[0].data.getDay();
+
+    const celulas = m.dias
+        .map(({ d, data }) => {
+            const feito = feitos.has(String(d.dia));
+            const atrasado = hoje && d.dia < hoje && !feito;
+            const cls = ['e-cel', feito && 'feito', d.dia === hoje && 'hoje', atrasado && 'atrasado', d.dia === cal.sel && 'sel']
+                .filter(Boolean)
+                .join(' ');
+            const estadoTxt = feito ? 'lido' : atrasado ? 'atrasado' : d.dia === hoje ? 'hoje' : '';
+            return `
+            <button type="button" class="${cls}" data-sel="${d.dia}" aria-pressed="${d.dia === cal.sel}"
+                aria-label="${data.getDate()} de ${MESES[data.getMonth()]}: ${esc(porExtenso(d.leituras[0]))}${estadoTxt ? `, ${estadoTxt}` : ''}">
+                <span class="e-cel-num">${data.getDate()}</span>
+                <span class="e-cel-ref">${d.leituras.map(esc).join(' · ')}</span>
+                ${feito ? '<span class="e-cel-ok" aria-hidden="true"></span>' : ''}
+            </button>`;
+        })
+        .join('');
+
+    const sel = estudo.dias[cal.sel - 1];
+    const selData = dataDoDia(estudo, sel.dia);
+    const selFeito = feitos.has(String(sel.dia));
+    const selAtrasado = hoje && sel.dia < hoje && !selFeito;
+
+    return `
+        <section class="e-cal" aria-label="Calendário do plano">
+            <div class="e-cal-topo">
+                <h2 class="e-secao-titulo">Calendário</h2>
+                <div class="e-cal-nav">
+                    <button type="button" class="e-cal-seta" data-mes="${meses[i - 1]?.chave ?? ''}" ${i === 0 ? 'disabled' : ''} aria-label="Mês anterior">←</button>
+                    <span class="e-cal-mes">${MESES[m.mes]} <small>${m.ano}</small></span>
+                    <button type="button" class="e-cal-seta" data-mes="${meses[i + 1]?.chave ?? ''}" ${i === meses.length - 1 ? 'disabled' : ''} aria-label="Próximo mês">→</button>
+                </div>
+            </div>
+            <div class="e-cal-meses" role="tablist" aria-label="Meses">
+                ${meses
+                    .map((mm) => {
+                        const l = mm.dias.filter(({ d }) => feitos.has(String(d.dia))).length;
+                        return `<button type="button" role="tab" class="e-cal-chip ${mm.chave === m.chave ? 'ativo' : ''} ${l === mm.dias.length ? 'completo' : ''}" data-mes="${mm.chave}" aria-selected="${mm.chave === m.chave}">
+                            ${MES_CURTO[mm.mes]}<i style="--p:${Math.round((l / mm.dias.length) * 100)}%"></i></button>`;
+                    })
+                    .join('')}
+            </div>
+            <div class="e-cal-corpo">
+                <div class="e-cal-grade">
+                    ${SEMANA.map((s) => `<span class="e-cal-sem" aria-hidden="true">${s}</span>`).join('')}
+                    ${'<span class="e-cel vazia" aria-hidden="true"></span>'.repeat(vazios)}
+                    ${celulas}
+                </div>
+                <aside class="card e-cal-dia ${selFeito ? 'feito' : ''}">
+                    <span class="rot">${SEMANA_LONGA[selData.getDay()]}, ${selData.getDate()} de ${MESES[selData.getMonth()]}</span>
+                    <p class="e-dia">Dia ${sel.dia} de ${total}${sel.dia === hoje ? ' · hoje' : selAtrasado ? ' · atrasado' : ''}</p>
+                    <h3 class="grande e-passagem">${leituras(sel)}</h3>
+                    ${sel.titulo ? `<p class="e-sub">${esc(sel.titulo)}</p>` : ''}
+                    ${sel.reflexao ? `<p>${esc(sel.reflexao)}</p>` : ''}
+                    <button type="button" class="btn ${selFeito ? 'borda' : ''}" data-alternar="${sel.dia}">
+                        ${selFeito ? '✓ Lido · desmarcar' : 'Marcar como lido'}
+                    </button>
+                    <p class="e-situacao">${lidosMes} de ${m.dias.length} dias lidos em ${MESES[m.mes]}</p>
+                </aside>
+            </div>
+            <div class="e-cal-legenda" aria-hidden="true">
+                <span><i class="l-lido"></i>Lido</span>
+                <span><i class="l-hoje"></i>Hoje</span>
+                <span><i class="l-atrasado"></i>Atrasado</span>
+            </div>
+        </section>`;
+}
+
+function listaDias(estudo, hoje) {
+    const feitos = concluidos(estudo.slug);
+    return `<div class="e-lista">${estudo.dias.map((d) => linhaDia(d, feitos, hoje, null)).join('')}</div>`;
+}
+
+function linhaDia(d, feitos, hoje, data) {
+    const feito = feitos.has(String(d.dia));
+    const classes = ['e-dia-linha', feito && 'feito', d.dia === hoje && 'hoje'].filter(Boolean).join(' ');
+    return `
+        <label class="${classes}">
+            <input type="checkbox" value="${d.dia}" ${feito ? 'checked' : ''} aria-label="Dia ${d.dia} lido">
+            <span class="e-quando">${data ? rotuloData(data) : `Dia ${d.dia}`}</span>
+            <span class="e-ref">${leituras(d)}${d.titulo ? ` <small>${esc(d.titulo)}</small>` : ''}</span>
+            ${d.dia === hoje ? '<span class="e-selo">Hoje</span>' : ''}
+        </label>`;
+}
+
+function metodo(m) {
+    return `
+        <section class="card e-metodo">
+            <span class="rot">${esc(m.nome)}</span>
+            <p>${esc(m.resumo)}</p>
+            <ol class="e-passos">
+                ${m.passos.map((p) => `
+                <li>
+                    <span class="e-letra">${esc(p.letra)}</span>
+                    <span><b>${esc(p.nome)}</b> <small>${p.minutos} min</small><br>${esc(p.pergunta)}</span>
+                </li>`).join('')}
+            </ol>
+            ${m.discipulado ? `
+            <details class="e-discipulado">
+                <summary>Da leitura ao discipulado</summary>
+                <ol>${m.discipulado.map((q) => `<li><b>${esc(q.nome)}:</b> ${esc(q.pergunta)}</li>`).join('')}</ol>
+            </details>` : ''}
+        </section>`;
+}
+
+async function alternar(estudo, item, concluido, render = () => telaEstudo(estudo)) {
+    const conjunto = (estado.progresso[estudo.slug] ??= new Set());
+    const chave = String(item);
+    const anterior = conjunto.has(chave);
+    concluido ? conjunto.add(chave) : conjunto.delete(chave);
+    const y = window.scrollY;
+    render();
+    window.scrollTo({ top: y });
+    try {
+        if (!estado.inscricoes[estudo.slug]) {
+            estado.inscricoes[estudo.slug] = await api.iniciarEstudo(estudo.slug);
+        }
+        await api.marcarItem(estudo.slug, chave, concluido);
+    } catch (erro) {
+        anterior ? conjunto.add(chave) : conjunto.delete(chave);
+        render();
+        window.scrollTo({ top: y });
+        alertaErro(erro);
+    }
+}
+
+function voltar() {
+    return '<a class="e-voltar" href="#/">← Meus estudos</a>';
+}
+
+function alertaErro(erro) {
+    const aviso = document.createElement('div');
+    aviso.className = 'e-toast';
+    aviso.setAttribute('role', 'alert');
+    aviso.textContent = `Não foi possível salvar: ${mensagemErro(erro)}`;
+    document.body.appendChild(aviso);
+    setTimeout(() => aviso.remove(), 5000);
+}
+
+// ---------- Roteamento ----------
+
+function rotear() {
+    if (!estado.usuario) return telaLogin();
+    const slug = location.hash.replace(/^#\/?/, '');
+    const estudo = slug && buscarEstudo(slug);
+    window.scrollTo({ top: 0 });
+    if (estudo) telaEstudo(estudo);
+    else telaPainel();
+}
+
+async function iniciarAreaLogada() {
+    caixaUsuario.hidden = false;
+    nomeUsuario.textContent = (estado.usuario?.name || estado.usuario?.email || '').split(' ')[0];
+    setCarregando();
+    try {
+        Object.assign(estado, await api.carregarProgresso());
+    } catch (erro) {
+        console.error(erro);
+        alertaErro(erro);
+    }
+    rotear();
+}
+
+document.getElementById('botaoSair').addEventListener('click', async () => {
+    await api.sair().catch(() => {});
+    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {} });
+    history.replaceState(null, '', '/estudos/');
+    telaLogin();
+});
+
+window.addEventListener('hashchange', rotear);
+
+(async function iniciar() {
+    const token = new URLSearchParams(location.search).get('token');
+    if (token) return telaNovaSenha(token);
+    estado.usuario = await api.sessaoAtual();
+    if (estado.usuario) await iniciarAreaLogada();
+    else telaLogin();
+})();
