@@ -202,7 +202,7 @@ function telaLogin(modo = 'entrar', aviso = '') {
     app.querySelectorAll('[data-modo]').forEach((a) =>
         a.addEventListener('click', (e) => {
             e.preventDefault();
-            trocarTela(() => telaLogin(a.dataset.modo));
+            trocarCartaoLogin(a.dataset.modo);
         })
     );
 
@@ -241,7 +241,7 @@ function telaLogin(modo = 'entrar', aviso = '') {
                 await iniciarAreaLogada();
             } else {
                 await api.pedirNovaSenha(dados.email.trim());
-                telaLogin('entrar', 'Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.');
+                trocarCartaoLogin('entrar', 'Se o e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.');
             }
         } catch (erro) {
             mostrarErro(mensagemErro(erro));
@@ -256,6 +256,10 @@ function telaLogin(modo = 'entrar', aviso = '') {
         caixa.hidden = false;
     }
 }
+
+/** Entrar, Criar conta e Recuperar senha: só o card muda, sem mexer na rolagem */
+const trocarCartaoLogin = (modo, aviso) =>
+    trocarTela(() => telaLogin(modo, aviso), { parte: 'cartao', y: window.scrollY });
 
 function telaNovaSenha(token) {
     caixaUsuario.hidden = true;
@@ -934,7 +938,7 @@ function entreAbas(y) {
     const links = [...barra.children];
     const de = links.findIndex((a) => a.hasAttribute('aria-current'));
     const para = links.findIndex((a) => slugDe(a.getAttribute('href')) === slugDe(location.hash));
-    return para < 0 ? {} : { abas: true, sentido: para < de ? 'volta' : 'ida' };
+    return para < 0 ? {} : { parte: 'abas', sentido: para < de ? 'volta' : 'ida' };
 }
 
 (async function iniciar() {

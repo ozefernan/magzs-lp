@@ -70,7 +70,7 @@ export const rolarPara = (y) => window.scrollTo({ top: y, behavior: 'instant' })
  * Troca a tela com uma transição curta. `desenhar` pode devolver uma promessa quando a tela
  * depende do servidor: se os dados chegam logo, a tela já aparece pronta, sem esqueleto.
  */
-export function trocarTela(desenhar, { sentido = '', y = 0, abas = false } = {}) {
+export function trocarTela(desenhar, { sentido = '', y = 0, parte = '' } = {}) {
     const raiz = document.documentElement;
     let noAr = false; // a tela já está visível?
     const atualizar = async () => {
@@ -93,13 +93,14 @@ export function trocarTela(desenhar, { sentido = '', y = 0, abas = false } = {})
     if (semAnimacao) return atualizar();
 
     raiz.dataset.troca = sentido;
-    raiz.toggleAttribute('data-abas', abas);
+    if (parte) raiz.dataset.parte = parte; // só um pedaço da tela troca: 'abas' ou 'cartao'
+    else delete raiz.dataset.parte;
     const transicao = document.startViewTransition(atualizar);
     transicao.ready.catch(() => {}); // outra troca começou antes: esta só não anima
     transicao.finished.catch(() => {}).then(() => {
         if (transicaoAtual !== transicao) return;
         delete raiz.dataset.troca;
-        delete raiz.dataset.abas;
+        delete raiz.dataset.parte;
     });
     transicaoAtual = transicao;
     return transicao.updateCallbackDone;
