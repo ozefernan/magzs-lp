@@ -1,5 +1,6 @@
 import { createClient } from '@neon/neon-js';
 import { NEON_DATABASE_URL, SCHEMA } from './config.js';
+import { GALERIA } from '../galeria/comum.js';
 
 export const client = createClient(NEON_DATABASE_URL);
 const db = () => client.schema(SCHEMA);
@@ -158,7 +159,7 @@ export async function carregarFeedbacks() {
 /** As fotos ficam no Google Drive do MAG; o servidor confere no banco se a pessoa é da liderança */
 async function pedirGaleria(caminho, method = 'GET', body) {
     const { data } = await client.auth.getSession();
-    const r = await fetch(`/api/${caminho}`, { method, body, headers: { Authorization: `Bearer ${data?.session?.token}` } });
+    const r = await fetch(`${GALERIA}/${caminho}`, { method, body, headers: { Authorization: `Bearer ${data?.session?.token}` } });
     const resposta = await r.json().catch(() => null);
     if (!r.ok) throw new Error(resposta?.erro || 'Não deu certo agora. Tente de novo.');
     return resposta;

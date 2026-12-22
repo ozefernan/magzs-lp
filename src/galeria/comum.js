@@ -1,23 +1,13 @@
 // O que a página da galeria e a página inicial usam em comum.
 
+// O servidor da galeria mora no projeto do acampa (repo acamp-hub), que tem as chaves do Google Drive.
+// O vercel.json repassa /acampa2k26 para lá.
+export const GALERIA = '/acampa2k26/api/galeria';
+
 export async function buscarAlbuns(resumo = false) {
-    const r = await fetch(`/api/galeria${resumo ? '?resumo' : ''}`);
+    const r = await fetch(`${GALERIA}${resumo ? '?resumo' : ''}`);
     if (!r.ok) throw new Error(`galeria ${r.status}`);
     return (await r.json()).albuns;
-}
-
-/** Endereço do evento: "Acampa 2K26" vira "acampa-2k26" */
-export const slugDe = (titulo) =>
-    titulo.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-/** Junta { slug } a cada evento; nomes repetidos ganham o fim do id */
-export function comSlug(albuns) {
-    const vezes = {};
-    for (const a of albuns) vezes[slugDe(a.titulo)] = (vezes[slugDe(a.titulo)] ?? 0) + 1;
-    return albuns.map((a) => {
-        const base = slugDe(a.titulo);
-        return { ...a, slug: base && vezes[base] === 1 ? base : `${base || 'evento'}-${a.id.slice(-4)}` };
-    });
 }
 
 /** "2026-12-04" vira "4 de dezembro de 2026" */

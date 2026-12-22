@@ -1,5 +1,5 @@
 // Fotos da galeria do site (#/fotos), só para a liderança: criar evento, enviar e apagar fotos.
-// Tudo fica no Google Drive do MAG, uma pasta por evento. Quem barra os outros é api/_lib/galeria.js.
+// Tudo fica no Google Drive do MAG, uma pasta por evento. Quem barra os outros é lib/galeria.ts, no repo acamp-hub.
 import { abasAdmin } from './admin.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
 import { prepararFoto } from './imagem.js';
