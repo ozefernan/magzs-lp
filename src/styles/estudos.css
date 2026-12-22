@@ -9,7 +9,7 @@ body.estudos { min-height: 100vh; }
 
 /* topo: igual ao do site, sem esconder ao rolar */
 .e-topo .wrap { gap: 12px; }
-.e-area { margin-right: auto; font-family: var(--rotulo); font-weight: 500; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--sub); padding-left: 14px; border-left: 1px solid var(--linha); }
+.e-area { text-decoration: none; margin-right: auto; font-family: var(--rotulo); font-weight: 500; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--sub); padding-left: 14px; border-left: 1px solid var(--linha); }
 .e-usuario { gap: 12px; }
 .e-usuario[hidden] { display: none; }
 .e-nome { font-family: var(--rotulo); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--fraco); max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -29,8 +29,10 @@ body.estudos { min-height: 100vh; }
 .e-lema { font-family: var(--rotulo); font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--destaque); }
 .e-sub { font-family: var(--rotulo); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--fraco) !important; }
 .e-situacao { font-family: var(--rotulo); font-size: 12px; letter-spacing: .06em; color: var(--fraco); margin: 0; }
-.e-voltar { align-self: flex-start; color: var(--fraco); text-decoration: none; font-size: 15px; }
-.e-voltar:hover { color: #fff; }
+.e-voltar { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 8px; border-radius: 999px; border: 1px solid var(--linha); background: var(--vidro); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; transition: border-color .2s ease, background-color .2s ease; }
+.e-voltar i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .08); font-style: normal; transition: transform .2s ease; }
+.e-voltar:hover { color: #fff; border-color: var(--destaque); background: color-mix(in srgb, var(--luz-1) 16%, transparent); }
+.e-voltar:hover i { transform: translateX(-3px); }
 .e-secao-titulo { margin: 0 0 4px; font-family: var(--display); font-stretch: var(--largura); font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; font-size: 22px; }
 
 /* login */
@@ -320,3 +322,4 @@ body.estudos { min-height: 100vh; }
   .c-hero-txt { order: 0; }
   .c-arte { max-width: 300px; }
 }
+.e-area:hover { color: #fff; }

@@ -55,10 +55,11 @@ function checar({ data, error }) {
 }
 
 /** Retorna { inscricoes: {slug: iniciado_em}, progresso: {slug: Set(itens)} } */
-export async function carregarProgresso() {
+export async function carregarProgresso(userId) {
+    // filtra pelo próprio usuário: admins também podem ler o progresso dos outros
     const [insc, prog] = await Promise.all([
-        db().from('inscricoes').select('estudo, iniciado_em'),
-        db().from('progresso').select('estudo, item'),
+        db().from('inscricoes').select('estudo, iniciado_em').eq('user_id', userId),
+        db().from('progresso').select('estudo, item').eq('user_id', userId),
     ]);
     const inscricoes = {};
     for (const r of checar(insc)) inscricoes[r.estudo] = r.iniciado_em;
