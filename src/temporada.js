@@ -237,15 +237,15 @@ export function initTemporada() {
         const [o1, o2] = ondas.children;
         gsap.killTweensOf([o1, o2]);
         gsap.set(ondas, { display: 'block' });
-        gsap.fromTo(o1, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(150vmax at ${origem})`, duration: 0.5, ease: 'power3.out' });
-        gsap.fromTo(o2, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(150vmax at ${origem})`, duration: 0.55, delay: 0.06, ease: 'power3.out' });
-        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(150vmax at ${origem})`, duration: 0.6, delay: 0.12, ease: 'power3.out', onComplete: () => gsap.set(ondas, { display: 'none' }) });
-        gsap.fromTo('.tp-luz', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: (i) => [0.75, 0.55, 0.3][i], duration: 1.2, delay: 0.2, ease: 'power2.out' });
-        gsap.fromTo('.tp-anima', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.04, delay: 0.2, ease: 'power3.out' });
-        gsap.fromTo('.tp-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.9, delay: 0.25, ease: 'power3.out' });
+        gsap.fromTo(o1, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(150vmax at ${origem})`, duration: 1.1, ease: 'power2.inOut' });
+        gsap.fromTo(o2, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(150vmax at ${origem})`, duration: 1.2, delay: 0.15, ease: 'power2.inOut' });
+        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(150vmax at ${origem})`, duration: 1.3, delay: 0.3, ease: 'power2.inOut', onComplete: () => gsap.set(ondas, { display: 'none' }) });
+        gsap.fromTo('.tp-luz', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: (i) => [0.75, 0.55, 0.3][i], duration: 1.4, delay: 0.6, ease: 'power2.out' });
+        gsap.fromTo('.tp-anima', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.06, delay: 0.75, ease: 'power3.out' });
+        gsap.fromTo('.tp-fill', { scaleX: 0 }, { scaleX: 1, duration: 1, delay: 1, ease: 'power3.out' });
         // a árvore cresce de janeiro até hoje
         estado.p = 0;
-        gsap.to(estado, { p: pr.ano, duration: 1.4, delay: 0.15, ease: 'power2.out', onUpdate: () => desenharArvore(arvore, estado.p) });
+        gsap.to(estado, { p: pr.ano, duration: 1.8, delay: 0.7, ease: 'power2.out', onUpdate: () => desenharArvore(arvore, estado.p) });
     };
     const fechar = () => {
         if (!aberta) return;
