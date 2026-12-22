@@ -232,12 +232,16 @@ main { counter-reset: secao; }
 .loma { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 16px; }
 /* mesmas colunas dos cards de baixo */
 .loma li { display: flex; flex-direction: column; gap: 14px; padding: 28px 0 12px; border-top: 1px solid var(--linha); }
-.loma b { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: clamp(100px, 14vw, 190px); line-height: .8; color: transparent; -webkit-text-stroke: 2px var(--destaque); }
+.loma b { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: clamp(100px, 14vw, 190px); line-height: .8; color: transparent; -webkit-text-stroke: 2px var(--destaque); margin-left: calc(1px - var(--folga)); }
+/* folga: espaço que a Anybody deixa à esquerda de cada letra; tirado para alinhar com o texto e a linha */
+.loma li { --folga: .0474em; }
+.loma li:nth-child(2) { --folga: .029em; }
+.loma li:nth-child(4) { --folga: .031em; }
 .loma li:first-child b { color: var(--destaque); }
 .loma div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 10px; }
 .loma strong { font-size: 18px; }
 .loma small { font-family: var(--rotulo); font-weight: 500; font-size: 12px; color: var(--acento); }
-.loma span { color: var(--sub); text-wrap: balance; line-height: 1.45; }
+.loma span { color: var(--sub); font-size: 14.5px; text-wrap: balance; line-height: 1.45; }
 .hub-mais { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin-top: 40px; }
 .hub-mais .btn { padding: 0 18px; text-align: center; }
 .hub-mais .titulo { font-size: clamp(26px, 3.4vw, 40px); }
@@ -254,7 +258,7 @@ main { counter-reset: secao; }
   .loma li { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 4px 16px; padding: 18px 0; }
   .loma b { font-size: 84px; grid-row: 1 / 3; }
   .loma div { justify-content: space-between; margin: 0; align-self: end; }
-  .loma span { align-self: start; }
+  .loma span { align-self: start; font-size: 16px; }
 }
 @media (max-width: 560px) { .hub-itens { grid-template-columns: 1fr; gap: 12px; } .hub-itens .card { grid-row: auto; grid-template-rows: none; } }
 
