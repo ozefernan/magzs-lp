@@ -41,6 +41,8 @@ body.estudos { min-height: 100vh; }
 
 /* login */
 .e-auth { display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: center; min-height: 60vh; }
+/* altura do maior card (Criar conta): o título não sobe nem desce ao trocar */
+@media (min-width: 800px) { .e-auth { min-height: max(60vh, 600px); } }
 .e-auth.so { grid-template-columns: minmax(0, 440px); justify-content: center; }
 .e-auth .titulo { font-size: clamp(40px, 7vw, 76px); }
 .e-form { max-width: 460px; width: 100%; justify-self: end; gap: 14px; }
@@ -166,19 +168,25 @@ body.estudos { min-height: 100vh; }
 /* abrir empurra a tela para a esquerda; voltar empurra para a direita */
 [data-troca="ida"] { --de: 24px; --sai: -100vw; --entra: 100vw; }
 [data-troca="volta"] { --de: -24px; --sai: 100vw; --entra: -100vw; }
-[data-troca="ida"]:not([data-abas])::view-transition-old(conteudo), [data-troca="volta"]:not([data-abas])::view-transition-old(conteudo) { animation: e-empurra-sai .38s cubic-bezier(.3, .7, .1, 1) both; mix-blend-mode: normal; }
-[data-troca="ida"]:not([data-abas])::view-transition-new(conteudo), [data-troca="volta"]:not([data-abas])::view-transition-new(conteudo) { animation: e-empurra-entra .38s cubic-bezier(.3, .7, .1, 1) both; mix-blend-mode: normal; }
+[data-troca="ida"]:not([data-parte])::view-transition-old(conteudo), [data-troca="volta"]:not([data-parte])::view-transition-old(conteudo) { animation: e-empurra-sai .38s cubic-bezier(.3, .7, .1, 1) both; mix-blend-mode: normal; }
+[data-troca="ida"]:not([data-parte])::view-transition-new(conteudo), [data-troca="volta"]:not([data-parte])::view-transition-new(conteudo) { animation: e-empurra-entra .38s cubic-bezier(.3, .7, .1, 1) both; mix-blend-mode: normal; }
 @keyframes e-empurra-sai { from { transform: translate(0, var(--dy, 0)); } to { transform: translate(var(--sai), var(--dy, 0)); } }
 @keyframes e-empurra-entra { from { transform: translateX(var(--entra)); } }
 
 /* entre as abas do admin: a barra fica parada e o roxo anda até a aba escolhida */
-[data-abas] .a-abas { view-transition-name: abas; }
-[data-abas] .a-abas i { view-transition-name: aba-roxa; }
-[data-abas] .a-abas a:nth-child(1) span { view-transition-name: aba-1; }
-[data-abas] .a-abas a:nth-child(2) span { view-transition-name: aba-2; }
-[data-abas] .a-abas a:nth-child(3) span { view-transition-name: aba-3; }
-[data-abas]::view-transition-group(aba-roxa) { border-radius: 999px; background: var(--luz-1); animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
-[data-abas]::view-transition-image-pair(aba-roxa) { display: none; }
+[data-parte="abas"] .a-abas { view-transition-name: abas; }
+[data-parte="abas"] .a-abas i { view-transition-name: aba-roxa; }
+[data-parte="abas"] .a-abas a:nth-child(1) span { view-transition-name: aba-1; }
+[data-parte="abas"] .a-abas a:nth-child(2) span { view-transition-name: aba-2; }
+[data-parte="abas"] .a-abas a:nth-child(3) span { view-transition-name: aba-3; }
+[data-parte="abas"]::view-transition-group(aba-roxa) { border-radius: 999px; background: var(--luz-1); animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+[data-parte="abas"]::view-transition-image-pair(aba-roxa) { display: none; }
+
+/* no login: título e fundo parados, só o card muda de conteúdo e de altura */
+[data-parte="cartao"] .e-form { view-transition-name: cartao; }
+[data-parte="cartao"]::view-transition-old(conteudo) { display: none; }
+[data-parte="cartao"]::view-transition-new(conteudo) { animation: none; }
+[data-parte="cartao"]::view-transition-group(cartao) { overflow: clip; border-radius: 20px; animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 
 @keyframes e-gira { to { transform: rotate(360deg); } }
 .e-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--bg2); border: 1px solid rgba(255, 80, 80, .45); color: #fff; font-size: 15px; }
