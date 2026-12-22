@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 import { GET } from '../api/devocional.js';
 import { agendaDaBusca, agendaPadrao, buscaDaAgenda, eventoDevocional, horarios } from '../src/estudos/devocional-evento.js';
 import { linkGoogle, montarIcs } from '../src/estudos/lembrete-evento.js';
+import { botoesCalendario } from '../src/estudos/calendario.js';
 import { telaDevocional } from '../src/estudos/devocional.js';
 
 // terça, 22/12/2026, 9h em São Paulo
@@ -90,4 +91,17 @@ test('tela: se a agenda não carrega, não abre a padrão por cima', async (t) =
     await telaDevocional(ctx);
     assert.deepEqual(nomes(), []);
     assert.ok(app.querySelector('#recarregar'));
+});
+
+test('calendário: o botão principal segue o aparelho', (t) => {
+    const principal = (ua) => {
+        t.mock.getter(globalThis.navigator, 'userAgent', () => ua);
+        const tipo = botoesCalendario().match(/class="btn cheio" data-calendario="(\w+)"/)[1];
+        t.mock.restoreAll();
+        return tipo;
+    };
+    assert.equal(principal('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'), 'ics');
+    assert.equal(principal('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), 'ics');
+    assert.equal(principal('Mozilla/5.0 (Linux; Android 15; Pixel 9)'), 'google');
+    assert.equal(principal('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'), 'google');
 });

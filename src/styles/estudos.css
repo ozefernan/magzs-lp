@@ -517,7 +517,7 @@ body.estudos { min-height: 100vh; }
 .l-corpo .f-topo { color: #fff; }
 .e-campo input[type=time] { appearance: none; -webkit-appearance: none; width: 100%; min-height: 54px; color-scheme: dark; }
 .e-campo input[type=time]::-webkit-date-and-time-value { text-align: left; }
-.l-corpo .btn[aria-disabled], .d-quando .btn[aria-disabled] { opacity: .5; pointer-events: none; }
+[data-calendario][aria-disabled] { opacity: .5; pointer-events: none; }
 @media (max-width: 560px) { .e-seq .btn, .e-pos-barra .btn { width: 100%; } .e-seq-semana { width: 100%; justify-content: space-between; } }
 
 /* ---------- Agenda do devocional ---------- */
@@ -549,3 +549,7 @@ body.estudos { min-height: 100vh; }
   .d-momento .d-nome { grid-column: 2 / -1; }
   .d-momento .d-min { grid-column: 2; }
 }
+
+/* adicionar ao calendário: o botão do aparelho e o link para quem usa outro */
+.k-botoes { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.k-outro { align-self: center; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
