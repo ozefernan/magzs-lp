@@ -10,11 +10,13 @@ import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno } from './caderno.js';
 import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
-import { telaAdmin, cardAdmin } from './admin.js';
+import { telaAdmin, abasAdmin } from './admin.js';
+import { iniciarFeedback, telaFeedbacks } from './feedback.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
 const linkConta = document.getElementById('linkConta');
+const botaoFeedback = document.getElementById('botaoFeedback');
 
 const estado = {
     usuario: null,
@@ -296,6 +298,7 @@ function telaPainel() {
     const primeiroNome = (estado.usuario?.name || '').split(' ')[0];
     const ativo = estudos.find((e) => e.tipo === 'plano-leitura' && totalItens(e) > 0);
     app.innerHTML = `
+        ${estado.admin ? abasAdmin('Meus estudos') : ''}
         <section class="e-topo-pagina col">
             <span class="tag">Meus estudos</span>
             <h1 class="titulo">Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}</h1>
@@ -310,15 +313,6 @@ function telaPainel() {
             </div>
             <div class="grade e-embreve">
                 ${EM_BREVE.map(cardEmBreve).join('')}
-            </div>
-        </section>
-        ${estado.admin ? cardAdmin() : ''}
-        <section class="e-bloco">
-            <h2 class="e-secao-titulo">Como funciona</h2>
-            <div class="grade tiles">
-                <div class="tile"><span class="num">PASSO 1</span><b>Leia o trecho do dia</b><span>Cerca de 15 minutos com o método LOMA: leitura, observação, meditação e aplicação.</span></div>
-                <div class="tile"><span class="num">PASSO 2</span><b>Marque como lido</b><span>Seu progresso fica salvo na conta. Dá para adiantar ou colocar em dia o que ficou para trás.</span></div>
-                <div class="tile"><span class="num">PASSO 3</span><b>Compartilhe</b><span>Leve o que aprendeu para a sua célula e para o MAG. Com quem você pode compartilhar hoje?</span></div>
             </div>
         </section>`;
     app.querySelectorAll('[data-marcar]').forEach((el) =>
@@ -526,6 +520,8 @@ function telaEstudo(estudo) {
             ${listaDias(estudo, hoje)}
         </section>`}
 
+        ${estudo.metodo ? comoFunciona() : ''}
+
         ${estudo.inicio && estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}
 
         ${estudo.versiculo ? `
@@ -686,6 +682,18 @@ function linhaDia(d, feitos, hoje, data) {
         </label>`;
 }
 
+function comoFunciona() {
+    return `
+        <section class="e-bloco">
+            <h2 class="e-secao-titulo">Como funciona</h2>
+            <div class="grade tiles">
+                <div class="tile"><span class="num">PASSO 1</span><b>Leia o trecho do dia</b><span>Cerca de 15 minutos com o método LOMA: leitura, observação, meditação e aplicação.</span></div>
+                <div class="tile"><span class="num">PASSO 2</span><b>Marque como lido</b><span>Seu progresso fica salvo na conta. Dá para adiantar ou colocar em dia o que ficou para trás.</span></div>
+                <div class="tile"><span class="num">PASSO 3</span><b>Compartilhe</b><span>Leve o que aprendeu para a sua célula e para o MAG. Com quem você pode compartilhar hoje?</span></div>
+            </div>
+        </section>`;
+}
+
 function metodo(m) {
     return `
         <section class="card e-metodo">
@@ -746,6 +754,8 @@ const ctx = {
     mensagemErro, carregandoBotao, pararBotao, setCarregando, atualizarConta,
 };
 
+const feedback = iniciarFeedback(ctx);
+
 // ---------- Roteamento ----------
 
 function rotear() {
@@ -755,8 +765,11 @@ function rotear() {
     window.scrollTo({ top: 0 });
     document.body.dataset.temporada = estudo?.temporada || '';
     if (!estudo?.temporada) delete document.body.dataset.temporada;
+    // no cadastro e na administração o botão só atrapalharia
+    botaoFeedback.hidden = ['perfil', 'admin', 'feedbacks'].includes(slug);
     if (slug === 'perfil') telaPerfil(ctx);
     else if (slug === 'admin' && estado.admin) telaAdmin(ctx);
+    else if (slug === 'feedbacks' && estado.admin) telaFeedbacks(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
     else telaPainel();
@@ -793,6 +806,8 @@ document.getElementById('botaoSair').addEventListener('click', async () => {
     await api.sair().catch(() => {});
     Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, admin: false, perfilCarregado: false });
     delete document.body.dataset.temporada;
+    botaoFeedback.hidden = true;
+    feedback.limpar();
     history.replaceState(null, '', '/estudos/');
     telaLogin();
 });

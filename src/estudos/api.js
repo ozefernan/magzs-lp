@@ -139,3 +139,16 @@ export async function carregarIntegrantes() {
     ]);
     return { perfis: checar(perfis), resumo: checar(resumo) };
 }
+
+// ---------- Feedback ----------
+
+export async function enviarFeedback({ nome, tipo, texto }) {
+    checar(await db().from('feedback').insert({ nome, tipo, texto }));
+}
+
+/** Só para admins (o banco não devolve nada para os outros): os 200 mais novos */
+export async function carregarFeedbacks() {
+    return checar(
+        await db().from('feedback').select('nome, tipo, texto, criado_em').order('criado_em', { ascending: false }).limit(200)
+    );
+}

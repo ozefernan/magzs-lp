@@ -2,6 +2,8 @@
 // um passo de boas-vindas. Nome e aceite são obrigatórios; a
 // liderança só vê o cadastro e o progresso de quem aceitou (regra garantida no banco).
 
+import { mascarar, mascaraTelefone, mascaraData, mascaraInstagram, dataParaIso, isoParaData } from './mascaras.js';
+
 // mesmas células (GCEMs) das inscrições do ACAMP 2K26
 export const CELULAS = ['Asaph', 'Betel', 'MAG', 'Rhema', 'Teens', 'UFC'];
 const CELULA_OPCOES = [...CELULAS, 'Outra', 'Ainda não participo'];
@@ -57,24 +59,25 @@ function lerFormulario(form, email) {
         nome: texto('nome'),
         email: email || null,
         whatsapp: texto('whatsapp'),
-        nascimento: texto('nascimento'),
+        nascimento: dataParaIso(texto('nascimento')),
         celula: texto('celula'),
         tempo_cg: texto('tempo_cg'),
         atividade: texto('atividade'),
         areas: f.getAll('areas'),
-        instagram: texto('instagram')?.replace(/^@+/, '') || null,
+        instagram: texto('instagram'),
         autoriza_lideranca: f.has('autoriza_lideranca'),
     };
 }
 
-function validar(p) {
-    if (!p.nome) return 'Preencha o seu nome.';
-    const digitos = (p.whatsapp || '').replace(/\D/g, '').length;
-    if (p.whatsapp && (digitos < 10 || digitos > 13)) return 'Confira o WhatsApp: use o DDD e o número.';
+/** Primeiro problema do formulário: [campo, mensagem], ou null se está tudo certo */
+function validar(p, form) {
+    if (!p.nome) return ['nome', 'Preencha o seu nome.'];
     const anos = idade(p.nascimento);
-    if (anos !== null && !(anos >= 0 && anos <= 110)) return 'Confira a data de nascimento.';
-    if (p.instagram && !/^[\w.]+$/.test(p.instagram)) return 'Confira o Instagram: só o nome de usuário, sem o link.';
-    if (!p.autoriza_lideranca) return 'Para salvar o cadastro, marque o aceite.';
+    if (form.nascimento.value && !(anos >= 0 && anos <= 110 && p.nascimento)) {
+        return ['nascimento', 'Confira a data de nascimento: dia, mês e ano com 4 números.'];
+    }
+    if (p.whatsapp && p.whatsapp.replace(/\D/g, '').length < 10) return ['whatsapp', 'Confira o WhatsApp: use o DDD e o número.'];
+    if (!p.autoriza_lideranca) return ['autoriza_lideranca', 'Para salvar o cadastro, marque o aceite.'];
     return null;
 }
 
@@ -86,9 +89,15 @@ export function telaPerfil(ctx) {
         return;
     }
     const primeiroPasso = !estado.perfil;
-    const p = estado.perfil ?? { nome: estado.usuario.name };
-    const campo = (nome, rotulo, extra = '') => `
-        <label class="e-campo">
+    const salvo = estado.perfil ?? { nome: estado.usuario.name };
+    const p = {
+        ...salvo,
+        email: estado.usuario.email,
+        nascimento: isoParaData(salvo.nascimento),
+        whatsapp: mascaraTelefone(salvo.whatsapp),
+    };
+    const campo = (nome, rotulo, extra = '', classe = '') => `
+        <label class="e-campo ${classe}">
             <span>${rotulo}</span>
             <input name="${nome}" value="${esc(p[nome])}" ${extra}>
         </label>`;
@@ -115,30 +124,30 @@ export function telaPerfil(ctx) {
             <p class="e-situacao" id="faltaPerfil"></p>`}
         </section>
         <form class="p-form" id="formPerfil" novalidate>
-            <fieldset class="card">
-                <legend class="grande">Sobre você</legend>
-                <div class="p-campos">
-                    ${campo('nome', 'Nome completo', 'type="text" autocomplete="name" maxlength="120" required')}
-                    ${campo('nascimento', 'Data de nascimento', 'type="date" autocomplete="bday"')}
-                    ${campo('whatsapp', 'WhatsApp', 'type="tel" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="(11) 90000-0000"')}
-                    ${campo('instagram', 'Instagram', 'type="text" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="seu.usuario"')}
-                    ${campo('atividade', 'Escola, curso ou profissão', 'type="text" maxlength="120"')}
-                </div>
-                <p class="e-situacao">Conta: ${esc(estado.usuario.email)}</p>
-            </fieldset>
-            <fieldset class="card">
-                <legend class="grande">Você no MAG</legend>
-                <div class="p-campos">
-                    ${lista('celula', 'Célula', CELULA_OPCOES)}
-                    ${lista('tempo_cg', 'Tempo de Comunidade da Graça', TEMPOS_CG)}
-                </div>
-                <div class="e-campo" role="group" aria-label="Áreas em que você serve">
-                    <span>Áreas em que você serve</span>
-                    <div class="p-chips">
-                        ${AREAS.map((a) => `<label class="p-chip"><input type="checkbox" name="areas" value="${a}" ${p.areas?.includes(a) ? 'checked' : ''}><span>${a}</span></label>`).join('')}
+            <div class="p-colunas">
+                <div class="card" role="group" aria-labelledby="tituloSobre">
+                    <h2 class="grande" id="tituloSobre">Sobre você</h2>
+                    <div class="p-campos">
+                        ${campo('nome', 'Nome completo', 'type="text" autocomplete="name" maxlength="120" required', 'p-inteiro')}
+                        ${campo('nascimento', 'Data de nascimento', 'type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa"')}
+                        ${campo('whatsapp', 'WhatsApp', 'type="tel" autocomplete="tel-national" placeholder="(11) 90000-0000"')}
+                        ${campo('instagram', 'Instagram', 'type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="seu.usuario"', 'p-arroba')}
+                        ${campo('atividade', 'Escola, curso ou profissão', 'type="text" maxlength="120"')}
+                        ${campo('email', 'E-mail da conta', 'type="email" readonly', 'p-inteiro')}
                     </div>
                 </div>
-            </fieldset>
+                <div class="card" role="group" aria-labelledby="tituloMag">
+                    <h2 class="grande" id="tituloMag">Você no MAG</h2>
+                    ${lista('celula', 'Célula', CELULA_OPCOES)}
+                    ${lista('tempo_cg', 'Tempo de Comunidade da Graça', TEMPOS_CG)}
+                    <div class="e-campo" role="group" aria-label="Áreas em que você serve">
+                        <span>Áreas em que você serve</span>
+                        <div class="p-chips">
+                            ${AREAS.map((a) => `<label class="p-chip"><input type="checkbox" name="areas" value="${a}" ${p.areas?.includes(a) ? 'checked' : ''}><span>${a}</span></label>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
             <label class="p-autoriza">
                 <input type="checkbox" name="autoriza_lideranca" required ${p.autoriza_lideranca ? 'checked' : ''}>
                 <span>Li e aceito que a liderança do MAG veja este cadastro e o meu progresso nos estudos. As respostas
@@ -158,8 +167,11 @@ export function telaPerfil(ctx) {
     const form = app.querySelector('#formPerfil');
     const erro = app.querySelector('#erroPerfil');
     const ok = app.querySelector('#okPerfil');
+    mascarar(form.whatsapp, mascaraTelefone);
+    mascarar(form.nascimento, mascaraData);
+    mascarar(form.instagram, mascaraInstagram);
     const avisoMenor = () => {
-        const anos = idade(form.nascimento.value);
+        const anos = idade(dataParaIso(form.nascimento.value));
         const trecho = app.querySelector('#avisoMenor');
         const maior = anos === null || anos >= 18;
         const mudou = trecho.hidden && !maior;
@@ -201,7 +213,8 @@ export function telaPerfil(ctx) {
             erro.hidden = false;
         }
     });
-    form.addEventListener('input', () => {
+    form.addEventListener('input', (e) => {
+        e.target.removeAttribute('aria-invalid');
         ok.hidden = true;
         // o texto do aceite mudou: a pessoa precisa aceitar de novo
         if (avisoMenor()) form.autoriza_lideranca.checked = false;
@@ -209,12 +222,14 @@ export function telaPerfil(ctx) {
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const dados = lerFormulario(form, estado.usuario.email);
-        // data incompleta: o navegador entrega vazio, então confere antes
-        const problema = form.nascimento.validity.badInput ? 'Confira a data de nascimento.' : validar(dados);
+        const problema = validar(dados, form);
         erro.hidden = !problema;
         ok.hidden = true;
         if (problema) {
-            erro.textContent = problema;
+            const [campoErrado, mensagem] = problema;
+            erro.textContent = mensagem;
+            form[campoErrado].setAttribute('aria-invalid', 'true');
+            form[campoErrado].focus();
             return;
         }
         const botao = form.querySelector('[type=submit]');

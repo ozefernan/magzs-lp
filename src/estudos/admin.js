@@ -33,16 +33,15 @@ const ORDENS = {
     parado: (a, b) => new Date(a.ultimo || 0) - new Date(b.ultimo || 0) || ORDENS.nome(a, b),
 };
 
-export function cardAdmin() {
+/** Abas do alto da página, só para quem é admin */
+export function abasAdmin(atual) {
+    const aba = (href, nome) => `<a href="${href}" ${nome === atual ? 'aria-current="page"' : ''}>${nome}</a>`;
     return `
-        <a class="card e-estudo p-convite" href="#/admin">
-            <div class="col">
-                <span class="rot">Liderança</span>
-                <h2 class="grande">Integrantes do MAG</h2>
-                <p>Veja os cadastros e acompanhe quem está fazendo os estudos.</p>
-            </div>
-            <span class="mais">Abrir →</span>
-        </a>`;
+        <nav class="a-abas" aria-label="Seções">
+            ${aba('#/', 'Meus estudos')}
+            ${aba('#/admin', 'Administração')}
+            ${aba('#/feedbacks', 'Feedbacks')}
+        </nav>`;
 }
 
 function linhaPessoa(p, esc) {
@@ -83,7 +82,7 @@ function linhaPessoa(p, esc) {
 }
 
 export async function telaAdmin(ctx) {
-    const { app, esc, api, voltar, mensagemErro, setCarregando } = ctx;
+    const { app, esc, api, mensagemErro, setCarregando } = ctx;
     setCarregando();
     let pessoas;
     try {
@@ -91,7 +90,7 @@ export async function telaAdmin(ctx) {
         pessoas = juntar(perfis, resumo);
     } catch (erro) {
         if (location.hash !== '#/admin') return;
-        app.innerHTML = `${voltar()}<p class="e-aviso erro" role="alert">Não foi possível carregar os integrantes: ${esc(mensagemErro(erro))}</p>`;
+        app.innerHTML = `${abasAdmin('Administração')}<p class="e-aviso erro" role="alert">Não foi possível carregar os integrantes: ${esc(mensagemErro(erro))}</p>`;
         return;
     }
     // a pessoa pode ter saído da tela enquanto carregava
@@ -104,9 +103,9 @@ export async function telaAdmin(ctx) {
     const celulas = [...new Set(pessoas.map((p) => p.celula).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
     app.innerHTML = `
-        ${voltar()}
+        ${abasAdmin('Administração')}
         <section class="e-topo-pagina col">
-            <span class="tag">Liderança</span>
+            <span class="tag">Administração</span>
             <h1 class="titulo">Integrantes</h1>
             <p class="lead">Aparece aqui quem salvou o cadastro e aceitou compartilhar com a liderança. Use estes dados
             apenas para cuidar da galera e não compartilhe fora da liderança.</p>
