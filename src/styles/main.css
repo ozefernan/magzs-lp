@@ -286,12 +286,9 @@ main { counter-reset: secao; }
 .js-rev .rev { opacity: 0; }
 .intro .abertura { display: grid; }
 .intro .abertura .logo { opacity: 0; }
-/* luz da temporada atrás do logo (degradê, sem blur, pra não pesar no celular) */
+/* luz bem leve da temporada atrás do logo (degradê, sem blur, pra não pesar no celular) */
 .abertura { overflow: hidden; }
-.abertura-luz { --l: min(190vw, 1300px); position: absolute; width: var(--l); height: calc(var(--l) * .72); left: calc(50% - var(--l) / 2); top: calc(50% - var(--l) * .36); opacity: 0; background:
-  radial-gradient(32% 34% at 61% 42%, color-mix(in srgb, var(--luz-3) 34%, transparent), transparent),
-  radial-gradient(38% 40% at 40% 58%, color-mix(in srgb, var(--luz-2) 62%, transparent), transparent),
-  radial-gradient(48% 48% at 50% 50%, color-mix(in srgb, var(--luz-1) 48%, transparent), transparent); }
+.abertura-luz { --l: min(120vw, 760px); position: absolute; width: var(--l); height: calc(var(--l) * .72); left: calc(50% - var(--l) / 2); top: calc(50% - var(--l) * .36); opacity: 0; background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--luz-1) 20%, transparent), transparent); }
 .abertura .logo-abertura { position: relative; height: clamp(96px, 15vw, 170px); transform-origin: 0 0; }
 
 /* texto dividido em linhas (animação) */
