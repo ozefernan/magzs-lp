@@ -11,17 +11,19 @@ import { explicarErro } from './erros.js';
 import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno, precarregarCaderno } from './caderno.js';
-import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
+import { telaPerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
 import { PAPEIS, pode, SEM_ACESSO } from './acesso.js';
 import { telaAcessos, buscarAcessos } from './acessos.js';
-import { telaAdmin, abasAdmin, buscarIntegrantes } from './admin.js';
+import { abasLiberadas, telaAdmin, telaLideranca as telaOpcoes, buscarIntegrantes } from './admin.js';
 import { iniciarFeedback, telaFeedbacks, buscarFeedbacks } from './feedback.js';
 import { telaGaleria, buscarGaleria } from './galeria.js';
 import { limparMemoria } from './memoria.js';
 import { deslizar, iniciarRolagem, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
-import { calcularSequencia, semanaDe, MAX_RECUPERAR } from './sequencia.js';
+import { calcularSequencia } from './sequencia.js';
 import { botaoLembrete, iniciarLembrete } from './lembrete.js';
-import { cardDevocional, telaDevocional } from './devocional.js';
+import { telaDevocional } from './devocional.js';
+import { telaInicio } from './inicio.js';
+import { apagarNavegacao, atualizarNavegacao, ordemDaTela, voltarPara } from './navegacao.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
@@ -320,41 +322,48 @@ function telaNovaSenha(token) {
 
 // ---------- Telas: área logada ----------
 
-function telaPainel() {
-    const primeiroNome = (estado.usuario?.name || '').split(' ')[0];
-    const ativo = estudos.find((e) => e.tipo === 'plano-leitura' && totalItens(e) > 0);
+// o que ainda vai chegar em cada tela
+const EM_BREVE = {
+    estudos: [
+        { rot: 'Cursos', titulo: 'Cursos do MAG', texto: 'Aulas em sequência, para fazer no seu ritmo.' },
+        { rot: 'Série de estudos', titulo: 'Estudos dos GCEMs', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
+    ],
+    devocionais: [
+        { rot: 'Textos', titulo: 'Devocionais do MAG', texto: 'Textos curtos para os dias especiais, como o Acampamento.' },
+    ],
+};
+
+/** Tudo o que é para estudar: planos de leitura, cadernos e o que vem por aí */
+function telaEstudos() {
     app.innerHTML = `
-        ${abasAdmin('Meus estudos', estado.acesso)}
         <section class="e-topo-pagina col">
-            <span class="tag">Meus estudos</span>
-            <h1 class="titulo">Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}</h1>
-            <p class="lead">${saudacao(ativo)}</p>
+            <span class="tag">Estudos</span>
+            <h1 class="titulo">Meus <span class="o">estudos</span></h1>
+            <p class="lead">Planos de leitura e cadernos do MAG.</p>
         </section>
-        ${estado.perfilCarregado ? convitePerfil(estado.perfil) : ''}
-        ${ativo ? resumoHoje(ativo) + cardSequencia(ativo) : ''}
-        ${cardDevocional()}
-        <section class="e-bloco">
-            <h2 class="e-secao-titulo">Seus estudos</h2>
-            <div class="grade e-estudos">
-                ${estudos.map((e) => (e.tipo === 'caderno' ? cardCaderno(e, ctx) : cardEstudo(e))).join('')}
-            </div>
-            <div class="grade e-embreve">
-                ${EM_BREVE.map(cardEmBreve).join('')}
-            </div>
-        </section>`;
-    app.querySelectorAll('[data-marcar]').forEach((el) =>
-        el.addEventListener('click', async () => {
-            await alternar(ativo, el.dataset.marcar, true, telaPainel);
-        })
-    );
-    ligarLembrete(ativo);
+        <div class="grade e-estudos">
+            ${estudos.map((e) => (e.tipo === 'caderno' ? cardCaderno(e, ctx) : cardEstudo(e))).join('')}
+        </div>
+        <div class="grade e-embreve">${EM_BREVE.estudos.map(cardEmBreve).join('')}</div>`;
 }
 
-// estudos que ainda vão chegar (aparecem no painel como "Em breve")
-const EM_BREVE = [
-    { rot: 'Série de estudos', titulo: 'Estudos dos GCEMs', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
-    { rot: 'Devocional', titulo: 'Devocionais do MAG', texto: 'Textos curtos para os dias especiais, como o Acampamento.' },
-];
+function telaDevocionais() {
+    app.innerHTML = `
+        <section class="e-topo-pagina col">
+            <span class="tag">Devocional</span>
+            <h1 class="titulo">Seu <span class="o">devocional</span></h1>
+            <p class="lead">Seu tempo com Deus, do seu jeito.</p>
+        </section>
+        <div class="grade e-embreve">
+            <a class="card e-estudo" href="#/devocional">
+                <span class="rot">Agenda</span>
+                <h2 class="grande">Minha agenda</h2>
+                <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
+                <span class="mais">Montar agenda →</span>
+            </a>
+            ${EM_BREVE.devocionais.map(cardEmBreve).join('')}
+        </div>`;
+}
 
 function cardEmBreve(e) {
     return `
@@ -364,114 +373,6 @@ function cardEmBreve(e) {
             <p>${esc(e.texto)}</p>
             <span class="e-situacao">Em breve</span>
         </div>`;
-}
-
-function saudacao(estudo) {
-    if (!estudo) return 'Escolha um estudo para começar.';
-    const hoje = diaDeHoje(estudo);
-    if (estudo.inicio && hoje === 0) {
-        const faltam = diasEntre(hojeLocal(), paraData(estudo.inicio));
-        return `Faltam ${faltam} ${faltam === 1 ? 'dia' : 'dias'} para começar o ${esc(estudo.titulo)}. Que tal já se preparar?`;
-    }
-    const feitos = concluidos(estudo.slug);
-    if (feitos.has(String(hoje))) return 'Leitura de hoje feita. Bom demais!';
-    return 'Sua leitura de hoje está esperando por você.';
-}
-
-function resumoHoje(estudo) {
-    const total = totalItens(estudo);
-    const hoje = diaDeHoje(estudo);
-    const feitos = concluidos(estudo.slug);
-    const naoComecou = hoje === 0;
-    const leuHoje = !naoComecou && feitos.has(String(hoje));
-    const destaque = naoComecou || leuHoje ? proximoPendente(estudo) : estudo.dias[hoje - 1];
-    const data = destaque && dataDoDia(estudo, destaque.dia);
-    const pct = percentual(estudo);
-    const atrasados = hoje ? estudo.dias.filter((d) => d.dia < hoje && !feitos.has(String(d.dia))).length : 0;
-    let rotulo = 'Leitura de hoje';
-    if (naoComecou) rotulo = destaque?.dia === 1 ? 'Primeira leitura' : 'Próxima leitura';
-    else if (leuHoje) rotulo = 'Hoje já foi. Próxima';
-    else if (destaque && destaque.dia < hoje) rotulo = 'Continue daqui';
-    return `
-        <section class="e-hub">
-            ${destaque ? `
-            <div class="card destaque e-hoje">
-                <span class="rot">${rotulo}${data ? ` · ${rotuloData(data)}` : ''}</span>
-                <p class="e-dia">${esc(estudo.titulo)} · dia ${destaque.dia} de ${total}</p>
-                <h2 class="grande e-passagem">${leituras(destaque)}</h2>
-                <div class="acoes">
-                    <button class="btn" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>
-                    <a class="btn borda" href="#/${esc(estudo.slug)}">Ver o plano</a>
-                </div>
-            </div>` : `
-            <div class="card destaque e-hoje">
-                <span class="rot">Plano concluído</span>
-                <h2 class="grande">Você leu os ${total} dias!</h2>
-                <a class="btn borda" href="#/${esc(estudo.slug)}">Ver o plano</a>
-            </div>`}
-            <div class="card e-hub-lado">
-                <div class="e-hub-cab">
-                    <span class="rot">Seu progresso</span>
-                    <span class="e-hub-pct">${pct}%</span>
-                </div>
-                <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
-                <div class="e-numeros dois">
-                    <div class="hora"><small class="l">${naoComecou ? 'Começa em' : 'Hoje'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : `Dia ${hoje}`}</strong></div>
-                    <div class="hora"><small>Lidos</small><strong>${feitos.size}/${total}</strong></div>
-                    <div class="hora"><small>Atrasados</small><strong>${atrasados}</strong></div>
-                    <div class="hora"><small>Faltam</small><strong>${total - feitos.size}</strong></div>
-                </div>
-                ${estudo.versiculo ? `<p class="e-mini-versiculo">“${esc(estudo.versiculo.texto)}” <b>${esc(estudo.versiculo.referencia)}</b></p>` : ''}
-            </div>
-        </section>`;
-}
-
-/** Sequência de dias, a semana em bolinhas e um convite leve para recuperar o que faltou */
-function cardSequencia(estudo) {
-    const hoje = diaDeHoje(estudo);
-    const feitos = concluidos(estudo.slug);
-    const seq = sequencia(estudo);
-    const semana = semanaDe(hoje)
-        .filter((n) => n <= totalItens(estudo))
-        .map((n) => {
-            const lido = feitos.has(String(n));
-            const data = dataDoDia(estudo, n);
-            const cls = [lido && 'lido', n === hoje && 'hoje', !lido && n < hoje && 'perdido'].filter(Boolean).join(' ');
-            const situacao = lido ? 'lido' : n < hoje ? 'não lido' : n === hoje ? 'hoje, ainda não lido' : 'ainda não chegou';
-            return `
-                    <li class="${cls}">
-                        <span aria-hidden="true">${data ? SEMANA[data.getDay()] : n}</span><i aria-hidden="true"></i>
-                        <span class="e-so-leitor">Dia ${n}: ${situacao}</span>
-                    </li>`;
-        })
-        .join('');
-    const recuperar = seq.faltam.length > 0 && seq.faltam.length <= MAX_RECUPERAR ? estudo.dias[seq.faltam[0] - 1] : null;
-    return `
-        <section class="card e-seq" aria-label="Sua sequência">
-            <div class="e-seq-topo">
-                <p class="e-seq-num"><strong>${seq.dias}</strong> <span>${seq.dias === 1 ? 'dia seguido' : 'dias seguidos'}</span></p>
-                <ul class="e-seq-semana">${semana}
-                </ul>
-            </div>
-            <p>${textoSequencia(estudo, hoje, seq, recuperar)}</p>
-            <div class="acoes">
-                ${recuperar ? `<button class="btn" type="button" data-marcar="${recuperar.dia}">Já li ${leituras(recuperar)}</button>` : ''}
-                ${botaoLembrete(estudo)}
-            </div>
-        </section>`;
-}
-
-function textoSequencia(estudo, hoje, seq, recuperar) {
-    if (hoje === 0) return `Sua sequência começa em ${rotuloData(paraData(estudo.inicio))}. Deixe o lembrete pronto para não esquecer.`;
-    const n = seq.faltam.length;
-    if (recuperar) {
-        const falta = n === 1 ? 'Ficou 1 leitura para trás' : `Ficaram ${n} leituras para trás`;
-        const ganho = seq.antes ? `voltar a ${contarDias(seq.recuperada)} seguidos` : 'ficar em dia';
-        return `${falta}. ${n === 1 ? 'Leia' : 'Comece por'} <b>${leituras(recuperar)}</b> (dia ${recuperar.dia}) para ${ganho}.`;
-    }
-    if (n) return 'Sem peso: siga pela leitura de hoje. As que ficaram para trás continuam no calendário do plano.';
-    if (seq.leuHoje) return 'Leitura de hoje feita. Amanhã tem mais!';
-    return seq.dias ? `Leia hoje para chegar a ${contarDias(seq.dias + 1)} seguidos.` : 'Leia hoje para começar sua sequência.';
 }
 
 function ligarLembrete(estudo) {
@@ -524,7 +425,7 @@ function telaEstudo(estudo) {
 
     if (!total) {
         app.innerHTML = `
-            ${voltar()}
+            ${voltarPara('estudos')}
             <section class="e-topo-pagina col">
                 <span class="tag">Plano de leitura</span>
                 <h1 class="titulo">${esc(estudo.titulo)}</h1>
@@ -558,7 +459,7 @@ function telaEstudo(estudo) {
     const dataDestaque = destaque && dataDoDia(estudo, destaque.dia);
 
     app.innerHTML = `
-        ${voltar()}
+        ${voltarPara('estudos')}
         <section class="e-topo-pagina col">
             <span class="tag">${esc(estudo.subtitulo || 'Plano de leitura')} · ${total} dias</span>
             <h1 class="titulo">${tituloHtml}</h1>
@@ -829,16 +730,12 @@ async function alternar(estudo, item, concluido, render = () => telaEstudo(estud
     }
 }
 
-function voltar() {
-    return '<a class="e-voltar" href="#/"><i aria-hidden="true">←</i>Voltar para Meus estudos</a>';
-}
-
 const alertaErro = (erro, opcoes) => avisarErro(erro, { oque: 'Não foi possível salvar.', ...opcoes });
 
 // o que o caderno, o devocional, o perfil e o admin usam daqui (evita dependência circular de estado)
 const ctx = {
-    estado, app, esc, api, alternar, concluidos, voltar, alertaErro,
-    carregandoBotao, pararBotao, setCarregando, atualizarConta, recarregarPerfil,
+    estado, app, esc, api, alternar, concluidos, voltar: voltarPara, alertaErro,
+    diaDeHoje, dataDoDia, rotuloData, proximoPendente, leituras, ligarLembrete, carregandoBotao, pararBotao, setCarregando, atualizarConta, recarregarPerfil,
 };
 
 const feedback = iniciarFeedback(ctx);
@@ -866,16 +763,20 @@ function desenharTela() {
     if (estado.falha) return telaFalha();
     const slug = slugDe(location.hash);
     const estudo = slug && buscarEstudo(slug);
+    atualizarNavegacao(slug, estado.acesso);
     document.body.dataset.temporada = estudo?.temporada || '';
     if (!estudo?.temporada) delete document.body.dataset.temporada;
     // no cadastro, na agenda e na administração o botão só atrapalharia
-    botaoFeedback.hidden = ['perfil', 'devocional', ...Object.keys(TELAS_LIDERANCA)].includes(slug);
+    botaoFeedback.hidden = ['perfil', 'devocional', 'lideranca', ...Object.keys(TELAS_LIDERANCA)].includes(slug);
     if (slug === 'perfil') telaPerfil(ctx);
     else if (slug === 'devocional') return telaDevocional(ctx);
     else if (telaLideranca(slug)) return telaLideranca(slug).tela(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
-    else telaPainel();
+    else if (slug === 'estudos') telaEstudos();
+    else if (slug === 'devocionais') telaDevocionais();
+    else if (slug === 'lideranca' && abasLiberadas(estado.acesso).length) telaOpcoes(ctx);
+    else telaInicio(estudos, ctx);
 }
 
 /** Encostou no link (mouse, toque ou teclado): busca os dados da tela antes do clique */
@@ -892,6 +793,7 @@ for (const evento of ['pointerover', 'touchstart', 'focusin']) document.addEvent
 /** "Minha conta" do topo: selo com o perfil da liderança e ponto enquanto o cadastro estiver incompleto */
 function atualizarConta() {
     limparMemoria(); // a lista da liderança pode ter mudado com este cadastro
+    if (estado.usuario && !estado.falha) atualizarNavegacao(slugDe(location.hash), estado.acesso);
     const incompleto = estado.perfilCarregado && faltando(estado.perfil).length > 0;
     linkConta.classList.toggle('pendente', incompleto);
     const { papel } = estado.acesso;
@@ -903,6 +805,7 @@ function atualizarConta() {
 
 /** Sem o progresso, os estudos apareceriam zerados: melhor dizer que não carregou */
 function telaFalha() {
+    apagarNavegacao();
     botaoFeedback.hidden = true;
     app.innerHTML = blocoFalha('Não foi possível carregar seus estudos. Seu progresso continua salvo na sua conta.', estado.falha);
     ligarFalha(app, iniciarAreaLogada);
@@ -945,7 +848,10 @@ async function iniciarAreaLogada() {
     if (perfil.status === 'fulfilled') Object.assign(estado, perfil.value, { perfilCarregado: true });
     else if (!estado.falha) avisarFaltaPerfil(perfil.reason);
     atualizarConta();
-    if (!estado.falha && mostrarPrimeiroPasso(estado)) history.replaceState(history.state, '', '#/perfil');
+    if (!estado.falha && mostrarPrimeiroPasso(estado)) {
+        history.replaceState(history.state, '', '#/perfil');
+        ordemAtual = ordemDaTela('perfil');
+    }
     trocarTela(desenharTela, { y: rolagemInicial() });
 }
 
@@ -964,6 +870,7 @@ const DESPEDIDA_MS = 1600;
 
 /** Tira da tela e da memória tudo o que é da conta */
 function limparConta() {
+    apagarNavegacao();
     Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, acesso: SEM_ACESSO, perfilCarregado: false, falha: null });
     delete document.body.dataset.temporada;
     botaoFeedback.hidden = true;
@@ -990,6 +897,7 @@ document.getElementById('botaoSair').addEventListener('click', async () => {
     // a saída acontece enquanto a despedida está na tela
     const saida = Promise.all([sairDaConta(), new Promise((r) => setTimeout(r, DESPEDIDA_MS))]);
     history.replaceState(history.state, '', '/estudos/');
+    ordemAtual = ordemDaTela('');
     trocarTela(() => telaDespedida(nome));
     await saida;
     // se a pessoa usou o voltar do navegador durante a despedida, o login já está na tela
@@ -997,10 +905,13 @@ document.getElementById('botaoSair').addEventListener('click', async () => {
 });
 
 iniciarRolagem();
+let ordemAtual = ordemDaTela(slugDe(location.hash));
 window.addEventListener('hashchange', () => {
     const entrada = novaEntrada();
-    // "Meus estudos" é a tela inicial: chegar nela é sempre voltar, mesmo por um link novo
-    if (!slugDe(location.hash)) entrada.sentido = 'volta';
+    // um link novo anda para o lado em que a tela está na barra; subir para a lista é voltar
+    const ordem = ordemDaTela(slugDe(location.hash));
+    if (entrada.sentido === 'ida' && ordem < ordemAtual) entrada.sentido = 'volta';
+    ordemAtual = ordem;
     trocarTela(desenharTela, { ...entrada, ...entreAbas(entrada.y) });
 });
 

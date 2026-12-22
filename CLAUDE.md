@@ -16,4 +16,4 @@ Textos, código e commits em português.
 - O repo é público: nunca coloque chaves nele. `RESEND_API_KEY` fica na Vercel.
 - E-mails usam fundo claro porque o Gmail do celular inverte os escuros e esconde o texto.
 - O domínio é magzs.com.br; magzs.com não é nosso.
-- Na volta das férias, além de `RETORNO` em `src/main.js`, atualize a faixa, a agenda e o contato no `index.html`.
+- Na volta das férias, além de `RETORNO` em `src/encontro.js`, atualize a faixa, a agenda e o contato no `index.html`.

@@ -103,7 +103,7 @@ function parabens(estudo) {
         <h2 class="c-titulo" id="tituloFim" tabindex="-1">Parabéns, você <span class="o">concluiu</span> o caderno!</h2>
         <p>Você leu todas as ministrações de ${esc(estudo.titulo)}. Suas respostas e anotações continuam salvas aqui para você rever quando quiser.</p>
         <div class="acoes">
-            <a class="btn" href="#/">Voltar para Meus estudos</a>
+            <a class="btn" href="#/estudos">Voltar para Estudos</a>
             <button type="button" class="btn borda" id="reverCaderno">Rever do começo</button>
         </div>
     </section>`;
@@ -196,7 +196,7 @@ function desenhar(estudo) {
     const lema = estudo.lema.split(' • ').map((p) => `<span>${letraDestacada(esc, p)}</span>`).join('<i aria-hidden="true">•</i>');
 
     app.innerHTML = `
-        ${voltar()}
+        ${voltar('estudos')}
         <section class="c-hero">
             ${estudo.arte ? `<div class="c-hero-arte"><img class="c-arte" src="${esc(estudo.arte)}" alt="${esc(estudo.titulo)}" width="900" height="707"></div>` : ''}
             <div class="col c-hero-txt">
