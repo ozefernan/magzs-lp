@@ -1,5 +1,6 @@
 import { createClient } from '@neon/neon-js';
 import { NEON_DATABASE_URL, SCHEMA } from './config.js';
+import { GALERIA } from '../galeria/comum.js';
 
 export const client = createClient(NEON_DATABASE_URL);
 const db = () => client.schema(SCHEMA);
@@ -151,4 +152,32 @@ export async function carregarFeedbacks() {
     return checar(
         await db().from('feedback').select('nome, tipo, texto, criado_em').order('criado_em', { ascending: false }).limit(200)
     );
+}
+
+// ---------- Galeria de fotos do site ----------
+
+/** As fotos ficam no Google Drive do MAG; o servidor confere no banco se a pessoa é da liderança */
+async function pedirGaleria(caminho, method = 'GET', body) {
+    const { data } = await client.auth.getSession();
+    const r = await fetch(`${GALERIA}/${caminho}`, { method, body, headers: { Authorization: `Bearer ${data?.session?.token}` } });
+    const resposta = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(resposta?.erro || 'Não deu certo agora. Tente de novo.');
+    return resposta;
+}
+
+/** Todos os eventos com as fotos, do mais novo para o mais antigo (inclui os que ainda não têm foto) */
+export const carregarGaleria = () => pedirGaleria('eventos');
+
+export const criarEvento = async (dados) => (await pedirGaleria('eventos', 'POST', JSON.stringify(dados))).id;
+
+export const salvarEvento = (id, dados) => pedirGaleria(`eventos?id=${id}`, 'PATCH', JSON.stringify(dados));
+
+export const apagarEvento = (id) => pedirGaleria(`eventos?id=${id}`, 'DELETE');
+
+export const apagarFoto = (id) => pedirGaleria(`fotos?id=${id}`, 'DELETE');
+
+export function enviarFoto(foto) {
+    const body = new FormData();
+    for (const [campo, valor] of Object.entries(foto)) body.append(campo, valor);
+    return pedirGaleria('fotos', 'POST', body);
 }

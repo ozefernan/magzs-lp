@@ -179,6 +179,7 @@ body.estudos { min-height: 100vh; }
 [data-parte="abas"] .a-abas a:nth-child(1) span { view-transition-name: aba-1; }
 [data-parte="abas"] .a-abas a:nth-child(2) span { view-transition-name: aba-2; }
 [data-parte="abas"] .a-abas a:nth-child(3) span { view-transition-name: aba-3; }
+[data-parte="abas"] .a-abas a:nth-child(4) span { view-transition-name: aba-4; }
 [data-parte="abas"]::view-transition-group(aba-roxa) { border-radius: 999px; background: var(--luz-1); animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 [data-parte="abas"]::view-transition-image-pair(aba-roxa) { display: none; }
 
@@ -500,7 +501,25 @@ body.estudos { min-height: 100vh; }
 .f-texto { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; color: #fff; }
 .f-quem { font-size: 14px; color: var(--fraco); }
 .f-quem b { color: var(--sub); }
-@media (max-width: 560px) { .a-abas a { font-size: 14px; padding: 0 6px; } }
+@media (max-width: 560px) { .a-abas { gap: 0; } .a-abas a { flex: auto; font-size: 13px; padding: 0 4px; } }
+
+/* ---------- Fotos da galeria (liderança) ---------- */
+.g-novo, .g-editar { display: flex; flex-direction: column; gap: 16px; }
+.g-corpo { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 22px; border-top: 1px solid var(--linha2); color: var(--sub); }
+.g-corpo [data-situacao]:empty { display: none; }
+.g-enviar { position: relative; }
+.g-enviar input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.g-enviar:focus-within { outline: 3px solid var(--foco); outline-offset: 2px; }
+.g-enviar.ocupado { opacity: .5; pointer-events: none; }
+.g-fotos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.g-fotos li { border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
+.g-fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.g-fotos button { width: 100%; min-height: 44px; border: 0; background: none; color: var(--sub); font: 600 14px var(--corpo); cursor: pointer; }
+.g-fotos button:hover { color: #fff; }
+.g-fotos button[data-certeza], .g-editar button[data-certeza] { color: #ffb4b4; }
+.g-editar { padding-top: 18px; border-top: 1px solid var(--linha2); }
+.e-campo input[type=date] { appearance: none; -webkit-appearance: none; }
+.e-campo input[type=date]::-webkit-date-and-time-value { text-align: left; }
 
 /* "Como funciona": passos com a mesma altura */
 .estudos .grade.tiles { align-items: stretch; }
