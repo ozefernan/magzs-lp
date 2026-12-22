@@ -88,6 +88,24 @@
         </div>
     </dialog>
 
+    <dialog class="f-janela" id="janelaLembrete" aria-labelledby="tituloLembrete">
+        <div class="f-corpo l-corpo">
+            <div class="f-topo">
+                <h2 class="grande" id="tituloLembrete">Lembrete diário</h2>
+                <button class="f-fechar" type="button" data-fechar aria-label="Fechar">✕</button>
+            </div>
+            <p>Escolha a hora e adicione ao seu calendário. Ele avisa todos os dias, com o link da leitura.</p>
+            <label class="e-campo">
+                <span>Horário</span>
+                <input type="time" value="07:00" required>
+            </label>
+            <a class="btn borda cheio" id="lembreteApple">Calendário do iPhone ou Mac</a>
+            <a class="btn borda cheio" id="lembreteGoogle" target="_blank" rel="noopener">Google Agenda</a>
+            <p class="f-nota">No Google Agenda, confira se o evento repete todos os dias antes de salvar. Ele costuma avisar 30 minutos antes; dá para mudar no próprio evento.</p>
+            <p class="f-nota">Para trocar o horário ou parar, apague o evento no calendário.</p>
+        </div>
+    </dialog>
+
     <script type="module" src="/src/estudos/main.js"></script>
 </body>
 </html>
