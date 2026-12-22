@@ -469,12 +469,19 @@ body.estudos { min-height: 100vh; }
 .a-abas span { position: relative; z-index: 1; }
 .a-abas a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 @media (max-width: 560px) { .a-abas { align-self: stretch; } .a-abas a { flex: 1; padding: 0 10px; } }
-.a-numeros { grid-template-columns: repeat(3, 1fr); }
+.a-numeros { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 560px) { .a-numeros { grid-template-columns: repeat(2, 1fr); } }
 .a-numeros .hora { min-width: 0; }
 .a-lista { display: flex; flex-direction: column; gap: 8px; }
 .a-nome { margin-right: auto; font-weight: 600; font-size: 17px; }
 .a-nome small { display: block; margin-top: 2px; font-weight: 400; font-size: 14px; color: var(--fraco); }
 .a-pessoa .e-mes-conta { text-align: right; }
+.a-pessoa .e-mes-conta:has(.v-selo) { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.v-selo { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--acento); background: var(--acento); color: #111; font-size: 11px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.v-selo.borda { background: none; color: var(--acento); }
+.v-vinculo { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 20px; border-top: 1px solid var(--linha2); }
+.v-vinculo .e-campo { width: 100%; }
+.v-aviso { background: var(--vidro); border: 1px solid var(--linha); }
 .a-corpo { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); padding: 18px 20px 22px; border-top: 1px solid var(--linha2); }
 .a-corpo dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .a-corpo dt { font-size: 13px; color: var(--fraco); }

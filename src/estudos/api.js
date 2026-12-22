@@ -132,14 +132,20 @@ export async function apagarPerfil(userId) {
     checar(await db().from('perfis').delete().eq('user_id', userId));
 }
 
-/** Só para a liderança (o banco limita ao GCEM liberado para a pessoa): cadastros autorizados e o resumo do progresso de cada um */
+/** Só para a liderança (o banco limita ao GCEM liberado para a pessoa): cadastros autorizados, o resumo do progresso e os pré-cadastros */
 export async function carregarIntegrantes() {
-    const [perfis, resumo] = await Promise.all([
+    const [perfis, resumo, pre] = await Promise.all([
         // o filtro tira o cadastro do próprio admin quando ele não autorizou
         db().from('perfis').select(`user_id, ${CAMPOS_PERFIL}`).eq('autoriza_lideranca', true),
         db().from('resumo_progresso').select('user_id, estudo, feitos, ultimo_em'),
+        db().from('pre_cadastros').select('id, nome, celula, nascimento, whatsapp, user_id'),
     ]);
-    return { perfis: checar(perfis), resumo: checar(resumo) };
+    return { perfis: checar(perfis), resumo: checar(resumo), preCadastros: checar(pre) };
+}
+
+/** Só o master: liga um pré-cadastro a uma conta; conta null desfaz */
+export async function vincularConta(preCadastro, conta) {
+    checar(await db().rpc('vincular_conta', { pre_cadastro: preCadastro, conta }));
 }
 
 // ---------- Perfis de acesso (só o master) ----------
