@@ -9,16 +9,21 @@ import * as api from './api.js';
 import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno } from './caderno.js';
+import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
+import { telaAdmin, cardAdmin } from './admin.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
-const nomeUsuario = document.getElementById('usuarioNome');
+const linkConta = document.getElementById('linkConta');
 
 const estado = {
     usuario: null,
     inscricoes: {},
     progresso: {},
     anotacoes: {},
+    perfil: null,
+    admin: false,
+    perfilCarregado: false,
 };
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -296,6 +301,7 @@ function telaPainel() {
             <h1 class="titulo">Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}</h1>
             <p class="lead">${saudacao(ativo)}</p>
         </section>
+        ${estado.perfilCarregado ? convitePerfil(estado.perfil) : ''}
         ${ativo ? resumoHoje(ativo) : ''}
         <section class="e-bloco">
             <h2 class="e-secao-titulo">Seus estudos</h2>
@@ -306,6 +312,7 @@ function telaPainel() {
                 ${EM_BREVE.map(cardEmBreve).join('')}
             </div>
         </section>
+        ${estado.admin ? cardAdmin() : ''}
         <section class="e-bloco">
             <h2 class="e-secao-titulo">Como funciona</h2>
             <div class="grade tiles">
@@ -733,8 +740,11 @@ function alertaErro(erro) {
     setTimeout(() => aviso.remove(), 5000);
 }
 
-// o que o caderno usa daqui (evita dependência circular de estado)
-const ctx = { estado, app, esc, api, alternar, concluidos, voltar, alertaErro };
+// o que o caderno, o perfil e o admin usam daqui (evita dependência circular de estado)
+const ctx = {
+    estado, app, esc, api, alternar, concluidos, voltar, alertaErro,
+    mensagemErro, carregandoBotao, pararBotao, setCarregando, atualizarConta,
+};
 
 // ---------- Roteamento ----------
 
@@ -745,14 +755,22 @@ function rotear() {
     window.scrollTo({ top: 0 });
     document.body.dataset.temporada = estudo?.temporada || '';
     if (!estudo?.temporada) delete document.body.dataset.temporada;
-    if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
+    if (slug === 'perfil') telaPerfil(ctx);
+    else if (slug === 'admin' && estado.admin) telaAdmin(ctx);
+    else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
     else telaPainel();
 }
 
+/** Ponto no "Minha conta" do topo enquanto o cadastro estiver incompleto */
+function atualizarConta() {
+    const incompleto = estado.perfilCarregado && faltando(estado.perfil).length > 0;
+    linkConta.classList.toggle('pendente', incompleto);
+    linkConta.setAttribute('aria-label', incompleto ? 'Minha conta (cadastro incompleto)' : 'Minha conta');
+}
+
 async function iniciarAreaLogada() {
     caixaUsuario.hidden = false;
-    nomeUsuario.textContent = (estado.usuario?.name || estado.usuario?.email || '').split(' ')[0];
     setCarregando();
     try {
         Object.assign(estado, await api.carregarProgresso(estado.usuario?.id));
@@ -760,12 +778,20 @@ async function iniciarAreaLogada() {
         console.error(erro);
         alertaErro(erro);
     }
+    try {
+        Object.assign(estado, await api.carregarPerfil(estado.usuario.id), { perfilCarregado: true });
+    } catch (erro) {
+        // sem o cadastro a pessoa ainda consegue usar os estudos
+        console.error(erro);
+    }
+    atualizarConta();
+    if (mostrarPrimeiroPasso(estado)) history.replaceState(null, '', '#/perfil');
     rotear();
 }
 
 document.getElementById('botaoSair').addEventListener('click', async () => {
     await api.sair().catch(() => {});
-    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {} });
+    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, admin: false, perfilCarregado: false });
     delete document.body.dataset.temporada;
     history.replaceState(null, '', '/estudos/');
     telaLogin();

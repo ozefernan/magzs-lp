@@ -103,3 +103,39 @@ export async function salvarAnotacao(slug, campo, texto) {
             )
     );
 }
+
+// ---------- Cadastro e liderança ----------
+
+const CAMPOS_PERFIL = 'nome, email, whatsapp, nascimento, celula, tempo_cg, atividade, areas, instagram, autoriza_lideranca';
+
+/** Retorna { perfil: cadastro da pessoa ou null, admin: true/false } */
+export async function carregarPerfil(userId) {
+    const [perfil, admin] = await Promise.all([
+        db().from('perfis').select(CAMPOS_PERFIL).eq('user_id', userId),
+        db().from('admins').select('user_id').eq('user_id', userId),
+    ]);
+    return { perfil: checar(perfil)[0] ?? null, admin: checar(admin).length > 0 };
+}
+
+export async function salvarPerfil(dados) {
+    checar(
+        await db()
+            .from('perfis')
+            .upsert({ ...dados, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' })
+    );
+}
+
+/** Apaga só o cadastro; sem ele a liderança também deixa de ver o progresso */
+export async function apagarPerfil(userId) {
+    checar(await db().from('perfis').delete().eq('user_id', userId));
+}
+
+/** Só para admins: cadastros autorizados e o resumo do progresso de cada um */
+export async function carregarIntegrantes() {
+    const [perfis, resumo] = await Promise.all([
+        // o filtro tira o cadastro do próprio admin quando ele não autorizou
+        db().from('perfis').select(`user_id, ${CAMPOS_PERFIL}`).eq('autoriza_lideranca', true),
+        db().from('resumo_progresso').select('user_id, estudo, feitos, ultimo_em'),
+    ]);
+    return { perfis: checar(perfis), resumo: checar(resumo) };
+}

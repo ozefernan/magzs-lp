@@ -1,0 +1,239 @@
+// Minha conta (#/perfil): cadastro do integrante. No primeiro acesso aparece como
+// um passo de boas-vindas. Nome e aceite são obrigatórios; a
+// liderança só vê o cadastro e o progresso de quem aceitou (regra garantida no banco).
+
+// mesmas células (GCEMs) das inscrições do ACAMP 2K26
+export const CELULAS = ['Asaph', 'Betel', 'MAG', 'Rhema', 'Teens', 'UFC'];
+const CELULA_OPCOES = [...CELULAS, 'Outra', 'Ainda não participo'];
+export const AREAS = ['Louvor', 'Mídia', 'Recepção', 'Teatro', 'Missões'];
+export const TEMPOS_CG = ['Estou visitando', 'Menos de 1 ano', '1 a 3 anos', '3 a 5 anos', 'Mais de 5 anos', 'Desde criança'];
+
+/** Idade em anos completos a partir de "AAAA-MM-DD" (null se vazio) */
+export function idade(nascimento, hoje = new Date()) {
+    if (!nascimento) return null;
+    const [a, m, d] = nascimento.split('-').map(Number);
+    const fezAniversario = hoje.getMonth() + 1 > m || (hoje.getMonth() + 1 === m && hoje.getDate() >= d);
+    return hoje.getFullYear() - a - (fezAniversario ? 0 : 1);
+}
+
+// o que precisa estar preenchido para o cadastro contar como completo; áreas,
+// Instagram e escola/profissão podem não se aplicar
+const ESSENCIAIS = { nome: 'nome', nascimento: 'data de nascimento', whatsapp: 'WhatsApp', celula: 'célula', tempo_cg: 'tempo de CG' };
+
+/** Nomes dos dados essenciais que ainda faltam no cadastro */
+export const faltando = (perfil) => Object.keys(ESSENCIAIS).filter((c) => !perfil?.[c]).map((c) => ESSENCIAIS[c]);
+
+const emLista = (itens) => itens.join(', ').replace(/, ([^,]*)$/, ' e $1');
+
+// "Fazer depois" vale para o passo do primeiro acesso; o aviso no painel continua
+const chaveDepois = (id) => `mag-cadastro-depois:${id}`;
+export function mostrarPrimeiroPasso(estado) {
+    try {
+        return estado.perfilCarregado && !estado.perfil && !localStorage.getItem(chaveDepois(estado.usuario.id));
+    } catch {
+        return false; // sem localStorage não dá para lembrar do "depois": fica só o aviso
+    }
+}
+
+/** Card do painel enquanto faltar algum dado essencial */
+export function convitePerfil(perfil) {
+    const falta = faltando(perfil);
+    if (!falta.length) return '';
+    return `
+        <section class="card p-convite">
+            <div class="col">
+                <h2 class="grande">Complete seu cadastro</h2>
+                <p>${perfil ? `Falta ${emLista(falta)}.` : 'Conte um pouco sobre você para a liderança do MAG te conhecer melhor. Leva um minuto.'}</p>
+            </div>
+            <a class="btn" href="#/perfil">Completar cadastro</a>
+        </section>`;
+}
+
+/** Texto do formulário → linha da tabela (campos vazios viram null) */
+function lerFormulario(form, email) {
+    const f = new FormData(form);
+    const texto = (nome) => f.get(nome)?.trim() || null;
+    return {
+        nome: texto('nome'),
+        email: email || null,
+        whatsapp: texto('whatsapp'),
+        nascimento: texto('nascimento'),
+        celula: texto('celula'),
+        tempo_cg: texto('tempo_cg'),
+        atividade: texto('atividade'),
+        areas: f.getAll('areas'),
+        instagram: texto('instagram')?.replace(/^@+/, '') || null,
+        autoriza_lideranca: f.has('autoriza_lideranca'),
+    };
+}
+
+function validar(p) {
+    if (!p.nome) return 'Preencha o seu nome.';
+    const digitos = (p.whatsapp || '').replace(/\D/g, '').length;
+    if (p.whatsapp && (digitos < 10 || digitos > 13)) return 'Confira o WhatsApp: use o DDD e o número.';
+    const anos = idade(p.nascimento);
+    if (anos !== null && !(anos >= 0 && anos <= 110)) return 'Confira a data de nascimento.';
+    if (p.instagram && !/^[\w.]+$/.test(p.instagram)) return 'Confira o Instagram: só o nome de usuário, sem o link.';
+    if (!p.autoriza_lideranca) return 'Para salvar o cadastro, marque o aceite.';
+    return null;
+}
+
+export function telaPerfil(ctx) {
+    const { app, esc, estado, api, voltar, carregandoBotao, pararBotao, mensagemErro } = ctx;
+    if (!estado.perfilCarregado) {
+        // não mostra o formulário vazio: salvar por cima apagaria o cadastro existente
+        app.innerHTML = `${voltar()}<p class="e-aviso erro" role="alert">Não foi possível carregar seu cadastro. Recarregue a página para tentar de novo.</p>`;
+        return;
+    }
+    const primeiroPasso = !estado.perfil;
+    const p = estado.perfil ?? { nome: estado.usuario.name };
+    const campo = (nome, rotulo, extra = '') => `
+        <label class="e-campo">
+            <span>${rotulo}</span>
+            <input name="${nome}" value="${esc(p[nome])}" ${extra}>
+        </label>`;
+    const lista = (nome, rotulo, opcoes) => `
+        <label class="e-campo">
+            <span>${rotulo}</span>
+            <select name="${nome}">
+                <option value="">Escolha</option>
+                ${opcoes.map((o) => `<option ${o === p[nome] ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+        </label>`;
+
+    app.innerHTML = `
+        ${primeiroPasso ? '' : voltar()}
+        <section class="e-topo-pagina col">
+            ${primeiroPasso ? `
+            <span class="tag">Último passo</span>
+            <h1 class="titulo">Complete seu <span class="o">cadastro</span></h1>
+            <p class="lead">Sua conta está pronta. Agora conte um pouco sobre você. Só o nome e o aceite no fim são
+            obrigatórios, e dá para mudar os dados depois em Minha conta.</p>` : `
+            <span class="tag">Informações da conta</span>
+            <h1 class="titulo">Minha <span class="o">conta</span></h1>
+            <p class="lead">Seus dados no MAG. Mude quando precisar.</p>
+            <p class="e-situacao" id="faltaPerfil"></p>`}
+        </section>
+        <form class="p-form" id="formPerfil" novalidate>
+            <fieldset class="card">
+                <legend class="grande">Sobre você</legend>
+                <div class="p-campos">
+                    ${campo('nome', 'Nome completo', 'type="text" autocomplete="name" maxlength="120" required')}
+                    ${campo('nascimento', 'Data de nascimento', 'type="date" autocomplete="bday"')}
+                    ${campo('whatsapp', 'WhatsApp', 'type="tel" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="(11) 90000-0000"')}
+                    ${campo('instagram', 'Instagram', 'type="text" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="seu.usuario"')}
+                    ${campo('atividade', 'Escola, curso ou profissão', 'type="text" maxlength="120"')}
+                </div>
+                <p class="e-situacao">Conta: ${esc(estado.usuario.email)}</p>
+            </fieldset>
+            <fieldset class="card">
+                <legend class="grande">Você no MAG</legend>
+                <div class="p-campos">
+                    ${lista('celula', 'Célula', CELULA_OPCOES)}
+                    ${lista('tempo_cg', 'Tempo de Comunidade da Graça', TEMPOS_CG)}
+                </div>
+                <div class="e-campo" role="group" aria-label="Áreas em que você serve">
+                    <span>Áreas em que você serve</span>
+                    <div class="p-chips">
+                        ${AREAS.map((a) => `<label class="p-chip"><input type="checkbox" name="areas" value="${a}" ${p.areas?.includes(a) ? 'checked' : ''}><span>${a}</span></label>`).join('')}
+                    </div>
+                </div>
+            </fieldset>
+            <label class="p-autoriza">
+                <input type="checkbox" name="autoriza_lideranca" required ${p.autoriza_lideranca ? 'checked' : ''}>
+                <span>Li e aceito que a liderança do MAG veja este cadastro e o meu progresso nos estudos. As respostas
+                e anotações dos cadernos continuam só minhas.<span id="avisoMenor" hidden> Tenho menos de 18 anos, e meu
+                pai, minha mãe ou responsável está de acordo.</span></span>
+            </label>
+            <p class="e-aviso erro" id="erroPerfil" role="alert" hidden></p>
+            <p class="e-aviso ok" id="okPerfil" role="status" hidden>Alterações salvas.</p>
+            <div class="acoes">
+                <button class="btn" type="submit">${primeiroPasso ? 'Salvar e continuar' : 'Salvar alterações'}</button>
+                ${primeiroPasso ? '<button class="btn borda" type="button" id="depois">Fazer depois</button>' : ''}
+            </div>
+            ${primeiroPasso ? '' : `
+            <p class="p-apagar">Não quer mais compartilhar? <button type="button" class="e-link-hoje" id="apagar">Apagar meu cadastro</button></p>`}
+        </form>`;
+
+    const form = app.querySelector('#formPerfil');
+    const erro = app.querySelector('#erroPerfil');
+    const ok = app.querySelector('#okPerfil');
+    const avisoMenor = () => {
+        const anos = idade(form.nascimento.value);
+        const trecho = app.querySelector('#avisoMenor');
+        const maior = anos === null || anos >= 18;
+        const mudou = trecho.hidden && !maior;
+        trecho.hidden = maior;
+        return mudou;
+    };
+    avisoMenor();
+    const avisoFalta = () => {
+        const el = app.querySelector('#faltaPerfil');
+        const falta = faltando(estado.perfil);
+        if (el) el.textContent = falta.length ? `Falta ${emLista(falta)}.` : 'Cadastro completo.';
+    };
+    avisoFalta();
+    app.querySelector('#depois')?.addEventListener('click', () => {
+        try {
+            localStorage.setItem(chaveDepois(estado.usuario.id), '1');
+        } catch {
+            // sem localStorage o passo só não fica lembrado
+        }
+        location.hash = '#/';
+    });
+    // dois toques para apagar; o progresso e as anotações dos estudos ficam
+    const apagar = app.querySelector('#apagar');
+    apagar?.addEventListener('click', async () => {
+        if (!apagar.dataset.confirmar) {
+            apagar.dataset.confirmar = '1';
+            apagar.textContent = 'Toque de novo para apagar. Seu progresso nos estudos continua salvo.';
+            return;
+        }
+        apagar.disabled = true;
+        try {
+            await api.apagarPerfil(estado.usuario.id);
+            estado.perfil = null;
+            ctx.atualizarConta();
+            location.hash = '#/';
+        } catch (err) {
+            apagar.disabled = false;
+            erro.textContent = mensagemErro(err);
+            erro.hidden = false;
+        }
+    });
+    form.addEventListener('input', () => {
+        ok.hidden = true;
+        // o texto do aceite mudou: a pessoa precisa aceitar de novo
+        if (avisoMenor()) form.autoriza_lideranca.checked = false;
+    });
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const dados = lerFormulario(form, estado.usuario.email);
+        // data incompleta: o navegador entrega vazio, então confere antes
+        const problema = form.nascimento.validity.badInput ? 'Confira a data de nascimento.' : validar(dados);
+        erro.hidden = !problema;
+        ok.hidden = true;
+        if (problema) {
+            erro.textContent = problema;
+            return;
+        }
+        const botao = form.querySelector('[type=submit]');
+        carregandoBotao(botao, 'Salvando…');
+        try {
+            await api.salvarPerfil(dados);
+            estado.perfil = dados;
+            ctx.atualizarConta();
+            if (primeiroPasso) {
+                location.hash = '#/';
+                return;
+            }
+            avisoFalta();
+            ok.hidden = false;
+        } catch (err) {
+            erro.textContent = mensagemErro(err);
+            erro.hidden = false;
+        } finally {
+            pararBotao(botao);
+        }
+    });
+}
