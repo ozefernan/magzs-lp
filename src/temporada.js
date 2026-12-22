@@ -240,15 +240,15 @@ export function initTemporada() {
         const [o1, o2] = ondas.children;
         gsap.killTweensOf([o1, o2]);
         gsap.set(ondas, { display: 'block' });
-        gsap.fromTo(o1, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(${raio} at ${origem})`, duration: 1.8, ease: 'power1.inOut' });
-        gsap.fromTo(o2, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(${raio} at ${origem})`, duration: 1.9, delay: 0.3, ease: 'power1.inOut' });
-        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(${raio} at ${origem})`, duration: 2, delay: 0.6, ease: 'power1.inOut', onComplete: () => gsap.set(ondas, { display: 'none' }) });
-        gsap.fromTo('.tp-luz', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: (i) => [0.75, 0.55, 0.3][i], duration: 1.6, delay: 1.2, ease: 'power2.out' });
-        gsap.fromTo('.tp-anima', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.08, delay: 1.5, ease: 'power3.out' });
-        gsap.fromTo('.tp-fill', { scaleX: 0 }, { scaleX: 1, duration: 1.2, delay: 1.9, ease: 'power3.out' });
+        gsap.fromTo(o1, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(${raio} at ${origem})`, duration: 1.2, ease: 'power1.inOut' });
+        gsap.fromTo(o2, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(${raio} at ${origem})`, duration: 1.25, delay: 0.2, ease: 'power1.inOut' });
+        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(${raio} at ${origem})`, duration: 1.35, delay: 0.4, ease: 'power1.inOut', onComplete: () => gsap.set(ondas, { display: 'none' }) });
+        gsap.fromTo('.tp-luz', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: (i) => [0.75, 0.55, 0.3][i], duration: 1.3, delay: 0.85, ease: 'power2.out' });
+        gsap.fromTo('.tp-anima', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.07, delay: 1.05, ease: 'power3.out' });
+        gsap.fromTo('.tp-fill', { scaleX: 0 }, { scaleX: 1, duration: 1, delay: 1.3, ease: 'power3.out' });
         // a árvore cresce de janeiro até hoje
         estado.p = 0;
-        gsap.to(estado, { p: pr.ano, duration: 2.2, delay: 1.4, ease: 'power2.out', onUpdate: () => desenharArvore(arvore, estado.p) });
+        gsap.to(estado, { p: pr.ano, duration: 2, delay: 1, ease: 'power2.out', onUpdate: () => desenharArvore(arvore, estado.p) });
     };
     const fechar = () => {
         if (!aberta) return;
@@ -262,9 +262,13 @@ export function initTemporada() {
     };
 
     aba.addEventListener('click', () => (aberta ? fechar() : abrir()));
+    // o anel gira sempre; no hover acelera aos poucos, sem dar tranco
+    const giro = reduzir ? null : gsap.to(aba.querySelector('.ta-anel'), { rotation: 360, duration: 16, ease: 'none', repeat: -1, transformOrigin: '50% 50%' });
+    const acelera = (v) => giro && gsap.to(giro, { timeScale: v, duration: 0.6, ease: 'power2.out', overwrite: true });
     if (fino) {
-        aba.addEventListener('pointerenter', () => { abrir(); });
-            }
+        aba.addEventListener('pointerenter', () => { acelera(2.6); abrir(); });
+        aba.addEventListener('pointerleave', () => acelera(1));
+    }
     tela.querySelector('.tp-fechar').addEventListener('click', fechar);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
 }

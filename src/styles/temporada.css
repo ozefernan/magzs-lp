@@ -10,12 +10,10 @@
 }
 .temporada-aba:hover, .temporada-aba.aberta { scale: 1.06; box-shadow: 0 12px 50px color-mix(in srgb, var(--t-l1) 70%, transparent); }
 .temporada-aba:focus-visible { outline: 2px solid var(--t-destaque); outline-offset: 4px; }
-.ta-anel { position: absolute; inset: 0; width: 100%; height: 100%; animation: ta-gira 16s linear infinite; }
-.temporada-aba:hover .ta-anel { animation-duration: 6s; }
+.ta-anel { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ta-anel text { font-family: var(--rotulo); font-weight: 500; font-size: 10.5px; fill: var(--texto); }
 .ta-icone { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--t-destaque); color: var(--bg); }
 .ta-icone svg { width: 26px; height: 26px; display: block; }
-@keyframes ta-gira { to { rotate: 360deg; } }
 .intro .temporada-aba { opacity: 0; pointer-events: none; }
 .temporada-aberta { overflow: hidden; }
 
@@ -120,6 +118,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tp-luz, .ta-anel, .arv-copa, .arv-folha, .arv-fruto, .arv-vento path, .arv-p { animation: none; }
+  .tp-luz, .arv-copa, .arv-folha, .arv-fruto, .arv-vento path, .arv-p { animation: none; }
   .arv-p, .arv-vento { display: none; }
 }
