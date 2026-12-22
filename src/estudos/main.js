@@ -299,8 +299,10 @@ function telaPainel() {
         ${ativo ? resumoHoje(ativo) : ''}
         <section class="e-bloco">
             <h2 class="e-secao-titulo">Seus estudos</h2>
-            <div class="grade">
+            <div class="grade e-estudos">
                 ${estudos.map((e) => (e.tipo === 'caderno' ? cardCaderno(e, ctx) : cardEstudo(e))).join('')}
+            </div>
+            <div class="grade e-embreve">
                 ${EM_BREVE.map(cardEmBreve).join('')}
             </div>
         </section>
@@ -408,6 +410,7 @@ function cardEstudo(estudo) {
     }
     return `
         <a class="card e-estudo ${disponivel ? '' : 'tracejado'}" href="#/${esc(estudo.slug)}">
+            ${capaPlano(estudo)}
             <span class="rot">${estudo.tipo === 'plano-leitura' ? 'Plano de leitura' : 'Estudo'}${disponivel ? ` · ${total} dias` : ''}</span>
             <h3 class="grande">${esc(estudo.titulo)}</h3>
             ${estudo.subtitulo ? `<p class="e-sub">${esc(estudo.subtitulo)}</p>` : ''}
@@ -418,6 +421,18 @@ function cardEstudo(estudo) {
                 <p class="e-situacao">${feitos} de ${total} dias · ${pct}%</p>` : ''}
             <span class="mais">${rotulo} →</span>
         </a>`;
+}
+
+/** Capa tipográfica do plano de leitura (mesma altura da arte do caderno) */
+function capaPlano(estudo) {
+    const n = totalItens(estudo);
+    if (!n) return '';
+    return `
+            <div class="e-capa e-capa-plano" aria-hidden="true">
+                <span class="e-capa-num">${n}</span>
+                <span class="e-capa-txt">dias com<br><b>Jesus</b></span>
+                <span class="e-capa-ano">NT · ${esc((estudo.inicio || '').slice(0, 4))}</span>
+            </div>`;
 }
 
 function telaEstudo(estudo) {
