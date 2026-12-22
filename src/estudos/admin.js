@@ -4,6 +4,8 @@ import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
 import { pode } from './acesso.js';
 import { buscarComMemoria } from './memoria.js';
+import { linkWhatsapp } from './mascaras.js';
+import { ligarLembreteAniversarios, secaoAniversarios } from './aniversarios.js';
 
 const DIA_MS = 86400000;
 const comConteudo = estudos.filter((e) => totalItens(e) > 0);
@@ -55,11 +57,11 @@ export function abasAdmin(atual, acesso) {
 
 function linhaPessoa(p, esc) {
     const anos = idade(p.nascimento);
-    const zap = (p.whatsapp || '').replace(/\D/g, '');
+    const zap = linkWhatsapp(p.whatsapp);
     const nasc = p.nascimento?.split('-').reverse().join('/');
     const dados = [
         ['GCEM', esc(p.celula)],
-        ['WhatsApp', zap && `<a href="https://wa.me/${zap.length > 11 ? zap : `55${zap}`}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a>`],
+        ['WhatsApp', zap && `<a href="${zap}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a>`],
         ['Instagram', p.instagram && `<a href="https://www.instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">@${esc(p.instagram)}</a>`],
         ['E-mail', esc(p.email)],
         ['Nascimento', nasc && `${esc(nasc)} (${anos} anos)`],
@@ -128,6 +130,7 @@ export async function telaAdmin(ctx) {
             <div class="hora"><small>Aniversários no mês</small><strong>${aniversarios}</strong></div>
         </section>
         ${pessoas.length ? `
+        ${secaoAniversarios(pessoas, ctx)}
         <div class="p-campos">
             <label class="e-campo"><span>Buscar</span><input id="busca" type="search" placeholder="Nome ou área"></label>
             <label class="e-campo"><span>GCEM</span>
@@ -150,6 +153,7 @@ export async function telaAdmin(ctx) {
             <p>Assim que alguém salvar o cadastro, aparece nesta lista.</p>
         </div>`}`;
     if (!pessoas.length) return;
+    ligarLembreteAniversarios(app);
 
     const busca = app.querySelector('#busca');
     const celula = app.querySelector('#celula');

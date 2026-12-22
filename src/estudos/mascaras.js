@@ -59,3 +59,10 @@ export function mascarar(input, mascara) {
         input.setSelectionRange(pos, pos);
     });
 }
+
+/** Link de conversa no WhatsApp, com o 55 do Brasil quando falta; null sem número */
+export function linkWhatsapp(numero, mensagem) {
+    const zap = (numero || '').replace(/\D/g, '');
+    if (!zap) return null;
+    return `https://wa.me/${zap.length > 11 ? zap : `55${zap}`}${mensagem ? `?text=${encodeURIComponent(mensagem)}` : ''}`;
+}
