@@ -171,7 +171,8 @@ export function telaPerfil(ctx) {
                 ${primeiroPasso ? '<button class="btn borda" type="button" id="depois">Fazer depois</button>' : ''}
             </div>
             ${primeiroPasso ? '' : `
-            <p class="p-apagar">Não quer mais compartilhar? <button type="button" class="e-link-hoje" id="apagar">Apagar meu cadastro</button></p>`}
+            <p class="p-apagar">Não quer mais compartilhar? <button type="button" class="e-link-hoje" id="apagar">Apagar meu cadastro</button></p>
+            <p class="p-apagar">Quer rever como o Hub funciona? <button type="button" class="e-link-hoje" id="verApresentacao">Ver a apresentação</button></p>`}
         </form>`;
 
     const form = app.querySelector('#formPerfil');
@@ -203,6 +204,7 @@ export function telaPerfil(ctx) {
         }
         location.hash = '#/';
     });
+    app.querySelector('#verApresentacao')?.addEventListener('click', () => ctx.abrirApresentacao());
     // dois toques para apagar; o progresso e as anotações dos estudos ficam
     const apagar = app.querySelector('#apagar');
     apagar?.addEventListener('click', async () => {

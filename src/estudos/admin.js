@@ -201,7 +201,7 @@ export async function telaAdmin(ctx) {
             </label>
         </div>
         ${paraConfirmar ? `<p class="e-aviso v-aviso">${paraConfirmar === 1 ? 'Uma pessoa sem conta tem' : `${paraConfirmar} pessoas sem conta têm`} uma conta parecida. <button type="button" class="e-link-hoje" id="verParecidas">Conferir</button></p>` : ''}
-        <section class="a-lista" id="lista" aria-label="Integrantes"></section>` : `
+        <section class="a-lista" id="lista" aria-label="Integrantes" aria-live="polite"></section>` : `
         <div class="card tracejado e-vazio">
             <h2 class="grande">Ninguém por aqui ainda</h2>
             <p>Assim que alguém salvar o cadastro, aparece nesta lista.</p>

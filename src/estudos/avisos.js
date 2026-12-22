@@ -13,9 +13,9 @@ export const iniciarAvisos = (entrarDeNovo) => { aoEntrarDeNovo = entrarDeNovo; 
 
 /**
  * Mostra um aviso e devolve a função que fecha. Avisos com a mesma `chave` se substituem.
- * Com `acao` ({ rotulo, fazer }) ele fica até a pessoa decidir; sem ela, some sozinho.
+ * Com `acao` ({ rotulo, fazer }) ele fica até a pessoa decidir; sem ela, ou com `some`, sai sozinho.
  */
-export function avisar(texto, { tipo = 'erro', acao = null, chave = texto } = {}) {
+export function avisar(texto, { tipo = 'erro', acao = null, some = !acao, chave = texto } = {}) {
     abertos.get(chave)?.fechar();
     if (!caixa) {
         caixa = document.createElement('div');
@@ -50,10 +50,14 @@ export function avisar(texto, { tipo = 'erro', acao = null, chave = texto } = {}
     if (acao) botao(acao.rotulo, 'aviso-acao', acao.fazer);
     botao('✕', 'aviso-fechar').setAttribute('aria-label', 'Fechar aviso');
 
-    if (!acao) {
-        const contar = () => { relogio = setTimeout(fechar, DURACAO); };
-        el.addEventListener('pointerenter', () => clearTimeout(relogio));
-        el.addEventListener('pointerleave', contar);
+    if (some) {
+        const parar = () => clearTimeout(relogio);
+        const contar = () => {
+            parar();
+            relogio = setTimeout(fechar, DURACAO);
+        };
+        for (const evento of ['pointerenter', 'focusin']) el.addEventListener(evento, parar);
+        for (const evento of ['pointerleave', 'focusout']) el.addEventListener(evento, contar);
         contar();
     }
     abertos.set(chave, { el, fechar });

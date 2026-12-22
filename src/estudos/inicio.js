@@ -1,6 +1,7 @@
 // Início do MAG Hub: a leitura de hoje, a sequência, o caderno e o próximo encontro.
 // Cada bloco diz uma coisa só; os números do plano ficam na página do plano.
 import { proximoMag } from '../encontro.js';
+import { avisar } from './avisos.js';
 import { totalItens } from './conteudo/index.js';
 import { botaoLembrete } from './lembrete.js';
 import { convitePerfil } from './perfil.js';
@@ -11,7 +12,7 @@ const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const contarDias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
 export function telaInicio(estudos, ctx) {
-    const { app, esc, estado, alternar, ligarLembrete } = ctx;
+    const { app, esc, estado, ligarLembrete } = ctx;
     const primeiroNome = (estado.usuario?.name || '').split(' ')[0];
     const plano = estudos.find((e) => e.tipo === 'plano-leitura' && totalItens(e) > 0);
     const caderno = estudos.find((e) => e.tipo === 'caderno');
@@ -33,9 +34,30 @@ export function telaInicio(estudos, ctx) {
             </blockquote>` : ''}
         </div>`;
     app.querySelectorAll('[data-marcar]').forEach((el) =>
-        el.addEventListener('click', () => alternar(plano, el.dataset.marcar, true, () => telaInicio(estudos, ctx)))
+        el.addEventListener('click', () => marcar(plano, el.dataset.marcar, () => telaInicio(estudos, ctx), ctx))
     );
     if (plano) ligarLembrete(plano);
+}
+
+/** Marca o dia e oferece desfazer: aqui a leitura marcada dá lugar à próxima e some da tela */
+async function marcar(plano, dia, render, { app, alternar, leituras }) {
+    const tela = location.hash;
+    if (!(await alternar(plano, dia, true, render)) || location.hash !== tela) return;
+    const texto = document.createElement('p');
+    texto.innerHTML = leituras(plano.dias[dia - 1]);
+    const fechar = avisar(`${texto.textContent} marcado como lido.`, {
+        tipo: 'ok',
+        chave: 'desfazer',
+        some: true,
+        acao: {
+            rotulo: 'Desfazer',
+            fazer: () => {
+                alternar(plano, dia, false, render);
+                app.querySelector(`[data-marcar="${dia}"]`)?.focus({ preventScroll: true });
+            },
+        },
+    });
+    window.addEventListener('hashchange', fechar, { once: true });
 }
 
 /** Quantos dias faltam para o plano começar */

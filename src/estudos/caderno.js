@@ -121,7 +121,7 @@ export function cardCaderno(estudo, c) {
             ${estudo.arte ? `<div class="e-capa e-capa-arte" aria-hidden="true"><img src="${esc(estudo.arte)}" alt="" width="900" height="707" loading="lazy"></div>` : ''}
             ${fim ? '<span class="c-selo">Concluído</span>' : ''}
             <span class="rot">${esc(estudo.subtitulo)} · ${total} ministrações</span>
-            <h3 class="grande">${esc(estudo.titulo)}</h3>
+            <h2 class="grande">${esc(estudo.titulo)}</h2>
             <p class="e-sub">${esc(estudo.lema)}</p>
             <p>${esc(estudo.descricao)}</p>
             ${feitos ? `
