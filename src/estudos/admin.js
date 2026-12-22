@@ -1,7 +1,8 @@
 // Visão da liderança (#/admin). O banco só devolve quem deu o aceite no cadastro
-// e só para quem está em estudos.admins; aqui é apenas a apresentação.
+// e só para quem tem a permissão "integrantes" (do GCEM liberado); aqui é apenas a apresentação.
 import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
+import { pode } from './acesso.js';
 import { buscarComMemoria } from './memoria.js';
 
 const DIA_MS = 86400000;
@@ -34,15 +35,21 @@ const ORDENS = {
     parado: (a, b) => new Date(a.ultimo || 0) - new Date(b.ultimo || 0) || ORDENS.nome(a, b),
 };
 
-/** Abas do alto da página, só para quem é admin */
-export function abasAdmin(atual) {
-    const aba = (href, nome) => `<a href="${href}" ${nome === atual ? 'aria-current="page"><i aria-hidden="true"></i' : ''}><span>${nome}</span></a>`;
+const ABAS = [
+    ['#/admin', 'Integrantes', 'integrantes'],
+    ['#/feedbacks', 'Feedbacks', 'feedbacks'],
+    ['#/fotos', 'Fotos', 'fotos'],
+    ['#/acessos', 'Acessos', 'acessos'],
+];
+
+/** Abas do alto da página, só com o que a pessoa pode ver (vazio para quem só tem os estudos) */
+export function abasAdmin(atual, acesso) {
+    const liberadas = ABAS.filter(([, , funcionalidade]) => pode(acesso, funcionalidade));
+    if (!liberadas.length) return '';
+    const aba = ([href, nome]) => `<a href="${href}" ${nome === atual ? 'aria-current="page"><i aria-hidden="true"></i' : ''}><span>${nome}</span></a>`;
     return `
         <nav class="a-abas" aria-label="Seções">
-            ${aba('#/', 'Meus estudos')}
-            ${aba('#/admin', 'Administração')}
-            ${aba('#/feedbacks', 'Feedbacks')}
-            ${aba('#/fotos', 'Fotos')}
+            ${[['#/', 'Meus estudos'], ...liberadas].map(aba).join('')}
         </nav>`;
 }
 
@@ -86,15 +93,16 @@ function linhaPessoa(p, esc) {
 export const buscarIntegrantes = (api) => buscarComMemoria('integrantes', api.carregarIntegrantes);
 
 export async function telaAdmin(ctx) {
-    const { app, esc, api, mensagemErro, setCarregando } = ctx;
-    setCarregando(abasAdmin('Administração'));
+    const { app, esc, estado, api, mensagemErro, setCarregando } = ctx;
+    const abas = abasAdmin('Integrantes', estado.acesso);
+    setCarregando(abas);
     let pessoas;
     try {
         const { perfis, resumo } = await buscarIntegrantes(api);
         pessoas = juntar(perfis, resumo);
     } catch (erro) {
         if (location.hash !== '#/admin') return;
-        app.innerHTML = `${abasAdmin('Administração')}<p class="e-aviso erro" role="alert">Não foi possível carregar os integrantes: ${esc(mensagemErro(erro))}</p>`;
+        app.innerHTML = `${abas}<p class="e-aviso erro" role="alert">Não foi possível carregar os integrantes: ${esc(mensagemErro(erro))}</p>`;
         return;
     }
     // a pessoa pode ter saído da tela enquanto carregava
@@ -107,11 +115,11 @@ export async function telaAdmin(ctx) {
     const celulas = [...new Set(pessoas.map((p) => p.celula).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
     app.innerHTML = `
-        ${abasAdmin('Administração')}
+        ${abas}
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
             <h1 class="titulo">Integrantes</h1>
-            <p class="lead">Aparece aqui quem salvou o cadastro e aceitou compartilhar com a liderança. Use estes dados
+            <p class="lead">${estado.acesso.gcem ? `Você acompanha o GCEM ${esc(estado.acesso.gcem)}. ` : ''}Aparece aqui quem salvou o cadastro e aceitou compartilhar com a liderança. Use estes dados
             apenas para cuidar da galera e não compartilhe fora da liderança.</p>
         </section>
         <section class="e-numeros a-numeros" aria-label="Resumo">

@@ -10,6 +10,8 @@ import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno, precarregarCaderno } from './caderno.js';
 import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
+import { pode, SEM_ACESSO } from './acesso.js';
+import { telaAcessos, buscarAcessos } from './acessos.js';
 import { telaAdmin, abasAdmin, buscarIntegrantes } from './admin.js';
 import { iniciarFeedback, telaFeedbacks, buscarFeedbacks } from './feedback.js';
 import { telaGaleria, buscarGaleria } from './galeria.js';
@@ -30,7 +32,7 @@ const estado = {
     progresso: {},
     anotacoes: {},
     perfil: null,
-    admin: false,
+    acesso: SEM_ACESSO,
     perfilCarregado: false,
 };
 
@@ -304,7 +306,7 @@ function telaPainel() {
     const primeiroNome = (estado.usuario?.name || '').split(' ')[0];
     const ativo = estudos.find((e) => e.tipo === 'plano-leitura' && totalItens(e) > 0);
     app.innerHTML = `
-        ${estado.admin ? abasAdmin('Meus estudos') : ''}
+        ${abasAdmin('Meus estudos', estado.acesso)}
         <section class="e-topo-pagina col">
             <span class="tag">Meus estudos</span>
             <h1 class="titulo">Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}</h1>
@@ -832,6 +834,18 @@ const lembrete = iniciarLembrete();
 const slugDe = (hash) => hash.replace(/^#\/?/, '');
 
 /** Desenha a tela do endereço atual; devolve uma promessa quando ela espera o servidor */
+// telas da liderança: a permissão que abre cada uma e a busca adiantada dos dados
+const TELAS_LIDERANCA = {
+    admin: { permissao: 'integrantes', tela: telaAdmin, buscar: buscarIntegrantes },
+    feedbacks: { permissao: 'feedbacks', tela: telaFeedbacks, buscar: buscarFeedbacks },
+    fotos: { permissao: 'fotos', tela: telaGaleria, buscar: buscarGaleria },
+    acessos: { permissao: 'acessos', tela: telaAcessos, buscar: buscarAcessos },
+};
+const telaLideranca = (slug) => {
+    const alvo = Object.hasOwn(TELAS_LIDERANCA, slug) && TELAS_LIDERANCA[slug];
+    return alvo && pode(estado.acesso, alvo.permissao) ? alvo : null;
+};
+
 function desenharTela() {
     if (!estado.usuario) return telaLogin();
     const slug = slugDe(location.hash);
@@ -839,12 +853,10 @@ function desenharTela() {
     document.body.dataset.temporada = estudo?.temporada || '';
     if (!estudo?.temporada) delete document.body.dataset.temporada;
     // no cadastro, na agenda e na administração o botão só atrapalharia
-    botaoFeedback.hidden = ['perfil', 'devocional', 'admin', 'feedbacks', 'fotos'].includes(slug);
+    botaoFeedback.hidden = ['perfil', 'devocional', ...Object.keys(TELAS_LIDERANCA)].includes(slug);
     if (slug === 'perfil') telaPerfil(ctx);
     else if (slug === 'devocional') return telaDevocional(ctx);
-    else if (slug === 'admin' && estado.admin) return telaAdmin(ctx);
-    else if (slug === 'feedbacks' && estado.admin) return telaFeedbacks(ctx);
-    else if (slug === 'fotos' && estado.admin) return telaGaleria(ctx);
+    else if (telaLideranca(slug)) return telaLideranca(slug).tela(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
     else telaPainel();
@@ -856,9 +868,7 @@ function precarregar(e) {
     if (!link || !estado.usuario) return;
     const slug = slugDe(link.getAttribute('href'));
     if (link.getAttribute('href') === location.hash) return;
-    if (slug === 'admin' && estado.admin) buscarIntegrantes(api).catch(() => {});
-    else if (slug === 'feedbacks' && estado.admin) buscarFeedbacks(api).catch(() => {});
-    else if (slug === 'fotos' && estado.admin) buscarGaleria(api).catch(() => {});
+    if (telaLideranca(slug)) telaLideranca(slug).buscar(api).catch(() => {});
     else if (buscarEstudo(slug)?.tipo === 'caderno') precarregarCaderno(slug, ctx);
 }
 for (const evento of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(evento, precarregar, { passive: true });
@@ -913,7 +923,7 @@ document.getElementById('botaoSair').addEventListener('click', async () => {
     const nome = (estado.usuario?.name || '').split(' ')[0];
     // a saída acontece enquanto a despedida está na tela
     const saida = Promise.all([api.sair().catch(() => {}), new Promise((r) => setTimeout(r, DESPEDIDA_MS))]);
-    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, admin: false, perfilCarregado: false });
+    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, acesso: SEM_ACESSO, perfilCarregado: false });
     delete document.body.dataset.temporada;
     botaoFeedback.hidden = true;
     feedback.limpar();
@@ -934,7 +944,7 @@ window.addEventListener('hashchange', () => {
     trocarTela(desenharTela, { ...entrada, ...entreAbas(entrada.y) });
 });
 
-/** De uma aba para outra (só admin): a barra fica parada e o conteúdo vem do lado da aba escolhida */
+/** De uma aba para outra (só liderança): a barra fica parada e o conteúdo vem do lado da aba escolhida */
 function entreAbas(y) {
     const barra = app.querySelector('.a-abas');
     if (!barra || y > 0 || barra.getBoundingClientRect().bottom < 0) return {};

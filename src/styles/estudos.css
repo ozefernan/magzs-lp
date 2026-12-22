@@ -180,6 +180,7 @@ body.estudos { min-height: 100vh; }
 [data-parte="abas"] .a-abas a:nth-child(2) span { view-transition-name: aba-2; }
 [data-parte="abas"] .a-abas a:nth-child(3) span { view-transition-name: aba-3; }
 [data-parte="abas"] .a-abas a:nth-child(4) span { view-transition-name: aba-4; }
+[data-parte="abas"] .a-abas a:nth-child(5) span { view-transition-name: aba-5; }
 [data-parte="abas"]::view-transition-group(aba-roxa) { border-radius: 999px; background: var(--luz-1); animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 [data-parte="abas"]::view-transition-image-pair(aba-roxa) { display: none; }
 
@@ -502,6 +503,13 @@ body.estudos { min-height: 100vh; }
 .f-quem { font-size: 14px; color: var(--fraco); }
 .f-quem b { color: var(--sub); }
 @media (max-width: 560px) { .a-abas { gap: 0; } .a-abas a { flex: auto; font-size: 13px; padding: 0 4px; } }
+@media (max-width: 380px) { .a-abas a { font-size: 12px; padding: 0 3px; } }
+
+/* ---------- Perfis de acesso (master) ---------- */
+.c-corpo { padding: 18px 20px 22px; border-top: 1px solid var(--linha2); color: var(--sub); }
+.c-form { display: flex; flex-direction: column; gap: 18px; }
+.c-form [hidden] { display: none; }
+.p-chip:has(input:disabled) { opacity: .6; cursor: default; }
 
 /* ---------- Fotos da galeria (liderança) ---------- */
 .g-novo, .g-editar { display: flex; flex-direction: column; gap: 16px; }
