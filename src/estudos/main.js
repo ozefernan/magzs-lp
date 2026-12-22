@@ -381,14 +381,18 @@ function resumoHoje(estudo) {
                 <h2 class="grande">Você leu os ${total} dias!</h2>
                 <a class="btn borda" href="#/${esc(estudo.slug)}">Ver o plano</a>
             </div>`}
-            <div class="e-hub-lado">
+            <div class="card e-hub-lado">
+                <div class="e-hub-cab">
+                    <span class="rot">Seu progresso</span>
+                    <span class="e-hub-pct">${pct}%</span>
+                </div>
+                <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
                 <div class="e-numeros dois">
                     <div class="hora"><small class="l">Sequência</small><strong>${seq} ${seq === 1 ? 'dia' : 'dias'}</strong></div>
                     <div class="hora"><small>Lidos</small><strong>${feitos.size}/${total}</strong></div>
-                    <div class="hora"><small>Concluído</small><strong>${pct}%</strong></div>
                     <div class="hora"><small>${naoComecou ? 'Começa em' : 'Atrasados'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : atrasados}</strong></div>
+                    <div class="hora"><small>Faltam</small><strong>${total - feitos.size}</strong></div>
                 </div>
-                <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
                 ${estudo.versiculo ? `<p class="e-mini-versiculo">“${esc(estudo.versiculo.texto)}” <b>${esc(estudo.versiculo.referencia)}</b></p>` : ''}
             </div>
         </section>`;
@@ -491,7 +495,7 @@ function telaEstudo(estudo) {
         <div class="e-barra larga" role="progressbar" aria-label="Progresso do plano" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
         <p class="e-situacao">${pct}% do plano concluído</p>
 
-        <div class="e-colunas">
+        ${estudo.inicio ? '' : `<div class="e-colunas">
             ${destaque ? `
             <section class="card destaque e-hoje">
                 <span class="rot">${rotuloDestaque}${dataDestaque ? ` · ${rotuloData(dataDestaque)}` : ''}</span>
@@ -507,13 +511,15 @@ function telaEstudo(estudo) {
                 <p>Que a Palavra continue marcando a sua vida. Com quem você pode compartilhar o que aprendeu?</p>
             </section>`}
             ${estudo.metodo ? metodo(estudo.metodo) : ''}
-        </div>
+        </div>`}
 
-        ${estudo.inicio ? calendario(estudo, hoje, destaque) : `
+        ${estudo.inicio ? calendario(estudo, hoje, destaque, rotuloDestaque) : `
         <section class="e-dias" aria-label="Todos os dias">
             <h2 class="e-secao-titulo">Todos os dias</h2>
             ${listaDias(estudo, hoje)}
         </section>`}
+
+        ${estudo.inicio && estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}
 
         ${estudo.versiculo ? `
         <blockquote class="e-versiculo">
@@ -530,6 +536,7 @@ function telaEstudo(estudo) {
     app.querySelectorAll('[data-sel]').forEach((el) =>
         el.addEventListener('click', () => {
             cal.sel = Number(el.dataset.sel);
+            if (el.dataset.irMes) cal.mes = chaveMes(dataDoDia(estudo, cal.sel));
             redesenharCal(estudo);
         })
     );
@@ -562,7 +569,7 @@ function redesenharCal(estudo) {
     window.scrollTo({ top: y });
 }
 
-function calendario(estudo, hoje, destaque) {
+function calendario(estudo, hoje, destaque, rotuloDestaque) {
     const feitos = concluidos(estudo.slug);
     const total = totalItens(estudo);
     if (cal.slug !== estudo.slug) {
@@ -606,6 +613,8 @@ function calendario(estudo, hoje, destaque) {
     const selData = dataDoDia(estudo, sel.dia);
     const selFeito = feitos.has(String(sel.dia));
     const selAtrasado = hoje && sel.dia < hoje && !selFeito;
+    const ehDestaque = destaque && sel.dia === destaque.dia;
+    const alvo = destaque?.dia ?? Math.max(hoje, 1);
 
     return `
         <section class="e-cal" aria-label="Calendário do plano">
@@ -633,7 +642,7 @@ function calendario(estudo, hoje, destaque) {
                     ${celulas}
                 </div>
                 <aside class="card e-cal-dia ${selFeito ? 'feito' : ''}">
-                    <span class="rot">${SEMANA_LONGA[selData.getDay()]}, ${selData.getDate()} de ${MESES[selData.getMonth()]}</span>
+                    <span class="rot">${ehDestaque ? `${rotuloDestaque} · ` : ''}${SEMANA_LONGA[selData.getDay()]}, ${selData.getDate()} de ${MESES[selData.getMonth()]}</span>
                     <p class="e-dia">Dia ${sel.dia} de ${total}${sel.dia === hoje ? ' · hoje' : selAtrasado ? ' · atrasado' : ''}</p>
                     <h3 class="grande e-passagem">${leituras(sel)}</h3>
                     ${sel.titulo ? `<p class="e-sub">${esc(sel.titulo)}</p>` : ''}
@@ -641,6 +650,7 @@ function calendario(estudo, hoje, destaque) {
                     <button type="button" class="btn ${selFeito ? 'borda' : ''}" data-alternar="${sel.dia}">
                         ${selFeito ? '✓ Lido · desmarcar' : 'Marcar como lido'}
                     </button>
+                    ${!ehDestaque ? `<button type="button" class="e-link-hoje" data-sel="${alvo}" data-ir-mes="1">${hoje ? '← Voltar para hoje' : '← Voltar para a primeira leitura'}</button>` : ''}
                     <p class="e-situacao">${lidosMes} de ${m.dias.length} dias lidos em ${MESES[m.mes]}</p>
                 </aside>
             </div>

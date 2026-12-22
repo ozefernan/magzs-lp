@@ -135,11 +135,13 @@ function desenhar(estudo) {
     app.innerHTML = `
         ${voltar()}
         <section class="c-hero">
-            <div class="col">
+            ${estudo.arte ? `<div class="c-hero-arte"><img class="c-arte" src="${esc(estudo.arte)}" alt="${esc(estudo.titulo)}" width="900" height="707"></div>` : ''}
+            <div class="col c-hero-txt">
                 <span class="tag">${esc(estudo.subtitulo)}</span>
-                ${estudo.arte ? `<img class="c-arte" src="${esc(estudo.arte)}" alt="${esc(estudo.titulo)}" width="900" height="707">` : ''}
-                <p class="c-lema">${lema}</p>
                 <h1 class="c-titulo">Caderno de <span class="o">anotações</span> ministeriais</h1>
+                <p class="c-lema">${lema}</p>
+            </div>
+            <div class="c-hero-ficha">
                 <dl class="ficha">
                     ${estudo.ficha.map((f) => `<div><dt>${esc(f.rot)}</dt><dd>${esc(f.valor)}</dd></div>`).join('')}
                 </dl>
