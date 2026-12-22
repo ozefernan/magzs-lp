@@ -5,6 +5,8 @@ import { idade } from './perfil.js';
 import { pode } from './acesso.js';
 import { buscarComMemoria } from './memoria.js';
 import { secaoAniversarios } from './aniversarios.js';
+import { buscarAcessos } from './acessos.js';
+import { FILTROS, aoTocarVinculo, blocoVinculo, mesclar, sugerir } from './vinculo.js';
 
 const DIA_MS = 86400000;
 const comConteudo = estudos.filter((e) => totalItens(e) > 0);
@@ -54,7 +56,7 @@ export function abasAdmin(atual, acesso) {
         </nav>`;
 }
 
-function linhaPessoa(p, esc) {
+function linhaPessoa(p, esc, contasLivres) {
     const anos = idade(p.nascimento);
     const zap = (p.whatsapp || '').replace(/\D/g, '');
     const nasc = p.nascimento?.split('-').reverse().join('/');
@@ -79,14 +81,17 @@ function linhaPessoa(p, esc) {
             </div>`;
     });
     return `
-        <details class="e-mes a-pessoa">
+        <details class="e-mes a-pessoa" ${p.pre ? `data-pre="${esc(p.pre.id)}"` : ''}>
             <summary>
                 <span class="a-nome">${esc(p.nome)}<small>${[anos !== null && `${anos} anos`, esc(p.celula)].filter(Boolean).join(' · ')}</small></span>
-                <span class="e-mes-conta">${quando(p.ultimo)}</span>
+                <span class="e-mes-conta">${p.conta === 'nao' ? 'Sem conta' : `<b class="v-selo">Com conta</b>${p.conta === 'criada' ? 'Falta o cadastro' : quando(p.ultimo)}`}${p.parecidas?.length ? '<b class="v-selo borda">Confirmar conta</b>' : ''}</span>
             </summary>
             <div class="a-corpo">
                 <dl>${dados.map(([rotulo, valor]) => `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>`).join('')}</dl>
-                <div class="a-estudos">${progresso.join('')}</div>
+                ${p.conta === 'completa' ? `<div class="a-estudos">${progresso.join('')}</div>` : `<p>${p.conta === 'criada'
+        ? 'Já criou a conta. Os outros dados aparecem quando completar o cadastro e aceitar compartilhar com a liderança.'
+        : 'Ainda não tem conta no MAG Hub. Os outros dados aparecem quando a pessoa se cadastrar.'}</p>`}
+                ${contasLivres ? blocoVinculo(p, contasLivres, esc) : ''}
             </div>
         </details>`;
 }
@@ -98,9 +103,14 @@ export async function telaAdmin(ctx) {
     const abas = abasAdmin('Integrantes', estado.acesso);
     setCarregando(abas);
     let pessoas;
+    let contasLivres = null; // só o master vincula contas
     try {
-        const { perfis, resumo } = await buscarIntegrantes(api);
-        pessoas = juntar(perfis, resumo);
+        const [{ perfis, resumo, preCadastros }, contas] = await Promise.all([
+            buscarIntegrantes(api),
+            pode(estado.acesso, 'acessos') ? buscarAcessos(api) : null,
+        ]);
+        pessoas = mesclar(juntar(perfis, resumo), preCadastros);
+        if (contas) contasLivres = sugerir(pessoas, contas);
     } catch (erro) {
         if (location.hash !== '#/admin') return;
         app.innerHTML = `${abas}<p class="e-aviso erro" role="alert">Não foi possível carregar os integrantes: ${esc(mensagemErro(erro))}</p>`;
@@ -112,6 +122,8 @@ export async function telaAdmin(ctx) {
     const mes = new Date().getMonth() + 1;
     const ativos = pessoas.filter((p) => p.ultimo && Date.now() - new Date(p.ultimo) < 7 * DIA_MS).length;
     const aniversarios = pessoas.filter((p) => Number(p.nascimento?.split('-')[1]) === mes).length;
+    const comConta = pessoas.filter(FILTROS.com[1]).length;
+    const paraConfirmar = pessoas.filter(FILTROS.confirmar[1]).length;
 
     const celulas = [...new Set(pessoas.map((p) => p.celula).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
@@ -120,11 +132,13 @@ export async function telaAdmin(ctx) {
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
             <h1 class="titulo">Integrantes</h1>
-            <p class="lead">${estado.acesso.gcem ? `Você acompanha o GCEM ${esc(estado.acesso.gcem)}. ` : ''}Aparece aqui quem salvou o cadastro e aceitou compartilhar com a liderança. Use estes dados
+            <p class="lead">${estado.acesso.gcem ? `Você acompanha o GCEM ${esc(estado.acesso.gcem)}. ` : ''}Quem ainda não tem conta aparece com os dados da inscrição do
+            acampamento. O resto aparece quando a pessoa salva o cadastro e aceita compartilhar com a liderança. Use estes dados
             apenas para cuidar da galera e não compartilhe fora da liderança.</p>
         </section>
         <section class="e-numeros a-numeros" aria-label="Resumo">
             <div class="hora"><small class="l">Integrantes</small><strong>${pessoas.length}</strong></div>
+            <div class="hora"><small>Com conta</small><strong>${comConta}</strong></div>
             <div class="hora"><small>Ativos em 7 dias</small><strong>${ativos}</strong></div>
             <div class="hora"><small>Aniversários no mês</small><strong>${aniversarios}</strong></div>
         </section>
@@ -138,6 +152,12 @@ export async function telaAdmin(ctx) {
                     ${celulas.map((c) => `<option>${esc(c)}</option>`).join('')}
                 </select>
             </label>
+            <label class="e-campo"><span>Conta</span>
+                <select id="conta">
+                    <option value="">Todas</option>
+                    ${Object.entries(FILTROS).filter(([valor]) => valor !== 'confirmar' || paraConfirmar).map(([valor, [nome]]) => `<option value="${valor}">${nome}</option>`).join('')}
+                </select>
+            </label>
             <label class="e-campo"><span>Ordenar por</span>
                 <select id="ordem">
                     <option value="nome">Nome</option>
@@ -146,6 +166,7 @@ export async function telaAdmin(ctx) {
                 </select>
             </label>
         </div>
+        ${paraConfirmar ? `<p class="e-aviso v-aviso">${paraConfirmar === 1 ? 'Uma pessoa sem conta tem' : `${paraConfirmar} pessoas sem conta têm`} uma conta parecida. <button type="button" class="e-link-hoje" id="verParecidas">Conferir</button></p>` : ''}
         <section class="a-lista" id="lista" aria-label="Integrantes"></section>` : `
         <div class="card tracejado e-vazio">
             <h2 class="grande">Ninguém por aqui ainda</h2>
@@ -155,18 +176,31 @@ export async function telaAdmin(ctx) {
 
     const busca = app.querySelector('#busca');
     const celula = app.querySelector('#celula');
+    const conta = app.querySelector('#conta');
     const ordem = app.querySelector('#ordem');
     const desenhar = () => {
         const termo = simplificar(busca.value.trim());
         const visiveis = pessoas
             .filter((p) => !celula.value || p.celula === celula.value)
+            .filter((p) => !conta.value || FILTROS[conta.value][1](p))
             .filter((p) => simplificar([p.nome, ...(p.areas || [])].join(' ')).includes(termo))
             .sort(ORDENS[ordem.value]);
         app.querySelector('#lista').innerHTML =
-            visiveis.map((p) => linhaPessoa(p, esc)).join('') || '<p class="e-situacao">Ninguém encontrado com essa busca.</p>';
+            visiveis.map((p) => linhaPessoa(p, esc, contasLivres)).join('') || '<p class="e-situacao">Ninguém encontrado com essa busca.</p>';
     };
     busca.addEventListener('input', desenhar);
     celula.addEventListener('change', desenhar);
+    conta.addEventListener('change', desenhar);
     ordem.addEventListener('change', desenhar);
+    app.querySelector('#verParecidas')?.addEventListener('click', () => {
+        conta.value = 'confirmar';
+        desenhar();
+    });
+    app.querySelector('#lista').addEventListener('click', (e) => {
+        const botao = e.target.closest('[data-vincular]');
+        if (!botao) return;
+        const id = botao.closest('[data-pre]').dataset.pre;
+        aoTocarVinculo(botao, pessoas.find((p) => p.pre?.id === id), ctx, () => location.hash === '#/admin' && telaAdmin(ctx));
+    });
     desenhar();
 }
