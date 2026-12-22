@@ -1,11 +1,14 @@
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/dm-sans';
 import '@fontsource/dm-mono/latin-500.css';
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/silkscreen/latin-400.css';
 import '../styles/main.css';
 import '../styles/estudos.css';
 import * as api from './api.js';
 import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
+import { telaCaderno, cardCaderno } from './caderno.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
@@ -15,6 +18,7 @@ const estado = {
     usuario: null,
     inscricoes: {},
     progresso: {},
+    anotacoes: {},
 };
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -106,6 +110,26 @@ function proximoPendente(estudo) {
 
 const leituras = (d) => d.leituras.map((r) => esc(porExtenso(r))).join(' · ');
 
+/** Botão com rodinha e texto de espera; pararBotao volta ao original */
+function carregandoBotao(botao, texto) {
+    if (botao.dataset.original == null) botao.dataset.original = botao.innerHTML;
+    botao.disabled = true;
+    botao.setAttribute('aria-busy', 'true');
+    botao.innerHTML = `<span class="e-roda" aria-hidden="true"></span>${esc(texto)}`;
+}
+
+function pararBotao(botao) {
+    if (botao.dataset.original != null) botao.innerHTML = botao.dataset.original;
+    delete botao.dataset.original;
+    botao.disabled = false;
+    botao.removeAttribute('aria-busy');
+}
+
+// voltar do Google pelo botão "voltar" do navegador: a página vem do cache com o botão carregando
+window.addEventListener('pageshow', (e) => {
+    if (e.persisted) document.querySelectorAll('[aria-busy="true"]').forEach(pararBotao);
+});
+
 function setCarregando() {
     app.innerHTML = '<div class="e-carregando"><span></span></div>';
 }
@@ -174,10 +198,14 @@ function telaLogin(modo = 'entrar', aviso = '') {
         })
     );
 
-    app.querySelector('#botaoGoogle')?.addEventListener('click', async () => {
+    app.querySelector('#botaoGoogle')?.addEventListener('click', async (e) => {
+        const botao = e.currentTarget;
+        carregandoBotao(botao, 'Abrindo o Google…');
         try {
             await api.entrarComGoogle();
+            // a página vai para o Google; o botão fica carregando até sair daqui
         } catch (erro) {
+            pararBotao(botao);
             mostrarErro(mensagemErro(erro));
         }
     });
@@ -195,7 +223,7 @@ function telaLogin(modo = 'entrar', aviso = '') {
             );
             return;
         }
-        botao.disabled = true;
+        carregandoBotao(botao, modo === 'esqueci' ? 'Enviando…' : modo === 'cadastrar' ? 'Criando conta…' : 'Entrando…');
         try {
             if (modo === 'entrar') {
                 estado.usuario = await api.entrar(dados.email.trim(), dados.senha);
@@ -210,7 +238,7 @@ function telaLogin(modo = 'entrar', aviso = '') {
         } catch (erro) {
             mostrarErro(mensagemErro(erro));
         } finally {
-            botao.disabled = false;
+            pararBotao(botao);
         }
     });
 
@@ -261,7 +289,7 @@ function telaNovaSenha(token) {
 
 function telaPainel() {
     const primeiroNome = (estado.usuario?.name || '').split(' ')[0];
-    const ativo = estudos.find((e) => totalItens(e) > 0);
+    const ativo = estudos.find((e) => e.tipo === 'plano-leitura' && totalItens(e) > 0);
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Meus estudos</span>
@@ -272,7 +300,7 @@ function telaPainel() {
         <section class="e-bloco">
             <h2 class="e-secao-titulo">Seus estudos</h2>
             <div class="grade">
-                ${estudos.map(cardEstudo).join('')}
+                ${estudos.map((e) => (e.tipo === 'caderno' ? cardCaderno(e, ctx) : cardEstudo(e))).join('')}
                 ${EM_BREVE.map(cardEmBreve).join('')}
             </div>
         </section>
@@ -680,6 +708,9 @@ function alertaErro(erro) {
     setTimeout(() => aviso.remove(), 5000);
 }
 
+// o que o caderno usa daqui (evita dependência circular de estado)
+const ctx = { estado, app, esc, api, alternar, concluidos, voltar, alertaErro };
+
 // ---------- Roteamento ----------
 
 function rotear() {
@@ -687,7 +718,10 @@ function rotear() {
     const slug = location.hash.replace(/^#\/?/, '');
     const estudo = slug && buscarEstudo(slug);
     window.scrollTo({ top: 0 });
-    if (estudo) telaEstudo(estudo);
+    document.body.dataset.temporada = estudo?.temporada || '';
+    if (!estudo?.temporada) delete document.body.dataset.temporada;
+    if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
+    else if (estudo) telaEstudo(estudo);
     else telaPainel();
 }
 
@@ -706,7 +740,8 @@ async function iniciarAreaLogada() {
 
 document.getElementById('botaoSair').addEventListener('click', async () => {
     await api.sair().catch(() => {});
-    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {} });
+    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {} });
+    delete document.body.dataset.temporada;
     history.replaceState(null, '', '/estudos/');
     telaLogin();
 });

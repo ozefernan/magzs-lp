@@ -51,6 +51,9 @@ body.estudos { min-height: 100vh; }
 .e-aviso.ok { background: color-mix(in srgb, var(--luz-1) 14%, transparent); border: 1px solid color-mix(in srgb, var(--luz-1) 50%, transparent); color: #fff !important; }
 .e-aviso[hidden] { display: none; }
 .btn:disabled { opacity: .6; cursor: wait; transform: none; }
+.btn[aria-busy="true"] { opacity: .85; }
+.e-roda { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: e-gira .7s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .e-roda { animation-duration: 1.6s; } }
 @media (max-width: 760px) { .e-form { justify-self: stretch; max-width: none; } }
 
 /* painel */
@@ -202,3 +205,80 @@ body.estudos { min-height: 100vh; }
   .e-cal-grade { gap: 4px; }
   .e-cal-mes { min-width: 8rem; font-size: 17px; }
 }
+
+/* ============================================
+   Caderno (ex.: S.O.M do Chamado, ACAMP 2K26)
+   Cores da temporada vêm de [data-temporada] no body (main.css).
+   Visual do caderno do acamp: Anton nos títulos, Silkscreen nos números,
+   texto bíblico em caixa com filete laranja.
+   ============================================ */
+.c-card .c-card-arte { width: 150px; height: auto; margin: -4px 0 4px -6px; }
+.c-card:hover { border-color: color-mix(in srgb, var(--luz-1) 70%, transparent); }
+.c-card .e-sub { color: var(--destaque) !important; }
+
+.c-hero .col { gap: 18px; }
+.c-arte { width: min(100%, 460px); height: auto; margin: 4px 0 -8px -10px; filter: drop-shadow(0 24px 50px color-mix(in srgb, var(--luz-2) 35%, transparent)); }
+.c-lema { font-family: "Anton", var(--display); font-size: clamp(22px, 3.4vw, 30px); letter-spacing: .01em; text-transform: uppercase; color: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.c-lema i { font-style: normal; font-size: .6em; color: var(--fraco); }
+.c-titulo { margin: 0; font-family: "Anton", var(--display); font-weight: 400; text-transform: uppercase; line-height: .98; font-size: clamp(44px, 8vw, 92px); letter-spacing: .005em; }
+.c-hero .ficha { grid-template-columns: auto auto 1fr; }
+.c-hero .ficha dt { color: var(--destaque); }
+.c-hero .ficha dd { font-family: "Anton", var(--display); font-weight: 400; font-size: 19px; letter-spacing: .02em; white-space: normal; }
+.c-aviso { font-size: 14px; font-style: italic; color: var(--fraco); max-width: 40rem; line-height: 1.5; }
+@media (max-width: 560px) { .c-hero .ficha { grid-template-columns: 1fr 1fr; } }
+
+.c-progresso { display: flex; flex-direction: column; gap: 8px; }
+
+.c-indice { display: flex; flex-direction: column; border-top: 1px solid var(--linha); }
+.c-indice button { display: grid; grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1.4fr) 1.5rem; align-items: center; gap: 16px; padding: 18px 8px; border: 0; border-bottom: 1px solid var(--linha); background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: background-color .2s ease; }
+.c-indice button:hover { background: color-mix(in srgb, var(--luz-1) 12%, transparent); }
+.c-ind-num { font-family: "Silkscreen", var(--rotulo); font-size: 14px; color: var(--destaque); }
+.c-indice b { font-family: "Anton", var(--display); font-weight: 400; font-size: clamp(20px, 2.6vw, 28px); text-transform: uppercase; letter-spacing: .01em; }
+.c-ind-tema { color: var(--sub); font-size: 15px; }
+.c-indice i { font-style: normal; justify-self: end; color: var(--fraco); }
+.c-indice .lida i { color: var(--acento); }
+.c-indice .lida b { color: var(--fraco); }
+@media (max-width: 700px) { .c-indice button { grid-template-columns: 2.4rem 1fr 1.2rem; gap: 4px 12px; } .c-ind-tema { grid-column: 2 / 3; grid-row: 2; font-size: 14px; } .c-indice i { grid-column: 3; grid-row: 1 / 3; } }
+
+.c-secao { scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 22px; padding: 40px 0 8px; border-top: 1px solid var(--linha2); }
+.c-secao > .btn { align-self: flex-start; }
+.c-secao-topo { display: flex; align-items: center; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--linha); }
+.c-num { font-family: "Anton", var(--display); font-size: clamp(64px, 10vw, 104px); line-height: .85; color: var(--luz-1); }
+.c-nome { margin: 0; font-family: "Anton", var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(30px, 5vw, 52px); line-height: 1; letter-spacing: .01em; }
+.c-tema { margin-top: 6px; font-style: italic; color: var(--sub); font-size: 17px; }
+.c-secao.lida .c-num { color: var(--acento); }
+
+.c-corpo { display: flex; flex-direction: column; gap: 18px; max-width: 46rem; }
+.c-texto { margin: 0; padding: 20px 22px; border-radius: 0 14px 14px 0; background: rgba(255, 255, 255, .045); border-left: 3px solid var(--luz-1); }
+.c-texto figcaption { font-family: "Anton", var(--display); text-transform: uppercase; font-size: 18px; letter-spacing: .02em; margin-bottom: 10px; color: #fff; }
+.c-texto figcaption span { color: var(--destaque); }
+.c-texto p { color: var(--sub); line-height: 1.7; font-size: 16px; }
+.c-pontos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.c-pontos li { position: relative; padding-left: 26px; line-height: 1.55; font-size: 17px; color: #fff; }
+.c-pontos li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 9px; height: 9px; background: var(--luz-1); }
+.c-paragrafos { display: flex; flex-direction: column; gap: 12px; }
+.c-paragrafos p { line-height: 1.65; font-size: 17px; color: var(--sub); }
+.c-subtitulo { margin: 14px 0 0; font-family: "Anton", var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(40px, 7vw, 64px); line-height: 1; letter-spacing: .01em; }
+.c-h { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-family: "Anton", var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(22px, 3.4vw, 30px); letter-spacing: .01em; }
+.c-h span { font-family: "Silkscreen", var(--rotulo); font-size: .6em; color: var(--destaque); }
+.c-h small { font-family: var(--rotulo); font-size: 12px; letter-spacing: .12em; color: var(--fraco); }
+.c-frase { margin: 0; padding: 22px 24px; border-radius: 16px; background: color-mix(in srgb, var(--luz-1) 14%, transparent); border: 1px solid color-mix(in srgb, var(--luz-1) 45%, transparent); }
+.c-frase p { font-family: "Anton", var(--display); text-transform: uppercase; font-size: clamp(20px, 3vw, 28px); line-height: 1.15; letter-spacing: .01em; color: #fff; }
+.c-frase cite { display: block; margin-top: 10px; font-style: normal; font-family: var(--rotulo); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); }
+.c-frase .c-frase-extra { margin-top: 10px; font-family: var(--corpo); text-transform: none; font-size: 15px; color: var(--sub); }
+.c-topicos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.c-topicos li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--linha); background: rgba(21, 21, 23, .5); font-weight: 600; line-height: 1.3; }
+.c-topicos span { font-family: "Silkscreen", var(--rotulo); font-size: 13px; color: var(--destaque); }
+@media (max-width: 560px) { .c-topicos { grid-template-columns: 1fr; } }
+.c-palavra { padding: 20px 22px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--luz-2) 60%, transparent); }
+.c-termo { font-family: "Anton", var(--display); text-transform: uppercase; font-size: 24px; letter-spacing: .02em; margin-bottom: 10px !important; }
+.c-termo span { font-family: var(--rotulo); text-transform: none; font-size: 14px; letter-spacing: .04em; color: var(--acento); margin-left: 8px; }
+.c-palavra ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--sub); line-height: 1.55; }
+
+.c-perguntas { display: flex; flex-direction: column; gap: 18px; }
+.c-campo { display: flex; flex-direction: column; gap: 8px; }
+.c-campo > span { font-family: "Anton", var(--display); text-transform: uppercase; font-size: 19px; letter-spacing: .02em; }
+.c-campo textarea { font: inherit; font-size: 16px; line-height: 1.55; color: #fff; background: rgba(9, 9, 11, .6); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; resize: vertical; min-height: 96px; background-image: repeating-linear-gradient(transparent 0 calc(1.55em + 0px), transparent 0); }
+.c-campo textarea:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--luz-1) 30%, transparent); }
+.c-status { min-height: 1em; font-family: var(--rotulo); font-size: 11px; letter-spacing: .08em; color: var(--fraco); }
+.c-card .grande { font-family: "Anton", var(--display); font-weight: 400; font-stretch: normal; text-transform: uppercase; letter-spacing: .01em; }
