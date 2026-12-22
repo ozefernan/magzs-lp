@@ -80,7 +80,7 @@
 /* vento: a árvore balança a partir da base, com rajadas */
 .arv-copa { transform-box: view-box; transform-origin: 200px 410px; animation: balanca 6s ease-in-out infinite; }
 @keyframes balanca { 0%, 100% { rotate: -.6deg; } 30% { rotate: 1.6deg; } 42% { rotate: .4deg; } 55% { rotate: 2.4deg; } 75% { rotate: -.2deg; } }
-.temporada[data-estacao="abrigo"] .arv-copa { animation-duration: 4s; }
+.temporada[data-estacao="inverno"] .arv-copa { animation-duration: 4s; }
 .arv-vento path { fill: none; stroke: var(--t-destaque); stroke-width: 1.5; stroke-linecap: round; opacity: .35; stroke-dasharray: 60 600; animation: sopra 5s linear infinite; }
 .arv-vento path:nth-child(2) { animation-delay: -1.7s; animation-duration: 6s; }
 .arv-vento path:nth-child(3) { animation-delay: -3.2s; animation-duration: 4.5s; }
@@ -92,7 +92,7 @@
 @keyframes floco { from { translate: 40px 0; } to { translate: -120px 480px; } }
 .folha-cai { fill: var(--t-folha); transform-box: fill-box; transform-origin: center; animation-name: folha-cai; }
 @keyframes folha-cai { 0% { translate: 0 0; rotate: 0deg; opacity: 0; } 10% { opacity: 1; } 50% { translate: 60px 150px; rotate: 200deg; } 90% { opacity: 1; } 100% { translate: 20px 320px; rotate: 420deg; opacity: 0; } }
-.temporada[data-estacao="abrigo"] .arv-folha { opacity: .75; }
+.temporada[data-estacao="inverno"] .arv-folha { opacity: .75; }
 
 /* ondas que preenchem a tela antes do conteúdo */
 .tp-ondas { position: fixed; inset: 0; z-index: 74; display: none; pointer-events: none; }

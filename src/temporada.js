@@ -4,7 +4,7 @@
  * acompanhando as estações.
  *
  * O ano tem 3 temporadas: T1 jan–jun (Semear), T2 julho (Abrigo), T3 ago–dez (Colher).
- * Para ver outra temporada sem esperar a data: ?temporada=semear | abrigo | colher
+ * Para ver outra temporada sem esperar a data: ?temporada=semear | inverno | colher
  */
 import gsap from 'gsap';
 import './styles/temporada.css';
@@ -19,7 +19,7 @@ const TEMPORADAS = [
         versiculo: ['“Semeie a sua semente pela manhã, e à tarde não descanse as mãos.”', 'Eclesiastes 11:6'],
     },
     {
-        id: 'abrigo', t: 'T2', meses: [7, 7], estacao: 'Inverno', verbo: 'abrigo', periodo: 'Julho',
+        id: 'inverno', t: 'T2', meses: [7, 7], estacao: 'Inverno', verbo: 'inverno', periodo: 'Julho',
         cores: { l1: '#3d8bff', l2: '#1f3fd1', l3: '#9fdcff', destaque: '#a9d8ff', folha: '#a9d8ff' },
         texto: 'Julho é pausa. Férias, frio e tempo pra ficar perto: intensivos, missões e a fogueira com a galera. A raiz cresce quando ninguém está vendo.',
         itens: [['Foco', 'Descansar, se aprofundar e servir nas férias.'], ['Na prática', 'Programações especiais de férias, avisadas no Instagram.']],
@@ -38,7 +38,7 @@ const DIA = 86400000;
 const BROTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 22V11"/><path d="M12 15c-4 0-6.5-2.5-7-6.5 4 0 6.5 2.5 7 6.5z"/><path d="M12 11c.4-4 3-6.6 7-7-.4 4-3 6.6-7 7z"/></svg>';
 const FLOCO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>';
 const SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 18a7 7 0 0 1 14 0"/><path d="M12 4v3M5.6 8.6l2 2M18.4 8.6l-2 2M2 18h20"/></svg>';
-const ICONE = { semear: BROTO, abrigo: FLOCO, colher: SOL };
+const ICONE = { semear: BROTO, inverno: FLOCO, colher: SOL };
 
 /** Hoje no relógio de São Paulo (UTC-3), como data UTC "de calendário". */
 function hojeSP() {
@@ -98,7 +98,7 @@ function particulas(id) {
         // sementes/pólen subindo com a brisa
         return Array.from({ length: 16 }, (_, i) => `<circle class="arv-p semente" cx="${40 + n(i + 1, 320)}" cy="${300 + n(i + 7, 110)}" r="${1.6 + (i % 3) * 0.8}" style="--d:${(6 + n(i + 3, 5)).toFixed(1)}s;--a:-${n(i + 5, 8).toFixed(1)}s"/>`).join('');
     }
-    if (id === 'abrigo') {
+    if (id === 'inverno') {
         // neve que cai na diagonal com o vento
         return Array.from({ length: 40 }, (_, i) => `<circle class="arv-p floco" cx="${n(i + 1, 420)}" cy="${-20 - n(i + 2, 60)}" r="${1.4 + (i % 3) * 0.9}" style="--d:${(5 + n(i + 3, 6)).toFixed(1)}s;--a:-${n(i + 4, 10).toFixed(1)}s"/>`).join('');
     }
