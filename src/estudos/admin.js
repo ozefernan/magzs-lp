@@ -4,7 +4,7 @@ import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
 import { pode } from './acesso.js';
 import { buscarComMemoria } from './memoria.js';
-import { ligarLembreteAniversarios, secaoAniversarios } from './aniversarios.js';
+import { secaoAniversarios } from './aniversarios.js';
 
 const DIA_MS = 86400000;
 const comConteudo = estudos.filter((e) => totalItens(e) > 0);
@@ -152,7 +152,6 @@ export async function telaAdmin(ctx) {
             <p>Assim que alguém salvar o cadastro, aparece nesta lista.</p>
         </div>`}`;
     if (!pessoas.length) return;
-    ligarLembreteAniversarios(app);
 
     const busca = app.querySelector('#busca');
     const celula = app.querySelector('#celula');
