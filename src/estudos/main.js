@@ -323,47 +323,43 @@ function telaNovaSenha(token) {
 
 // ---------- Telas: área logada ----------
 
-// o que ainda vai chegar em cada tela
-const EM_BREVE = {
-    estudos: [
-        { rot: 'Cursos', titulo: 'Cursos do MAG', texto: 'Aulas em sequência, para fazer no seu ritmo.' },
-        { rot: 'Série de estudos', titulo: 'Estudos dos GCEMs', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
-    ],
-    devocionais: [
-        { rot: 'Textos', titulo: 'Devocionais do MAG', texto: 'Textos curtos para os dias especiais, como o Acampamento.' },
-    ],
-};
+// o que ainda vai chegar em Estudos
+const EM_BREVE = [
+    { rot: 'Cursos', titulo: 'Cursos do MAG', texto: 'Aulas em sequência, para fazer no seu ritmo.' },
+    { rot: 'Série de estudos', titulo: 'Estudos dos GCEMs', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
+    { rot: 'Textos', titulo: 'Devocionais do MAG', texto: 'Textos curtos para os dias especiais, como o Acampamento.' },
+];
 
-/** Tudo o que é para estudar: planos de leitura, cadernos e o que vem por aí */
+/** Tudo o que é para estudar: o que se faz todo dia (planos e devocional), os cadernos e o que vem por aí */
 function telaEstudos() {
+    const cadernos = estudos.filter((e) => e.tipo === 'caderno');
+    const planos = estudos.filter((e) => e.tipo !== 'caderno');
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Estudos</span>
             <h1 class="titulo">Meus <span class="o">estudos</span></h1>
-            <p class="lead">Planos de leitura e cadernos do MAG.</p>
+            <p class="lead">Seu plano de leitura, seu devocional e os cadernos do MAG.</p>
         </section>
         <div class="grade e-estudos">
-            ${estudos.map((e) => (e.tipo === 'caderno' ? cardCaderno(e, ctx) : cardEstudo(e))).join('')}
+            ${planos.map(cardEstudo).join('')}
+            ${cardDevocional()}
+            ${cadernos.map((e) => cardCaderno(e, ctx)).join('')}
         </div>
-        <div class="grade e-embreve">${EM_BREVE.estudos.map(cardEmBreve).join('')}</div>`;
+        <div class="grade e-embreve">${EM_BREVE.map(cardEmBreve).join('')}</div>`;
 }
 
-function telaDevocionais() {
-    app.innerHTML = `
-        <section class="e-topo-pagina col">
-            <span class="tag">Devocional</span>
-            <h1 class="titulo">Seu <span class="o">devocional</span></h1>
-            <p class="lead">Seu tempo com Deus, do seu jeito.</p>
-        </section>
-        <div class="grade e-embreve">
-            <a class="card e-estudo" href="#/devocional">
-                <span class="rot">Agenda</span>
-                <h2 class="grande">Minha agenda</h2>
-                <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
-                <span class="mais">Montar agenda →</span>
-            </a>
-            ${EM_BREVE.devocionais.map(cardEmBreve).join('')}
-        </div>`;
+function cardDevocional() {
+    return `
+        <a class="card e-estudo" href="#/devocional">
+            <div class="e-capa e-capa-plano" aria-hidden="true">
+                <svg class="e-capa-icone" width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/></svg>
+                <span class="e-capa-txt">tempo com<br><b>Deus</b></span>
+            </div>
+            <span class="rot">Devocional</span>
+            <h2 class="grande">Meu devocional</h2>
+            <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
+            <span class="mais">Montar agenda →</span>
+        </a>`;
 }
 
 function cardEmBreve(e) {
@@ -779,8 +775,7 @@ function desenharTela() {
     else if (telaLideranca(slug)) return telaLideranca(slug).tela(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
-    else if (slug === 'estudos') telaEstudos();
-    else if (slug === 'devocionais') telaDevocionais();
+    else if (['estudos', 'devocionais'].includes(slug)) telaEstudos(); // devocionais: endereço antigo
     else if (slug === 'lideranca' && abasLiberadas(estado.acesso).length) telaOpcoes(ctx);
     else telaInicio(estudos, ctx);
 }

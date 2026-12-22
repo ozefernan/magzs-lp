@@ -379,6 +379,7 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 .e-capa-num { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 92px; line-height: .8; letter-spacing: -.04em; color: #fff; }
 .e-capa-txt { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 18px; line-height: 1.05; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
 .e-capa-txt b { color: var(--acento); }
+.e-capa-icone { flex: none; color: #fff; }
 .e-capa-ano { position: absolute; right: 16px; bottom: 12px; font-family: var(--rotulo); font-size: 11px; letter-spacing: .14em; color: rgba(255, 255, 255, .8); }
 .e-capa-arte { display: grid; place-items: center; background: radial-gradient(90% 120% at 80% 10%, color-mix(in srgb, var(--luz-1) 70%, transparent), transparent 60%), radial-gradient(80% 120% at 10% 100%, color-mix(in srgb, var(--luz-2) 55%, transparent), transparent 60%), #120d0b; }
 .e-capa-arte img { height: 132px; width: auto; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .5)); }

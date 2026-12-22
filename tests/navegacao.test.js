@@ -15,10 +15,10 @@ function barra(slug, acesso) {
 const nomes = (links) => links.map((a) => a.textContent.trim());
 
 test('navegação: Liderança só aparece para quem tem alguma permissão, e com uma só abre direto a tela dela', () => {
-    assert.deepEqual(nomes(barra('', com('integrante'))), ['Início', 'Estudos', 'Devocional']);
+    assert.deepEqual(nomes(barra('', com('integrante'))), ['Início', 'Estudos']);
     const lider = barra('fotos', com('lider', ['fotos']));
-    assert.equal(lider[3].getAttribute('href'), '#/fotos');
-    assert.equal(barra('', com('master'))[3].getAttribute('href'), '#/lideranca');
+    assert.equal(lider[2].getAttribute('href'), '#/fotos');
+    assert.equal(barra('', com('master'))[2].getAttribute('href'), '#/lideranca');
     apagarNavegacao();
     assert.equal(document.querySelectorAll('a').length, 0);
 });
@@ -27,14 +27,14 @@ test('navegação: a parte atual fica marcada também dentro de um estudo', () =
     const marcado = (slug) => nomes(barra(slug, com('master')).filter((a) => a.hasAttribute('aria-current')));
     assert.deepEqual(marcado(''), ['Início']);
     assert.deepEqual(marcado('365-dias-com-jesus-2027'), ['Estudos']);
-    assert.deepEqual(marcado('devocional'), ['Devocional']);
+    assert.deepEqual(marcado('devocional'), ['Estudos']);
     assert.deepEqual(marcado('acessos'), ['Liderança']);
     assert.deepEqual(marcado('perfil'), []);
     assert.equal(secaoDa('perfil'), 'conta');
 });
 
 test('navegação: a lista vem antes do detalhe, e as partes seguem a ordem da barra', () => {
-    const ordem = ['', 'estudos', 'som-do-chamado-2026', 'devocionais', 'devocional', 'lideranca', 'admin', 'perfil'].map(ordemDaTela);
+    const ordem = ['', 'estudos', 'devocional', 'lideranca', 'admin', 'perfil'].map(ordemDaTela);
     assert.deepEqual(ordem, [...ordem].sort((a, b) => a - b));
     assert.equal(new Set(ordem).size, ordem.length);
 });
