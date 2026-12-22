@@ -23,7 +23,7 @@ const aviso = (titulo, texto) =>
 function telaEventos(albuns) {
     document.title = TITULO;
     app.replaceChildren(
-        cabecalho('Galeria', 'A gente em fotos', 'Os melhores momentos do MAG, evento por evento.'),
+        cabecalho('Galeria', 'Memórias', 'Os melhores momentos do MAG, evento por evento.'),
         albuns.length
             ? el('div', { class: 'g-lista' }, ...albuns.map((a) => cardAlbum({ ...a, capa: a.fotos[0].mini, total: a.fotos.length })))
             : aviso('As fotos estão chegando', 'Assim que a liderança publicar o primeiro evento, ele aparece aqui.'));
@@ -59,6 +59,6 @@ try {
 } catch (erro) {
     console.error(erro);
     app.replaceChildren(
-        cabecalho('Galeria', 'A gente em fotos', 'Os melhores momentos do MAG, evento por evento.'),
+        cabecalho('Galeria', 'Memórias', 'Os melhores momentos do MAG, evento por evento.'),
         aviso('Não deu para carregar as fotos', 'Confira sua internet e recarregue a página.'));
 }

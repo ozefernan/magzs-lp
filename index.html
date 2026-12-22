@@ -69,7 +69,7 @@
                 <a href="#estudos" class="link">Estudos</a>
                 <a href="#servir" class="link">Ministérios</a>
                 <a href="#acamp" class="link">Acampamento</a>
-                <a href="#galeria" class="link" hidden>Fotos</a>
+                <a href="#galeria" class="link">Fotos</a>
                 <a href="#contato" class="link">Contato</a>
             </nav>
 
@@ -270,13 +270,15 @@
             </div>
         </section>
 
-        <!-- Galeria: os 3 eventos mais novos. Fica escondida até existir foto publicada (src/main.js) -->
-        <section class="secao" id="galeria" hidden>
-            <div class="wrap col">
-                <span class="tag">GALERIA</span>
-                <h2 class="titulo">A gente <span class="o">em fotos</span></h2>
-                <div class="g-lista"></div>
-                <div class="acoes"><a class="btn borda ima" href="/galeria/">Ver todos os eventos</a></div>
+        <!-- Galeria: a palavra em contorno se enche com as fotos dos eventos mais novos (src/main.js) -->
+        <section class="secao memorias" id="galeria">
+            <div class="wrap"><span class="tag rev">GALERIA</span></div>
+            <h2 class="mem-palavra" aria-label="Memórias"><span aria-hidden="true">Memórias</span></h2>
+            <div class="wrap mem-base">
+                <div class="mem-aviso rev">
+                    <b class="grande">As fotos estão chegando</b>
+                    <p class="lead">Assim que o primeiro evento for publicado, ele aparece aqui.</p>
+                </div>
             </div>
         </section>
 

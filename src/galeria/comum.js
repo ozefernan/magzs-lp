@@ -31,3 +31,13 @@ export function cardAlbum({ titulo, data, slug, capa, total }) {
             el('b', { class: 'grande' }, titulo),
             el('small', {}, `${dataPorExtenso(data)} · ${contarFotos(total)}`)));
 }
+
+const PALAVRA = [['Memórias'], ['Memó', 'rias'], ['Mem', 'óri', 'as'], ['Me', 'mó', 'ri', 'as']];
+
+/** Até 4 fotos para encher a palavra: uma de cada evento por vez, do mais novo para o mais antigo */
+export function fotosDaPalavra(albuns) {
+    const previas = albuns.map((a) => a.previas ?? [a.capa]);
+    const maior = Math.max(...previas.map((p) => p.length));
+    const fotos = Array.from({ length: maior }, (_, i) => previas.map((p) => p[i])).flat().filter(Boolean).slice(0, 4);
+    return PALAVRA[fotos.length - 1].map((letras, i) => ({ letras, foto: fotos[i] }));
+}
