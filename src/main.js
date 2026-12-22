@@ -13,6 +13,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/silkscreen/latin-400.css';
 import '@fontsource/caveat/latin-700.css';
 import './styles/main.css';
+import { initTemporada } from './temporada.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -549,4 +550,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initContagem();
     initPrecarga();
     initEaster();
+    initTemporada();
 });
