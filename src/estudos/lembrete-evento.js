@@ -1,28 +1,40 @@
-// Evento diário do lembrete. Usado no navegador (link do Google Agenda) e em
-// api/lembrete.js (arquivo .ics), por isso não pode depender do DOM nem do Vite.
+// Evento diário do lembrete e o que todo evento de calendário precisa. Usado no navegador (link do Google Agenda) e em
+// api/ (arquivos .ics), por isso não pode depender do DOM nem do Vite.
 
 const FUSO = 'America/Sao_Paulo';
-const SITE = 'https://www.magzs.com.br/estudos/';
+export const SITE = 'https://www.magzs.com.br/estudos/';
 const DURACAO_MIN = 15;
 
-const dois = (n) => String(n).padStart(2, '0');
+export const dois = (n) => String(n).padStart(2, '0');
 
 export const horaValida = (hora) => /^([01]\d|2[0-3]):[0-5]\d$/.test(hora ?? '');
 
 /** "AAAA-MM-DD" + n dias */
-function somarDias(iso, n) {
+export function somarDias(iso, n) {
     const [a, m, d] = iso.split('-').map(Number);
     return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10);
 }
 
 /** Data e hora de São Paulo neste instante */
-function agoraEmSaoPaulo(agora) {
+export function agoraEmSaoPaulo(agora) {
     const p = Object.fromEntries(
         new Intl.DateTimeFormat('en-CA', {
             timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
         }).formatToParts(agora).map((x) => [x.type, x.value])
     );
     return { data: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` };
+}
+
+const compacta = (iso) => iso.replaceAll('-', '');
+
+/** Início e fim no formato do calendário; o fim pode cair no dia seguinte */
+export function periodo(data, hora, minutos) {
+    const [h, m] = hora.split(':').map(Number);
+    const fimMin = h * 60 + m + minutos;
+    return {
+        inicio: `${compacta(data)}T${dois(h)}${dois(m)}00`,
+        fim: `${compacta(somarDias(data, Math.floor(fimMin / 1440)))}T${dois(Math.floor(fimMin / 60) % 24)}${dois(fimMin % 60)}00`,
+    };
 }
 
 /**
@@ -37,17 +49,13 @@ export function eventoLembrete(estudo, hora, agora = new Date()) {
     const primeiro = proximo > estudo.inicio ? proximo : estudo.inicio;
     if (primeiro > ultimo) return null;
 
-    const [h, m] = hora.split(':').map(Number);
-    const fimMin = h * 60 + m + DURACAO_MIN;
-    const compacta = (iso) => iso.replaceAll('-', '');
     const link = `${SITE}#/${estudo.slug}`;
     return {
         uid: `lembrete-${estudo.slug}@magzs.com.br`,
         titulo: `Leitura do dia • ${estudo.titulo}`,
         descricao: `Abra a leitura de hoje e marque como lida: ${link}`,
         link,
-        inicio: `${compacta(primeiro)}T${dois(h)}${dois(m)}00`,
-        fim: `${compacta(somarDias(primeiro, Math.floor(fimMin / 1440)))}T${dois(Math.floor(fimMin / 60) % 24)}${dois(fimMin % 60)}00`,
+        ...periodo(primeiro, hora, DURACAO_MIN),
         // UNTIL é sempre em UTC: 23h59 do último dia em São Paulo (UTC-3)
         regra: `RRULE:FREQ=DAILY;UNTIL=${compacta(somarDias(ultimo, 1))}T025959Z`,
     };

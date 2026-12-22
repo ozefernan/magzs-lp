@@ -510,7 +510,37 @@ body.estudos { min-height: 100vh; }
 .e-pos-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .l-corpo { color: var(--sub); line-height: 1.5; }
 .l-corpo .f-topo { color: #fff; }
-.l-corpo input[type=time] { appearance: none; -webkit-appearance: none; width: 100%; min-height: 54px; color-scheme: dark; }
-.l-corpo input[type=time]::-webkit-date-and-time-value { text-align: left; }
-.l-corpo .btn[aria-disabled] { opacity: .5; pointer-events: none; }
+.e-campo input[type=time] { appearance: none; -webkit-appearance: none; width: 100%; min-height: 54px; color-scheme: dark; }
+.e-campo input[type=time]::-webkit-date-and-time-value { text-align: left; }
+.l-corpo .btn[aria-disabled], .d-quando .btn[aria-disabled] { opacity: .5; pointer-events: none; }
 @media (max-width: 560px) { .e-seq .btn, .e-pos-barra .btn { width: 100%; } .e-seq-semana { width: 100%; justify-content: space-between; } }
+
+/* ---------- Agenda do devocional ---------- */
+.d-corpo { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
+.d-corpo > .card { min-width: 0; gap: 18px; }
+.d-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.d-total { font-family: var(--rotulo); font-size: 13px; letter-spacing: .06em; color: var(--acento); white-space: nowrap; }
+.d-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.d-momento { display: grid; grid-template-columns: 52px minmax(0, 1fr) 124px auto; align-items: center; gap: 12px; }
+.d-hora { font-family: var(--rotulo); font-weight: 500; font-size: 15px; color: var(--destaque); }
+.d-acoes { display: flex; gap: 6px; }
+.d-acoes button { width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--linha); background: none; color: #fff; font-size: 16px; cursor: pointer; }
+.d-acoes button:hover:not(:disabled) { border-color: var(--destaque); }
+.d-acoes button:disabled { opacity: .3; cursor: default; }
+.d-adicionar { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid var(--linha2); }
+.d-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.d-sugestoes button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--linha); background: rgba(9, 9, 11, .6); color: var(--sub); font: inherit; font-size: 15px; cursor: pointer; }
+.d-sugestoes button:hover:not(:disabled) { color: #fff; border-color: var(--destaque); }
+.d-sugestoes button:disabled { opacity: .4; cursor: default; }
+.d-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.d-dias .p-chip span { width: 100%; justify-content: center; padding: 0; border-radius: 12px; font-size: 13px; }
+.d-resumo { margin: 0; }
+.card .d-resumo b { color: #fff; }
+.d-quando .e-situacao:empty { display: none; }
+@media (max-width: 1020px) { .d-corpo { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .d-lista { gap: 0; }
+  .d-momento { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px 10px; padding: 14px 0; border-top: 1px solid var(--linha2); }
+  .d-momento .d-nome { grid-column: 2 / -1; }
+  .d-momento .d-min { grid-column: 2; }
+}
