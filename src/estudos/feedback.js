@@ -1,5 +1,6 @@
 // Feedback sobre a área de estudos: botão flutuante com formulário para todos
 // e a lista (#/feedbacks) só para quem tem essa permissão. No banco, os outros só enviam.
+import { tituloComAjuda } from './ajuda.js';
 import { abasAdmin } from './admin.js';
 import { blocoFalha, ligarFalha } from './avisos.js';
 import { mensagemErro } from './erros.js';
@@ -109,7 +110,7 @@ export async function telaFeedbacks(ctx) {
         ${abas}
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
-            <h1 class="titulo">Feedbacks</h1>
+            ${tituloComAjuda('Feedbacks', 'lideranca', 'feedbacks')}
             <p class="lead">O que a galera achou do MAG Hub e o que quer ver mais. Os mais novos vêm primeiro.</p>
         </section>
         ${falha ? falha : lista.length ? `

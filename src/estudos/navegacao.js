@@ -4,7 +4,7 @@ import { abasLiberadas } from './admin.js';
 
 const LIDERANCA = ['lideranca', 'admin', 'feedbacks', 'fotos', 'acessos'];
 
-const SECOES = {
+export const SECOES = {
     inicio: { nome: 'Início', href: '#/', icone: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
     estudos: { nome: 'Estudos', href: '#/estudos', icone: '<path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/>' },
     devocionais: { nome: 'Devocional', href: '#/devocionais', icone: '<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/>' },

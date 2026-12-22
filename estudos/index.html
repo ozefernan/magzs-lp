@@ -64,7 +64,7 @@
 
     <main class="e-main">
         <div class="luzes" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span></div>
-        <div class="wrap e-app" id="app" aria-live="polite">
+        <div class="wrap e-app" id="app">
             <div class="e-carregando"><span></span></div>
         </div>
     </main>
@@ -107,6 +107,24 @@
             <div class="f-obrigado" id="okFeedback" role="status" hidden>
                 <p>Recebemos sua mensagem. Valeu por ajudar a melhorar o MAG Hub!</p>
                 <button class="btn cheio" type="button" data-fechar>Fechar</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- tutoriais do Hub e da liderança (src/estudos/apresentacao.js) -->
+    <dialog class="f-janela n-janela" id="janelaApresentacao" aria-labelledby="tituloApresentacao">
+        <button class="f-fechar" type="button" data-fechar aria-label="Pular tutorial">✕</button>
+        <div class="n-arte" aria-hidden="true"></div>
+        <div class="f-corpo">
+            <div class="n-texto" aria-live="polite">
+                <span class="rot"></span>
+                <h2 class="grande" id="tituloApresentacao" tabindex="-1" autofocus></h2>
+                <p></p>
+                <ul></ul>
+            </div>
+            <div class="n-botoes">
+                <button class="btn borda" type="button" data-voltar>Voltar</button>
+                <button class="btn" type="button" data-avancar>Próximo</button>
             </div>
         </div>
     </dialog>

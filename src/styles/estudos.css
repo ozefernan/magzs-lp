@@ -139,7 +139,7 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 /* versículo do plano */
 .e-versiculo { margin: 24px 0 0; padding: 32px; border-radius: 20px; background: var(--luz-1); color: #fff; }
 .e-versiculo p { margin: 0; font-family: var(--display); font-stretch: var(--largura); font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; font-size: clamp(20px, 3vw, 30px); line-height: 1.15; }
-.e-versiculo cite { display: block; margin-top: 14px; font-style: normal; font-family: var(--rotulo); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); }
+.e-versiculo cite { display: block; margin-top: 14px; font-style: normal; font-family: var(--rotulo); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--acento) 45%, #fff); }
 
 /* estados */
 .e-carregando { display: flex; justify-content: center; padding: 120px 0; }
@@ -410,7 +410,7 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 .e-conta { position: relative; }
 .e-conta svg { flex: none; }
 .e-conta.pendente::after { content: ""; position: absolute; top: 0; right: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--acento); border: 2px solid var(--bg); }
-.e-conta b { padding: 3px 8px; border-radius: 999px; background: var(--luz-1); color: #fff; font-family: var(--rotulo); font-weight: 500; font-size: 10px; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; }
+.e-conta b { padding: 3px 8px; border-radius: 999px; background: var(--luz-1); color: var(--no-botao); font-family: var(--rotulo); font-weight: 500; font-size: 10px; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; }
 .e-conta b[hidden] { display: none; }
 @media (max-width: 860px) { .btn.e-conta { width: 42px; padding: 0; } .btn.e-conta:has(b:not([hidden])) { width: auto; padding: 0 12px; } .e-conta span { display: none; } }
 /* celular estreito: o selo desce para a borda do botão, senão empurra o "Sair" para fora */
@@ -638,7 +638,7 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 .h-nav a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .h-topo { display: flex; gap: 2px; margin-right: auto; }
 .h-topo a { min-height: 44px; padding: 0 15px; border-radius: 999px; font-size: 15px; }
-.h-topo a[aria-current] { background: var(--luz-1); color: #fff; }
+.h-topo a[aria-current] { background: var(--luz-1); color: var(--no-botao); }
 .h-topo svg { display: none; }
 .h-barra { display: none; }
 .e-area:has(+ .h-topo:not(:empty)) { margin-right: 0; }
@@ -710,3 +710,72 @@ html:has(.estudos) { scroll-padding-top: 96px; }
   .i-leitura + .i-seq::before { content: ""; height: 1px; background: var(--linha); }
   .i-versiculo { padding: 24px; }
 }
+
+/* o título recebe o foco quando a tela muda, só para o leitor de tela anunciar */
+h1[tabindex="-1"]:focus { outline: none; }
+
+/* ---------- Tutoriais do Hub e da liderança ---------- */
+.n-janela { width: min(440px, calc(100vw - 32px)); }
+.n-janela > .f-fechar { position: absolute; top: 12px; right: 12px; z-index: 1; background: rgba(9, 9, 11, .55); border-color: transparent; }
+.n-arte { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; height: 228px; padding: 38px 16px 16px; color: #fff; background: radial-gradient(120% 140% at 85% 10%, var(--luz-1), var(--luz-2) 55%, #1a0b44); }
+.n-arte::after { content: ""; position: absolute; inset: 0; background-image: var(--grao); opacity: .22; mix-blend-mode: overlay; pointer-events: none; }
+.n-icone { color: var(--acento); }
+.n-barra { display: flex; gap: 4px; width: 100%; padding: 6px; border-radius: 18px; background: #0e0e11; }
+.n-barra > span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 13px; color: var(--fraco); font-size: 12px; font-weight: 600; }
+.n-barra .ativo { background: var(--luz-1); color: var(--no-botao); }
+.n-texto { display: flex; flex-direction: column; gap: 10px; min-height: 196px; }
+.n-texto .rot { font-family: var(--rotulo); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--acento); }
+.n-texto .grande { margin: 0; }
+.n-texto .grande:focus { outline: none; }
+.n-texto p { color: var(--sub); line-height: 1.5; }
+.n-texto ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; color: var(--sub); font-size: 15px; line-height: 1.45; }
+.n-texto li { position: relative; padding-left: 20px; }
+.n-texto li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 7px; height: 7px; border-radius: 50%; background: var(--acento); }
+.n-detalhada .n-arte { height: 190px; padding-top: 24px; }
+.n-detalhada .n-icone svg { width: 60px; height: 60px; }
+.n-detalhada .n-icone:only-child { margin: auto; }
+.n-detalhada .n-texto { min-height: 264px; }
+.n-botoes { display: flex; gap: 12px; }
+.n-botoes .btn { flex: 1; }
+/* em telas baixas o texto rola e os botões continuam à vista */
+@media (max-height: 700px) { .n-botoes { position: sticky; bottom: 0; margin: 0 -24px -24px; padding: 12px 24px 20px; background: var(--bg2); } }
+@media (max-width: 380px) {
+  .n-arte { height: 186px; padding: 24px 12px 12px; }
+  .n-icone svg { width: 56px; height: 56px; }
+  .n-detalhada .n-arte { height: 142px; padding-top: 12px; gap: 10px; }
+  .n-detalhada .n-icone svg { width: 44px; height: 44px; }
+  .n-texto .rot { font-size: 11px; letter-spacing: .04em; }
+  .n-barra { gap: 0; padding: 4px; }
+  .n-barra > span { font-size: 10px; }
+  .i-leitura .acoes { flex-wrap: wrap; }
+}
+
+/* ---------- Devocional ---------- */
+.dv-agenda { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+.dv-agenda .e-capa { height: auto; min-height: 220px; margin: 0; padding: 0 28px; border-radius: 0; color: #fff; }
+.dv-agenda .e-capa svg { flex: none; }
+.dv-agenda-txt { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 28px; }
+.dv-embreve { margin-top: 40px; }
+.dv-embreve ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 18px 0 0; padding: 0; list-style: none; }
+.dv-embreve .card { gap: 8px; padding: 20px; }
+.dv-embreve svg { color: var(--destaque); }
+.dv-embreve .grande { margin: 4px 0 0; font-size: 18px; }
+.dv-embreve p { font-size: 15px; line-height: 1.4; }
+@media (max-width: 960px) { .dv-embreve ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@media (max-width: 700px) {
+  .dv-agenda { display: flex; flex-direction: column; }
+  .dv-agenda .e-capa { width: 100%; min-height: 130px; }
+  .dv-agenda-txt { padding: 22px; }
+  .dv-embreve { margin-top: 30px; }
+  .dv-embreve .card { padding: 16px; }
+}
+@media (max-width: 380px) { .dv-embreve .grande { font-size: 16px; } }
+/* "?" ao lado do título */
+.e-titulo-ajuda { display: flex; align-items: center; gap: 20px; }
+.e-titulo-ajuda .titulo { min-width: 0; overflow-wrap: anywhere; }
+.e-ajuda { flex: none; width: 44px; height: 44px; border: 1px solid var(--destaque); border-radius: 50%; background: none; color: var(--destaque); font: 700 20px/1 var(--corpo); cursor: pointer; }
+.e-ajuda:hover { color: #fff; background: color-mix(in srgb, var(--luz-1) 40%, transparent); }
+.e-ajuda:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+@media (max-width: 960px) { .e-titulo-ajuda { justify-content: space-between; width: 100%; } }
+/* "Integrantes" cabe em uma linha ao lado do botão */
+@media (max-width: 480px) { .e-titulo-ajuda { gap: 10px; } .e-titulo-ajuda .titulo { font-size: 8.6vw; } }

@@ -167,7 +167,7 @@ main { counter-reset: secao; }
 .tile .num { font-family: var(--rotulo); font-weight: 500; font-size: 11px; letter-spacing: .12em; color: var(--acento); }
 .acoes { display: flex; gap: 12px; flex-wrap: wrap; }
 .hora { flex: 1; min-width: 6.5rem; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .06); }
-.hora small { display: block; font-family: var(--rotulo); font-weight: 500; font-size: 10px; letter-spacing: .12em; color: var(--fraco); }
+.hora small { display: block; font-family: var(--rotulo); font-weight: 500; font-size: 10px; letter-spacing: .12em; color: var(--sub); }
 .hora small.l { color: var(--acento); }
 .hora strong { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; letter-spacing: -.02em; font-size: 24px; }
 

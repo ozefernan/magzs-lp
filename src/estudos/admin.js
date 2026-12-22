@@ -1,5 +1,6 @@
 // Visão da liderança (#/admin). O banco só devolve quem deu o aceite no cadastro
 // e só para quem tem a permissão "integrantes" (do GCEM liberado); aqui é apenas a apresentação.
+import { tituloComAjuda } from './ajuda.js';
 import { blocoFalha, ligarFalha } from './avisos.js';
 import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
@@ -49,7 +50,7 @@ const ABAS = [
 export const abasLiberadas = (acesso) => ABAS.filter(([, , funcionalidade]) => pode(acesso, funcionalidade));
 
 // tela de entrada da liderança: o que se faz em cada parte
-const OPCOES = {
+export const OPCOES = {
     integrantes: ['Ver integrantes', 'Cadastros, progresso nos estudos e aniversários da galera.', '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-1.500-5-4-5.700"/>'],
     feedbacks: ['Ler feedbacks', 'O que a galera achou do MAG Hub e o que quer ver mais.', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12z"/>'],
     fotos: ['Enviar fotos', 'Crie eventos e publique fotos na galeria do site.', '<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/>'],
@@ -61,7 +62,7 @@ export function telaLideranca({ app, estado }) {
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">${PAPEIS[estado.acesso.papel]}</span>
-            <h1 class="titulo">Lide<span class="o">rança</span></h1>
+            ${tituloComAjuda('Lide<span class="o">rança</span>', 'lideranca')}
             <p class="lead">Escolha o que você quer fazer.</p>
         </section>
         <div class="grade l-opcoes">
@@ -165,7 +166,7 @@ export async function telaAdmin(ctx) {
         ${abas}
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
-            <h1 class="titulo">Integrantes</h1>
+            ${tituloComAjuda('Integrantes', 'lideranca', 'integrantes')}
             <p class="lead">${estado.acesso.gcem ? `Você acompanha o GCEM ${esc(estado.acesso.gcem)}. ` : ''}Quem ainda não tem conta aparece com os dados da inscrição do
             acampamento. O resto aparece quando a pessoa salva o cadastro e aceita compartilhar com a liderança. Use estes dados
             apenas para cuidar da galera e não compartilhe fora da liderança.</p>
@@ -201,7 +202,7 @@ export async function telaAdmin(ctx) {
             </label>
         </div>
         ${paraConfirmar ? `<p class="e-aviso v-aviso">${paraConfirmar === 1 ? 'Uma pessoa sem conta tem' : `${paraConfirmar} pessoas sem conta têm`} uma conta parecida. <button type="button" class="e-link-hoje" id="verParecidas">Conferir</button></p>` : ''}
-        <section class="a-lista" id="lista" aria-label="Integrantes"></section>` : `
+        <section class="a-lista" id="lista" aria-label="Integrantes" aria-live="polite"></section>` : `
         <div class="card tracejado e-vazio">
             <h2 class="grande">Ninguém por aqui ainda</h2>
             <p>Assim que alguém salvar o cadastro, aparece nesta lista.</p>

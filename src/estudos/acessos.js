@@ -1,5 +1,6 @@
 // Perfis de acesso (#/acessos), só para o master: escolher o perfil de cada conta
 // ou liberar funcionalidades uma a uma. O banco recusa a mudança de qualquer outra pessoa.
+import { tituloComAjuda } from './ajuda.js';
 import { avisarErro, blocoFalha, ligarFalha } from './avisos.js';
 import { abasAdmin } from './admin.js';
 import { FUNCIONALIDADES, PAPEIS, resumoAcesso } from './acesso.js';
@@ -126,7 +127,7 @@ export async function telaAcessos(ctx) {
         ${abas}
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
-            <h1 class="titulo">Acessos</h1>
+            ${tituloComAjuda('Acessos', 'lideranca', 'acessos')}
             <p class="lead">Escolha o perfil de cada pessoa ou libere só o que ela precisa. O Admin vê tudo, menos esta
             tela. O Líder e o Integrante veem apenas as funcionalidades marcadas.</p>
         </section>
@@ -141,7 +142,7 @@ export async function telaAcessos(ctx) {
                 </summary>
                 <div class="c-corpo">${formulario(p, esc)}</div>
             </details>`).join('')}
-            <p class="e-situacao" id="ninguem" hidden>Ninguém encontrado com essa busca.</p>
+            <p class="e-situacao" id="ninguem" role="status" hidden>Ninguém encontrado com essa busca.</p>
         </section>`}`;
     if (falha) return ligarFalha(app, () => telaAcessos(ctx));
 

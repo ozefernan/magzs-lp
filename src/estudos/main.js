@@ -23,7 +23,8 @@ import { calcularSequencia } from './sequencia.js';
 import { botaoLembrete, iniciarLembrete } from './lembrete.js';
 import { telaDevocional } from './devocional.js';
 import { telaInicio } from './inicio.js';
-import { apagarNavegacao, atualizarNavegacao, ordemDaTela, voltarPara } from './navegacao.js';
+import { iniciarApresentacao } from './apresentacao.js';
+import { apagarNavegacao, atualizarNavegacao, ordemDaTela, SECOES, voltarPara } from './navegacao.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
@@ -162,7 +163,7 @@ function telaLogin(modo = 'entrar', aviso = '') {
                 <h2 class="grande">${titulo}</h2>
                 <p>${sub}</p>
                 ${aviso ? `<p class="e-aviso ok">${esc(aviso)}</p>` : ''}
-                <p class="e-aviso erro" id="erroAuth" hidden></p>
+                <p class="e-aviso erro" id="erroAuth" role="alert" hidden></p>
                 ${modo === 'cadastrar' ? `
                 <label class="e-campo">
                     <span>Nome</span>
@@ -268,7 +269,7 @@ function telaNovaSenha(token) {
             <form class="card e-form" id="formSenha" novalidate>
                 <h2 class="grande">Nova senha</h2>
                 <p>Escolha uma nova senha com pelo menos 8 caracteres.</p>
-                <p class="e-aviso erro" id="erroSenha" hidden></p>
+                <p class="e-aviso erro" id="erroSenha" role="alert" hidden></p>
                 <label class="e-campo">
                     <span>Nova senha</span>
                     <input name="senha" type="password" minlength="8" autocomplete="new-password" required>
@@ -323,15 +324,16 @@ function telaNovaSenha(token) {
 // ---------- Telas: área logada ----------
 
 // o que ainda vai chegar em cada tela
-const EM_BREVE = {
-    estudos: [
-        { rot: 'Cursos', titulo: 'Cursos do MAG', texto: 'Aulas em sequência, para fazer no seu ritmo.' },
-        { rot: 'Série de estudos', titulo: 'Estudos dos GCEMs', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
-    ],
-    devocionais: [
-        { rot: 'Textos', titulo: 'Devocionais do MAG', texto: 'Textos curtos para os dias especiais, como o Acampamento.' },
-    ],
-};
+const ESTUDOS_EM_BREVE = [
+    { rot: 'Cursos', titulo: 'Cursos do MAG', texto: 'Aulas em sequência, para fazer no seu ritmo.' },
+    { rot: 'Série de estudos', titulo: 'Estudos dos GCEMs', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
+];
+const DEVOCIONAL_EM_BREVE = [
+    { titulo: 'Palavra do dia', texto: 'Um versículo para começar bem.', icone: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>' },
+    { titulo: 'Vídeos', texto: 'Mensagens curtas para assistir.', icone: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>' },
+    { titulo: 'Palavras rápidas', texto: 'Uma reflexão em poucos minutos.', icone: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12zM9 10h8M9 14h5"/>' },
+    { titulo: 'Desafios', texto: 'Para viver a Palavra na prática.', icone: '<path d="M5 22V3h13l-3 5 3 5H5"/>' },
+];
 
 /** Tudo o que é para estudar: planos de leitura, cadernos e o que vem por aí */
 function telaEstudos() {
@@ -344,32 +346,47 @@ function telaEstudos() {
         <div class="grade e-estudos">
             ${estudos.map((e) => (e.tipo === 'caderno' ? cardCaderno(e, ctx) : cardEstudo(e))).join('')}
         </div>
-        <div class="grade e-embreve">${EM_BREVE.estudos.map(cardEmBreve).join('')}</div>`;
+        <div class="grade e-embreve">${ESTUDOS_EM_BREVE.map(cardEmBreve).join('')}</div>`;
 }
 
+/** O tempo com Deus de cada dia: a agenda e, em breve, os conteúdos do MAG */
 function telaDevocionais() {
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Devocional</span>
             <h1 class="titulo">Seu <span class="o">devocional</span></h1>
-            <p class="lead">Seu tempo com Deus, do seu jeito.</p>
+            <p class="lead">Monte seu tempo com Deus. Logo chegam vídeos, palavras e desafios do MAG.</p>
         </section>
-        <div class="grade e-embreve">
-            <a class="card e-estudo" href="#/devocional">
+        <a class="card destaque e-estudo dv-agenda" href="#/devocional">
+            <span class="e-capa e-capa-plano" aria-hidden="true">
+                <svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${SECOES.devocionais.icone}</svg>
+                <span class="e-capa-txt">tempo com<br><b>Deus</b></span>
+            </span>
+            <span class="dv-agenda-txt">
                 <span class="rot">Agenda</span>
-                <h2 class="grande">Minha agenda</h2>
+                <h2 class="grande">Monte seu devocional</h2>
                 <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
                 <span class="mais">Montar agenda →</span>
-            </a>
-            ${EM_BREVE.devocionais.map(cardEmBreve).join('')}
-        </div>`;
+            </span>
+        </a>
+        <section class="dv-embreve" aria-labelledby="tituloEmBreve">
+            <h2 class="e-secao-titulo" id="tituloEmBreve">Em breve por aqui</h2>
+            <ul>
+                ${DEVOCIONAL_EM_BREVE.map((e) => `
+                <li class="card tracejado">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${e.icone}</svg>
+                    <h3 class="grande">${esc(e.titulo)}</h3>
+                    <p>${esc(e.texto)}</p>
+                </li>`).join('')}
+            </ul>
+        </section>`;
 }
 
 function cardEmBreve(e) {
     return `
         <div class="card tracejado e-estudo em-breve">
             <span class="rot">${esc(e.rot)}</span>
-            <h3 class="grande">${esc(e.titulo)}</h3>
+            <h2 class="grande">${esc(e.titulo)}</h2>
             <p>${esc(e.texto)}</p>
             <span class="e-situacao">Em breve</span>
         </div>`;
@@ -397,7 +414,7 @@ function cardEstudo(estudo) {
         <a class="card e-estudo ${disponivel ? '' : 'tracejado'}" href="#/${esc(estudo.slug)}">
             ${capaPlano(estudo)}
             <span class="rot">${estudo.tipo === 'plano-leitura' ? 'Plano de leitura' : 'Estudo'}${disponivel ? ` · ${total} dias` : ''}</span>
-            <h3 class="grande">${esc(estudo.titulo)}</h3>
+            <h2 class="grande">${esc(estudo.titulo)}</h2>
             ${estudo.subtitulo ? `<p class="e-sub">${esc(estudo.subtitulo)}</p>` : ''}
             <p>${esc(estudo.descricao)}</p>
             ${situacao ? `<p class="e-situacao">${situacao}</p>` : ''}
@@ -432,7 +449,7 @@ function telaEstudo(estudo) {
                 <p class="lead">${esc(estudo.descricao)}</p>
             </section>
             <div class="card tracejado e-vazio">
-                <h3 class="grande">Em breve</h3>
+                <h2 class="grande">Em breve</h2>
                 <p>O estudo está sendo preparado pela liderança do MAG. Assim que for publicado, ele aparece aqui.</p>
             </div>`;
         return;
@@ -592,7 +609,7 @@ function calendario(estudo, hoje, destaque, rotuloDestaque) {
             <button type="button" class="${cls}" data-sel="${d.dia}" aria-pressed="${d.dia === cal.sel}"
                 aria-label="${data.getDate()} de ${MESES[data.getMonth()]}: ${esc(porExtenso(d.leituras[0]))}${estadoTxt ? `, ${estadoTxt}` : ''}">
                 <span class="e-cel-num">${data.getDate()}</span>
-                <span class="e-cel-ref">${d.leituras.map(esc).join(' · ')}</span>
+                <span class="e-cel-ref" aria-hidden="true">${d.leituras.map(esc).join(' · ')}</span>
                 ${feito ? '<span class="e-cel-ok" aria-hidden="true"></span>' : ''}
             </button>`;
         })
@@ -706,6 +723,7 @@ function metodo(m) {
         </section>`;
 }
 
+/** Marca ou desmarca um item; devolve se ficou salvo */
 async function alternar(estudo, item, concluido, render = () => telaEstudo(estudo), tela = location.hash) {
     const conjunto = (estado.progresso[estudo.slug] ??= new Set());
     const chave = String(item);
@@ -721,12 +739,14 @@ async function alternar(estudo, item, concluido, render = () => telaEstudo(estud
             estado.inscricoes[estudo.slug] = await api.iniciarEstudo(estudo.slug, estado.usuario.id);
         }
         await api.marcarItem(estudo.slug, chave, concluido);
+        return true;
     } catch (erro) {
         anterior ? conjunto.add(chave) : conjunto.delete(chave);
         // saiu da conta durante o envio
-        if (estado.progresso[estudo.slug] !== conjunto) return;
+        if (estado.progresso[estudo.slug] !== conjunto) return false;
         redesenhar();
         alertaErro(erro, { chave: aviso, repetir: () => alternar(estudo, item, concluido, render, tela) });
+        return false;
     }
 }
 
@@ -740,6 +760,11 @@ const ctx = {
 
 const feedback = iniciarFeedback(ctx);
 const lembrete = iniciarLembrete();
+const apresentacao = iniciarApresentacao();
+app.addEventListener('click', (e) => {
+    const ajuda = e.target.closest('[data-tutorial]');
+    if (ajuda) apresentacao.abrir(ajuda.dataset.tutorial, estado, ajuda.dataset.passo);
+});
 
 // ---------- Roteamento ----------
 
@@ -779,6 +804,31 @@ function desenharTela() {
     else telaInicio(estudos, ctx);
 }
 
+/** Abre a tela do endereço: além de desenhar, conta a quem usa leitor de tela que ela mudou */
+async function abrirTela() {
+    const hash = location.hash;
+    const pronta = desenharTela();
+    anunciarTela();
+    await pronta;
+    if (location.hash === hash) anunciarTela(); // as telas da liderança só têm título com os dados
+}
+
+function anunciarTela() {
+    const titulo = estado.usuario && app.querySelector('h1');
+    document.title = titulo ? `${app.querySelector('.i-grade') ? 'Início' : titulo.textContent.trim()} • MAG Hub` : TITULO;
+    if (!titulo || app.contains(document.activeElement) || document.querySelector('dialog[open]')) return;
+    titulo.tabIndex = -1;
+    titulo.focus({ preventScroll: true });
+}
+
+const TITULO = document.title;
+
+/** Tutorial da primeira vez; sem permissão, o endereço da liderança mostra o Início */
+const apresentar = () => {
+    if (!estado.usuario || estado.falha) return;
+    apresentacao.mostrarSeNova(app.querySelector('.i-grade') ? '' : slugDe(location.hash), estado);
+};
+
 /** Encostou no link (mouse, toque ou teclado): busca os dados da tela antes do clique */
 function precarregar(e) {
     const link = e.target.closest?.('a[href^="#/"]');
@@ -799,8 +849,8 @@ function atualizarConta() {
     const { papel } = estado.acesso;
     seloPerfil.hidden = papel === 'integrante';
     seloPerfil.textContent = PAPEIS[papel];
-    const detalhes = [!seloPerfil.hidden && `perfil ${PAPEIS[papel]}`, incompleto && 'cadastro incompleto'].filter(Boolean).join(', ');
-    linkConta.setAttribute('aria-label', detalhes ? `Minha conta (${detalhes})` : 'Minha conta');
+    // começa igual ao que está escrito no botão, para quem usa comando de voz
+    linkConta.setAttribute('aria-label', `Minha conta${seloPerfil.hidden ? '' : ` ${PAPEIS[papel]}`}${incompleto ? ', cadastro incompleto' : ''}`);
 }
 
 /** Sem o progresso, os estudos apareceriam zerados: melhor dizer que não carregou */
@@ -852,7 +902,7 @@ async function iniciarAreaLogada() {
         history.replaceState(history.state, '', '#/perfil');
         ordemAtual = ordemDaTela('perfil');
     }
-    trocarTela(desenharTela, { y: rolagemInicial() });
+    trocarTela(abrirTela, { y: rolagemInicial() }).then(apresentar);
 }
 
 /** Despedida rápida entre o "Sair" e o login */
@@ -873,6 +923,7 @@ function limparConta() {
     apagarNavegacao();
     Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, acesso: SEM_ACESSO, perfilCarregado: false, falha: null });
     delete document.body.dataset.temporada;
+    document.title = TITULO;
     botaoFeedback.hidden = true;
     feedback.limpar();
     lembrete.fechar();
@@ -912,7 +963,7 @@ window.addEventListener('hashchange', () => {
     const ordem = ordemDaTela(slugDe(location.hash));
     if (entrada.sentido === 'ida' && ordem < ordemAtual) entrada.sentido = 'volta';
     ordemAtual = ordem;
-    trocarTela(desenharTela, { ...entrada, ...entreAbas(entrada.y) });
+    trocarTela(abrirTela, { ...entrada, ...entreAbas(entrada.y) }).then(apresentar);
 });
 
 /** De uma aba para outra (só liderança): a barra fica parada e o conteúdo vem do lado da aba escolhida */
