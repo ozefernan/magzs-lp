@@ -229,8 +229,9 @@ main { counter-reset: secao; }
 .faixa-cima { border-top: 1px solid var(--linha2); }
 
 /* hub de estudos: fundo violeta profundo, para não repetir o preto das seções vizinhas */
-.hub { --linha: rgba(255, 255, 255, .2); --fraco: #cfc6e6; background: #25105c; }
-.hub .luz.l1 { opacity: .75; }
+.hub { --linha: rgba(255, 255, 255, .2); --fraco: #cfc6e6; background: #12072e; }
+.hub .luz.l1 { opacity: .5; }
+.hub .luz.l2 { opacity: .35; }
 .hub .card { background: rgba(9, 9, 11, .5); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .hub-topo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: end; }
 .loma { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 16px; }
