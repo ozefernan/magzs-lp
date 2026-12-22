@@ -1,6 +1,6 @@
 // Minha conta (#/perfil): cadastro do integrante. No primeiro acesso aparece como
-// um passo de boas-vindas. Só o nome é obrigatório; a liderança
-// só vê o cadastro e o progresso de quem autoriza (regra garantida no banco).
+// um passo de boas-vindas. Nome e aceite são obrigatórios; a
+// liderança só vê o cadastro e o progresso de quem aceitou (regra garantida no banco).
 
 // mesmas células (GCEMs) das inscrições do ACAMP 2K26
 export const CELULAS = ['Asaph', 'Betel', 'MAG', 'Rhema', 'Teens', 'UFC'];
@@ -17,7 +17,7 @@ export function idade(nascimento, hoje = new Date()) {
 }
 
 // o que precisa estar preenchido para o cadastro contar como completo; áreas,
-// Instagram e escola/profissão podem não se aplicar, e autorizar é escolha da pessoa
+// Instagram e escola/profissão podem não se aplicar
 const ESSENCIAIS = { nome: 'nome', nascimento: 'data de nascimento', whatsapp: 'WhatsApp', celula: 'célula', tempo_cg: 'tempo de CG' };
 
 /** Nomes dos dados essenciais que ainda faltam no cadastro */
@@ -74,6 +74,7 @@ function validar(p) {
     const anos = idade(p.nascimento);
     if (anos !== null && !(anos >= 0 && anos <= 110)) return 'Confira a data de nascimento.';
     if (p.instagram && !/^[\w.]+$/.test(p.instagram)) return 'Confira o Instagram: só o nome de usuário, sem o link.';
+    if (!p.autoriza_lideranca) return 'Para salvar o cadastro, marque o aceite.';
     return null;
 }
 
@@ -106,8 +107,8 @@ export function telaPerfil(ctx) {
             ${primeiroPasso ? `
             <span class="tag">Último passo</span>
             <h1 class="titulo">Complete seu <span class="o">cadastro</span></h1>
-            <p class="lead">Sua conta está pronta. Agora conte um pouco sobre você. Só o nome é obrigatório, e dá
-            para mudar depois em Minha conta.</p>` : `
+            <p class="lead">Sua conta está pronta. Agora conte um pouco sobre você. Só o nome e o aceite no fim são
+            obrigatórios, e dá para mudar os dados depois em Minha conta.</p>` : `
             <span class="tag">Informações da conta</span>
             <h1 class="titulo">Minha <span class="o">conta</span></h1>
             <p class="lead">Seus dados no MAG. Mude quando precisar.</p>
@@ -138,22 +139,20 @@ export function telaPerfil(ctx) {
                     </div>
                 </div>
             </fieldset>
-            <fieldset class="card">
-                <legend class="grande">Quem pode ver</legend>
-                <label class="p-autoriza">
-                    <input type="checkbox" name="autoriza_lideranca" ${p.autoriza_lideranca ? 'checked' : ''}>
-                    <span>Autorizo a liderança do MAG a ver este cadastro e o meu progresso nos estudos.</span>
-                </label>
-                <p>As respostas e anotações que você escreve nos cadernos continuam só suas. Você pode desmarcar quando
-                quiser, e a liderança deixa de ver na hora.</p>
-                <p id="avisoMenor" hidden><b>Tem menos de 18 anos?</b> Converse com seu pai, sua mãe ou responsável antes de autorizar.</p>
-            </fieldset>
+            <label class="p-autoriza">
+                <input type="checkbox" name="autoriza_lideranca" required ${p.autoriza_lideranca ? 'checked' : ''}>
+                <span>Li e aceito que a liderança do MAG veja este cadastro e o meu progresso nos estudos. As respostas
+                e anotações dos cadernos continuam só minhas.<span id="avisoMenor" hidden> Tenho menos de 18 anos, e meu
+                pai, minha mãe ou responsável está de acordo.</span></span>
+            </label>
             <p class="e-aviso erro" id="erroPerfil" role="alert" hidden></p>
             <p class="e-aviso ok" id="okPerfil" role="status" hidden>Alterações salvas.</p>
             <div class="acoes">
                 <button class="btn" type="submit">${primeiroPasso ? 'Salvar e continuar' : 'Salvar alterações'}</button>
                 ${primeiroPasso ? '<button class="btn borda" type="button" id="depois">Fazer depois</button>' : ''}
             </div>
+            ${primeiroPasso ? '' : `
+            <p class="p-apagar">Não quer mais compartilhar? <button type="button" class="e-link-hoje" id="apagar">Apagar meu cadastro</button></p>`}
         </form>`;
 
     const form = app.querySelector('#formPerfil');
@@ -161,7 +160,11 @@ export function telaPerfil(ctx) {
     const ok = app.querySelector('#okPerfil');
     const avisoMenor = () => {
         const anos = idade(form.nascimento.value);
-        app.querySelector('#avisoMenor').hidden = anos === null || anos >= 18;
+        const trecho = app.querySelector('#avisoMenor');
+        const maior = anos === null || anos >= 18;
+        const mudou = trecho.hidden && !maior;
+        trecho.hidden = maior;
+        return mudou;
     };
     avisoMenor();
     const avisoFalta = () => {
@@ -178,9 +181,30 @@ export function telaPerfil(ctx) {
         }
         location.hash = '#/';
     });
+    // dois toques para apagar; o progresso e as anotações dos estudos ficam
+    const apagar = app.querySelector('#apagar');
+    apagar?.addEventListener('click', async () => {
+        if (!apagar.dataset.confirmar) {
+            apagar.dataset.confirmar = '1';
+            apagar.textContent = 'Toque de novo para apagar. Seu progresso nos estudos continua salvo.';
+            return;
+        }
+        apagar.disabled = true;
+        try {
+            await api.apagarPerfil(estado.usuario.id);
+            estado.perfil = null;
+            ctx.atualizarConta();
+            location.hash = '#/';
+        } catch (err) {
+            apagar.disabled = false;
+            erro.textContent = mensagemErro(err);
+            erro.hidden = false;
+        }
+    });
     form.addEventListener('input', () => {
         ok.hidden = true;
-        avisoMenor();
+        // o texto do aceite mudou: a pessoa precisa aceitar de novo
+        if (avisoMenor()) form.autoriza_lideranca.checked = false;
     });
     form.addEventListener('submit', async (e) => {
         e.preventDefault();

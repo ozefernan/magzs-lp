@@ -1,4 +1,4 @@
-// Visão da liderança (#/admin). O banco só devolve quem autorizou no cadastro
+// Visão da liderança (#/admin). O banco só devolve quem deu o aceite no cadastro
 // e só para quem está em estudos.admins; aqui é apenas a apresentação.
 import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
@@ -108,7 +108,7 @@ export async function telaAdmin(ctx) {
         <section class="e-topo-pagina col">
             <span class="tag">Liderança</span>
             <h1 class="titulo">Integrantes</h1>
-            <p class="lead">Aparece aqui só quem completou o cadastro e autorizou a liderança a ver. Use estes dados
+            <p class="lead">Aparece aqui quem salvou o cadastro e aceitou compartilhar com a liderança. Use estes dados
             apenas para cuidar da galera e não compartilhe fora da liderança.</p>
         </section>
         <section class="e-numeros a-numeros" aria-label="Resumo">
@@ -136,7 +136,7 @@ export async function telaAdmin(ctx) {
         <section class="a-lista" id="lista" aria-label="Integrantes"></section>` : `
         <div class="card tracejado e-vazio">
             <h2 class="grande">Ninguém por aqui ainda</h2>
-            <p>Assim que alguém completar o cadastro e autorizar, aparece nesta lista.</p>
+            <p>Assim que alguém salvar o cadastro, aparece nesta lista.</p>
         </div>`}`;
     if (!pessoas.length) return;
 

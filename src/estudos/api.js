@@ -123,6 +123,11 @@ export async function salvarPerfil(dados) {
     );
 }
 
+/** Apaga só o cadastro; sem ele a liderança também deixa de ver o progresso */
+export async function apagarPerfil(userId) {
+    checar(await db().from('perfis').delete().eq('user_id', userId));
+}
+
 /** Só para admins: cadastros autorizados e o resumo do progresso de cada um */
 export async function carregarIntegrantes() {
     const [perfis, resumo] = await Promise.all([

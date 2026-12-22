@@ -350,8 +350,9 @@ body.estudos { min-height: 100vh; }
 .p-chip:hover span { border-color: var(--fraco); }
 .p-chip input:checked + span { color: #fff; border-color: var(--luz-1); background: color-mix(in srgb, var(--luz-1) 32%, transparent); }
 .p-chip input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 2px; }
-.p-autoriza { display: flex; align-items: flex-start; gap: 14px; line-height: 1.5; cursor: pointer; }
+.p-autoriza { display: flex; align-items: flex-start; gap: 14px; padding: 4px 2px; line-height: 1.5; color: var(--sub); cursor: pointer; }
 .p-autoriza input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--luz-1); }
+.p-apagar { margin: 8px 0 0; color: var(--fraco); font-size: 14px; }
 @media (max-width: 560px) { .p-form .acoes .btn { width: 100%; } }
 
 .a-numeros { grid-template-columns: repeat(3, 1fr); }
