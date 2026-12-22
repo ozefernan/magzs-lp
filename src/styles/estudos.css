@@ -75,6 +75,8 @@ body.estudos { min-height: 100vh; }
 
 /* números do plano */
 .e-numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+/* título de uma ou duas linhas: o número fica sempre embaixo, alinhado com os vizinhos */
+.e-numeros .hora { display: flex; flex-direction: column; justify-content: space-between; }
 .e-numeros .hora strong { display: block; font-size: clamp(20px, 3.4vw, 28px); }
 @media (max-width: 560px) { .e-numeros { grid-template-columns: repeat(2, 1fr); } }
 
