@@ -157,7 +157,7 @@ function telaLogin(modo = 'entrar', aviso = '') {
     app.innerHTML = `
         <section class="e-auth">
             <div class="col">
-                <span class="tag">Área de estudos</span>
+                <span class="tag">MAG Hub</span>
                 <h1 class="titulo">Cresça na <span class="o">Palavra</span></h1>
                 <p class="lead">Planos de leitura e estudos para a galera do MAG. Marque o que leu e
                 acompanhe seu progresso no celular ou no computador.</p>
