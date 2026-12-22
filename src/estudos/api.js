@@ -81,3 +81,22 @@ export async function marcarItem(slug, item, concluido) {
         );
     }
 }
+
+// ---------- Anotações (respostas e notas pessoais dos cadernos) ----------
+
+/** Retorna { campo: texto } das anotações do usuário nesse estudo */
+export async function carregarAnotacoes(slug) {
+    const linhas = checar(await db().from('anotacoes').select('campo, texto').eq('estudo', slug));
+    return Object.fromEntries(linhas.map((r) => [r.campo, r.texto]));
+}
+
+export async function salvarAnotacao(slug, campo, texto) {
+    checar(
+        await db()
+            .from('anotacoes')
+            .upsert(
+                { estudo: slug, campo, texto, atualizado_em: new Date().toISOString() },
+                { onConflict: 'user_id,estudo,campo' }
+            )
+    );
+}

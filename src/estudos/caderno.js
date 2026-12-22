@@ -1,0 +1,208 @@
+// Tela de estudo do tipo "caderno" (ex.: caderno de anotações do acamp).
+// Seções com texto bíblico, tópicos e frases; as marcáveis contam no progresso
+// e as perguntas/anotações ficam salvas na conta (estudos.anotacoes).
+
+let ctx;
+const salvando = new Map(); // campo -> timeout
+
+function letraDestacada(esc, palavra) {
+    return `<span class="o">${esc(palavra[0])}</span>${esc(palavra.slice(1))}`;
+}
+
+function bloco(b, slug) {
+    const { esc } = ctx;
+    switch (b.t) {
+        case 'texto':
+            return `
+            <figure class="c-texto">
+                ${b.titulo || b.ref ? `<figcaption>${b.titulo ? esc(b.titulo) : ''}${b.titulo && b.ref ? ' — ' : ''}${b.ref ? `<span>${esc(b.ref)}</span>` : ''}</figcaption>` : ''}
+                <p>${esc(b.texto)}</p>
+            </figure>`;
+        case 'pontos':
+            return `<ul class="c-pontos">${b.itens.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+        case 'paragrafos':
+            return `<div class="c-paragrafos">${b.itens.map((i) => `<p>${esc(i)}</p>`).join('')}</div>`;
+        case 'subtitulo':
+            return `<h3 class="c-subtitulo">${letraDestacada(esc, b.texto)}</h3>`;
+        case 'h':
+            return `<h4 class="c-h"><span>${esc(b.num)}</span>${esc(b.texto)}${b.ref ? ` <small>${esc(b.ref)}</small>` : ''}</h4>`;
+        case 'frase':
+            return `
+            <blockquote class="c-frase">
+                <p>${esc(b.texto)}</p>
+                ${b.ref ? `<cite>${esc(b.ref)}</cite>` : ''}
+                ${b.extra ? `<p class="c-frase-extra">${esc(b.extra)}</p>` : ''}
+            </blockquote>`;
+        case 'topicos':
+            return `<ol class="c-topicos">${b.itens.map((i, n) => `<li><span>${String(n + 1).padStart(2, '0')}</span>${esc(i)}</li>`).join('')}</ol>`;
+        case 'palavra':
+            return `
+            <div class="c-palavra">
+                <p class="c-termo">${esc(b.termo)} <span>${esc(b.original)}</span></p>
+                <ul>${b.defs.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+            </div>`;
+        case 'perguntas':
+            return `
+            <div class="c-perguntas">
+                ${b.itens.map((q) => campo(slug, q.campo, q.pergunta)).join('')}
+                ${b.nota ? `<p class="e-situacao">${esc(b.nota)}</p>` : ''}
+            </div>`;
+        case 'anotacao':
+            return `<div class="c-perguntas">${campo(slug, b.campo, b.rotulo, 8)}<p class="e-situacao">Só você vê. Fica salvo na sua conta.</p></div>`;
+        default:
+            return '';
+    }
+}
+
+function campo(slug, nome, rotulo, linhas = 4) {
+    const { esc, estado } = ctx;
+    const valor = estado.anotacoes[slug]?.[nome] ?? '';
+    return `
+    <label class="c-campo">
+        <span>${esc(rotulo)}</span>
+        <textarea rows="${linhas}" maxlength="10000" data-campo="${esc(nome)}" placeholder="Escreva aqui…">${esc(valor)}</textarea>
+        <small class="c-status" data-status="${esc(nome)}" aria-live="polite"></small>
+    </label>`;
+}
+
+function secao(s, estudo) {
+    const { esc, concluidos } = ctx;
+    const lida = concluidos(estudo.slug).has(s.id);
+    return `
+    <section class="c-secao ${lida ? 'lida' : ''}" id="secao-${esc(s.id)}" aria-labelledby="titulo-${esc(s.id)}">
+        <header class="c-secao-topo">
+            <span class="c-num" aria-hidden="true">${esc(s.num)}</span>
+            <div>
+                <h2 class="c-nome" id="titulo-${esc(s.id)}">${esc(s.nome)}</h2>
+                <p class="c-tema">${esc(s.tema)}</p>
+            </div>
+        </header>
+        <div class="c-corpo">${s.blocos.map((b) => bloco(b, estudo.slug)).join('')}</div>
+        ${s.marcar ? `
+        <button type="button" class="btn ${lida ? 'borda' : ''}" data-lida="${esc(s.id)}">
+            ${lida ? '✓ Lida · desmarcar' : 'Marcar como lida'}
+        </button>` : ''}
+    </section>`;
+}
+
+export function cardCaderno(estudo, c) {
+    ctx = c;
+    const { esc, concluidos } = ctx;
+    const total = estudo.secoes.filter((s) => s.marcar).length;
+    const feitos = concluidos(estudo.slug).size;
+    const pct = total ? Math.round((feitos / total) * 100) : 0;
+    return `
+        <a class="card e-estudo c-card" data-temporada="${esc(estudo.temporada || '')}" href="#/${esc(estudo.slug)}">
+            ${estudo.arte ? `<img class="c-card-arte" src="${esc(estudo.arte)}" alt="" width="900" height="707" loading="lazy">` : ''}
+            <span class="rot">${esc(estudo.subtitulo)} · ${total} ministrações</span>
+            <h3 class="grande">${esc(estudo.titulo)}</h3>
+            <p class="e-sub">${esc(estudo.lema)}</p>
+            <p>${esc(estudo.descricao)}</p>
+            ${feitos ? `
+                <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+                <p class="e-situacao">${feitos} de ${total} lidas · ${pct}%</p>` : ''}
+            <span class="mais">${feitos ? 'Continuar' : 'Abrir o caderno'} →</span>
+        </a>`;
+}
+
+export async function telaCaderno(estudo, c) {
+    ctx = c;
+    const { estado, api } = ctx;
+    desenhar(estudo);
+    if (!estado.anotacoes[estudo.slug]) {
+        try {
+            estado.anotacoes[estudo.slug] = await api.carregarAnotacoes(estudo.slug);
+        } catch (erro) {
+            estado.anotacoes[estudo.slug] = {};
+            console.error(erro);
+        }
+        // preenche os campos sem redesenhar a tela (a pessoa pode já estar lendo)
+        for (const [nome, texto] of Object.entries(estado.anotacoes[estudo.slug])) {
+            const el = ctx.app.querySelector(`textarea[data-campo="${CSS.escape(nome)}"]`);
+            if (el && !el.value) el.value = texto;
+        }
+    }
+}
+
+function desenhar(estudo) {
+    const { app, esc, voltar, concluidos, alternar } = ctx;
+    const marcaveis = estudo.secoes.filter((s) => s.marcar);
+    const feitos = concluidos(estudo.slug);
+    const lidas = marcaveis.filter((s) => feitos.has(s.id)).length;
+    const pct = marcaveis.length ? Math.round((lidas / marcaveis.length) * 100) : 0;
+    const lema = estudo.lema.split(' • ').map((p) => `<span>${letraDestacada(esc, p)}</span>`).join('<i aria-hidden="true">•</i>');
+
+    app.innerHTML = `
+        ${voltar()}
+        <section class="c-hero">
+            <div class="col">
+                <span class="tag">${esc(estudo.subtitulo)}</span>
+                ${estudo.arte ? `<img class="c-arte" src="${esc(estudo.arte)}" alt="${esc(estudo.titulo)}" width="900" height="707">` : ''}
+                <p class="c-lema">${lema}</p>
+                <h1 class="c-titulo">Caderno de <span class="o">anotações</span> ministeriais</h1>
+                <dl class="ficha">
+                    ${estudo.ficha.map((f) => `<div><dt>${esc(f.rot)}</dt><dd>${esc(f.valor)}</dd></div>`).join('')}
+                </dl>
+                <p class="c-aviso">${esc(estudo.aviso)}</p>
+            </div>
+        </section>
+
+        <section class="c-progresso" aria-label="Progresso">
+            <div class="e-barra larga" role="progressbar" aria-label="Ministrações lidas" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+            <p class="e-situacao">${lidas} de ${marcaveis.length} ministrações lidas</p>
+        </section>
+
+        <nav class="c-indice" aria-label="Seções do caderno">
+            ${estudo.secoes.map((s) => `
+            <button type="button" class="${feitos.has(s.id) ? 'lida' : ''}" data-ir="${esc(s.id)}">
+                <span class="c-ind-num">${esc(s.num)}</span>
+                <b>${esc(s.nome)}</b>
+                <span class="c-ind-tema">${esc(s.tema)}</span>
+                <i aria-hidden="true">${feitos.has(s.id) ? '✓' : '↓'}</i>
+            </button>`).join('')}
+        </nav>
+
+        ${estudo.secoes.map((s) => secao(s, estudo)).join('')}`;
+
+    app.querySelectorAll('[data-ir]').forEach((el) =>
+        el.addEventListener('click', () =>
+            app.querySelector(`#secao-${CSS.escape(el.dataset.ir)}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        )
+    );
+    app.querySelectorAll('[data-lida]').forEach((el) =>
+        el.addEventListener('click', () =>
+            alternar(estudo, el.dataset.lida, !concluidos(estudo.slug).has(el.dataset.lida), () => desenhar(estudo))
+        )
+    );
+    app.querySelectorAll('textarea[data-campo]').forEach((el) => {
+        el.addEventListener('input', () => agendar(estudo.slug, el));
+        el.addEventListener('blur', () => salvarJa(estudo.slug, el));
+    });
+}
+
+function status(nome, texto) {
+    const el = ctx.app.querySelector(`[data-status="${CSS.escape(nome)}"]`);
+    if (el) el.textContent = texto;
+}
+
+function agendar(slug, el) {
+    const nome = el.dataset.campo;
+    (ctx.estado.anotacoes[slug] ??= {})[nome] = el.value;
+    status(nome, 'Salvando…');
+    clearTimeout(salvando.get(nome));
+    salvando.set(nome, setTimeout(() => salvarJa(slug, el), 900));
+}
+
+async function salvarJa(slug, el) {
+    const nome = el.dataset.campo;
+    if (!salvando.has(nome)) return;
+    clearTimeout(salvando.get(nome));
+    salvando.delete(nome);
+    try {
+        await ctx.api.salvarAnotacao(slug, nome, el.value);
+        status(nome, 'Salvo');
+    } catch (erro) {
+        status(nome, 'Não foi possível salvar. Tente de novo.');
+        ctx.alertaErro(erro);
+    }
+}
