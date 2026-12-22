@@ -64,6 +64,7 @@ body.estudos { min-height: 100vh; }
 
 /* despedida ao sair */
 .e-tchau { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 60vh; text-align: center; }
+.e-tchau .tag { align-self: center; }
 .e-tchau .titulo { font-size: clamp(40px, 9vw, 96px); overflow-wrap: anywhere; }
 
 /* painel */
