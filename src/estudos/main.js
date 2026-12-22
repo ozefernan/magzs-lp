@@ -18,7 +18,7 @@ import { abasLiberadas, telaAdmin, telaLideranca as telaOpcoes, buscarIntegrante
 import { iniciarFeedback, telaFeedbacks, buscarFeedbacks } from './feedback.js';
 import { telaGaleria, buscarGaleria } from './galeria.js';
 import { limparMemoria } from './memoria.js';
-import { deslizar, iniciarRolagem, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
+import { deslizar, fimDaTroca, iniciarRolagem, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
 import { calcularSequencia } from './sequencia.js';
 import { botaoLembrete, iniciarLembrete } from './lembrete.js';
 import { telaDevocional } from './devocional.js';
@@ -824,7 +824,8 @@ function anunciarTela() {
 const TITULO = document.title;
 
 /** Tutorial da primeira vez; sem permissão, o endereço da liderança mostra o Início */
-const apresentar = () => {
+const apresentar = async () => {
+    await fimDaTroca(); // aberta no meio da animação, a janela aparece por baixo da tela que entra
     if (!estado.usuario || estado.falha) return;
     apresentacao.mostrarSeNova(app.querySelector('.i-grade') ? '' : slugDe(location.hash), estado);
 };

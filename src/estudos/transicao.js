@@ -106,6 +106,15 @@ export function trocarTela(desenhar, { sentido = '', y = 0, parte = '' } = {}) {
     return transicao.updateCallbackDone;
 }
 
+/** Espera a animação terminar, inclusive a de outra troca que comece no meio */
+export async function fimDaTroca() {
+    let vista = null;
+    while (transicaoAtual !== vista) {
+        vista = transicaoAtual;
+        await vista.finished.catch(() => {});
+    }
+}
+
 function animar(el, quadros, duration) {
     if (el?.animate && !menosMovimento.matches) el.animate(quadros, { duration, easing: 'cubic-bezier(.2, .7, .2, 1)' });
 }
