@@ -91,19 +91,41 @@ const COPA = [
     [200, 92], [212, 80], [188, 82], [200, 140], [176, 196], [228, 186],
 ];
 
-function svgArvore() {
+// Partículas que o vento leva, conforme a estação
+function particulas(id) {
+    const n = (i, m) => { const x = Math.sin(i * 12.9898) * 43758.5453; return (x - Math.floor(x)) * m; }; // "aleatório" fixo
+    if (id === 'semear') {
+        // sementes/pólen subindo com a brisa
+        return Array.from({ length: 16 }, (_, i) => `<circle class="arv-p semente" cx="${40 + n(i + 1, 320)}" cy="${300 + n(i + 7, 110)}" r="${1.6 + (i % 3) * 0.8}" style="--d:${(6 + n(i + 3, 5)).toFixed(1)}s;--a:-${n(i + 5, 8).toFixed(1)}s"/>`).join('');
+    }
+    if (id === 'abrigo') {
+        // neve que cai na diagonal com o vento
+        return Array.from({ length: 40 }, (_, i) => `<circle class="arv-p floco" cx="${n(i + 1, 420)}" cy="${-20 - n(i + 2, 60)}" r="${1.4 + (i % 3) * 0.9}" style="--d:${(5 + n(i + 3, 6)).toFixed(1)}s;--a:-${n(i + 4, 10).toFixed(1)}s"/>`).join('');
+    }
+    // folhas soltando da copa e caindo rodando
+    return Array.from({ length: 12 }, (_, i) => `<ellipse class="arv-p folha-cai" cx="${110 + n(i + 1, 200)}" cy="${90 + n(i + 2, 160)}" rx="9" ry="5" style="--d:${(6 + n(i + 3, 5)).toFixed(1)}s;--a:-${n(i + 4, 10).toFixed(1)}s"/>`).join('');
+}
+
+function svgArvore(id) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 400 440');
     svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML = `
+        <g class="arv-vento">
+            <path d="M-40 150 C 40 130, 90 170, 170 150 S 300 130, 360 150"/>
+            <path d="M-20 250 C 60 232, 120 268, 200 248 S 330 232, 420 250"/>
+            <path d="M-60 330 C 20 315, 80 345, 150 330"/>
+        </g>
         <path class="arv-chao" d="M60 410 H340"/>
-        <path class="arv-broto" d="M200 410 V378 M200 392 c-14 0-22-8-24-20 14 0 22 8 24 20z M200 384 c1-14 9-22 22-24-1 14-9 22-22 24z"/>
-        <path class="arv-tronco" d="M200 410 C198 340 204 270 200 150"/>
-        ${GALHOS.map(([x1, y1, x2, y2]) => `<path class="arv-galho" d="M${x1} ${y1} Q${(x1 + x2) / 2} ${y2 + 12} ${x2} ${y2}"/>`).join('')}
-        ${COPA.map(([x, y], i) => `<ellipse class="arv-folha" cx="${x}" cy="${y}" rx="12" ry="7" transform="rotate(${(i * 47) % 180 - 90} ${x} ${y})"/>`).join('')}
-        ${COPA.filter((_, i) => i % 3 === 1).map(([x, y]) => `<circle class="arv-fruto" cx="${x + 4}" cy="${y + 10}" r="6"/>`).join('')}
-        <g class="arv-neve">${Array.from({ length: 26 }, (_, i) => `<circle cx="${40 + ((i * 97) % 320)}" cy="${(i * 53) % 400}" r="${1.5 + (i % 3)}"/>`).join('')}</g>`;
+        <g class="arv-copa">
+            <path class="arv-broto" d="M200 410 V378 M200 392 c-14 0-22-8-24-20 14 0 22 8 24 20z M200 384 c1-14 9-22 22-24-1 14-9 22-22 24z"/>
+            <path class="arv-tronco" d="M200 410 C198 340 204 270 200 150"/>
+            ${GALHOS.map(([x1, y1, x2, y2]) => `<path class="arv-galho" d="M${x1} ${y1} Q${(x1 + x2) / 2} ${y2 + 12} ${x2} ${y2}"/>`).join('')}
+            ${COPA.map(([x, y], i) => `<g transform="rotate(${(i * 47) % 180 - 90} ${x} ${y})"><ellipse class="arv-folha" cx="${x}" cy="${y}" rx="12" ry="7" style="--a:-${(i * 0.37) % 2}s"/></g>`).join('')}
+            ${COPA.filter((_, i) => i % 3 === 1).map(([x, y], i) => `<circle class="arv-fruto" cx="${x + 4}" cy="${y + 10}" r="6" style="--a:-${(i * 0.5) % 2}s"/>`).join('')}
+        </g>
+        <g class="arv-particulas">${particulas(id)}</g>`;
     return svg;
 }
 
@@ -131,12 +153,12 @@ function desenharArvore(svg, p) {
         let v = lim((p - nasce) / 0.05);
         if (p > cai) v = lim(1 - (p - cai) / 0.03);
         f.style.opacity = v;
-        f.style.transform = `scale(${0.4 + v * 0.6})`;
+        f.style.scale = 0.4 + v * 0.6;
     });
     svg.querySelectorAll('.arv-fruto').forEach((f, i, todos) => {
         const v = lim((p - (0.66 + (i / todos.length) * 0.18)) / 0.05);
         f.style.opacity = v;
-        f.style.transform = `scale(${v})`;
+        f.style.scale = v;
     });
 }
 
@@ -188,13 +210,17 @@ export function initTemporada() {
             <div class="tp-arvore"></div>
         </div>
         <button class="tp-fechar" type="button" aria-label="Fechar temporada">✕</button>`;
-    const arvore = svgArvore();
+    const arvore = svgArvore(t.id);
     tela.querySelector('.tp-arvore').append(arvore);
-    document.body.append(tela, aba);
+    const ondas = document.createElement('div');
+    ondas.className = 'tp-ondas';
+    ondas.setAttribute('aria-hidden', 'true');
+    ondas.setAttribute('style', vars);
+    ondas.innerHTML = '<span></span><span></span>';
+    document.body.append(ondas, tela, aba);
     desenharArvore(arvore, pr.ano);
 
     let aberta = false;
-    let timer;
     const estado = { p: 0 };
     const abrir = () => {
         if (aberta) return;
@@ -207,8 +233,15 @@ export function initTemporada() {
         const r = aba.getBoundingClientRect();
         const origem = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
         gsap.killTweensOf([tela, estado, '.tp-anima']);
-        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(150vmax at ${origem})`, duration: 0.45, ease: 'power2.out' });
-        gsap.fromTo('.tp-anima', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.04, delay: 0.12, ease: 'power3.out' });
+        // preenchimento em ondas: uma onda na cor de destaque, outra na cor da luz e, por cima, a tela
+        const [o1, o2] = ondas.children;
+        gsap.killTweensOf([o1, o2]);
+        gsap.set(ondas, { display: 'block' });
+        gsap.fromTo(o1, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(150vmax at ${origem})`, duration: 0.5, ease: 'power3.out' });
+        gsap.fromTo(o2, { clipPath: `circle(0px at ${origem})`, opacity: 1 }, { clipPath: `circle(150vmax at ${origem})`, duration: 0.55, delay: 0.06, ease: 'power3.out' });
+        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(150vmax at ${origem})`, duration: 0.6, delay: 0.12, ease: 'power3.out', onComplete: () => gsap.set(ondas, { display: 'none' }) });
+        gsap.fromTo('.tp-luz', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: (i) => [0.75, 0.55, 0.3][i], duration: 1.2, delay: 0.2, ease: 'power2.out' });
+        gsap.fromTo('.tp-anima', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.04, delay: 0.2, ease: 'power3.out' });
         gsap.fromTo('.tp-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.9, delay: 0.25, ease: 'power3.out' });
         // a árvore cresce de janeiro até hoje
         estado.p = 0;
@@ -227,9 +260,8 @@ export function initTemporada() {
 
     aba.addEventListener('click', () => (aberta ? fechar() : abrir()));
     if (fino) {
-        aba.addEventListener('pointerenter', () => { timer = setTimeout(abrir, 60); });
-        aba.addEventListener('pointerleave', () => clearTimeout(timer));
-    }
+        aba.addEventListener('pointerenter', () => { abrir(); });
+            }
     tela.querySelector('.tp-fechar').addEventListener('click', fechar);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
 }

@@ -69,12 +69,32 @@
 .arv-broto { fill: none; stroke: var(--t-folha); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .arv-tronco, .arv-galho { fill: none; stroke: #e9e6f2; stroke-linecap: round; }
 .arv-galho { stroke-width: 4; }
-.arv-folha { fill: var(--t-folha); transform-box: fill-box; transform-origin: center; }
-.arv-fruto { fill: #ff7a1a; stroke: #ffc45c; stroke-width: 2; transform-box: fill-box; transform-origin: center; }
-.arv-neve { display: none; fill: #e6f4ff; opacity: .8; }
-.temporada[data-estacao="abrigo"] .arv-neve { display: block; animation: neva 9s linear infinite; }
+.arv-folha { fill: var(--t-folha); transform-box: fill-box; transform-origin: 0% 50%; animation: tremula 2.4s ease-in-out var(--a, 0s) infinite alternate; }
+@keyframes tremula { from { rotate: -10deg; } to { rotate: 14deg; } }
+.arv-fruto { fill: #ff7a1a; stroke: #ffc45c; stroke-width: 2; transform-box: fill-box; transform-origin: 50% -60%; animation: pendula 2.8s ease-in-out var(--a, 0s) infinite alternate; }
+@keyframes pendula { from { rotate: -9deg; } to { rotate: 9deg; } }
+/* vento: a árvore balança a partir da base, com rajadas */
+.arv-copa { transform-box: view-box; transform-origin: 200px 410px; animation: balanca 6s ease-in-out infinite; }
+@keyframes balanca { 0%, 100% { rotate: -.6deg; } 30% { rotate: 1.6deg; } 42% { rotate: .4deg; } 55% { rotate: 2.4deg; } 75% { rotate: -.2deg; } }
+.temporada[data-estacao="abrigo"] .arv-copa { animation-duration: 4s; }
+.arv-vento path { fill: none; stroke: var(--t-destaque); stroke-width: 1.5; stroke-linecap: round; opacity: .35; stroke-dasharray: 60 600; animation: sopra 5s linear infinite; }
+.arv-vento path:nth-child(2) { animation-delay: -1.7s; animation-duration: 6s; }
+.arv-vento path:nth-child(3) { animation-delay: -3.2s; animation-duration: 4.5s; }
+@keyframes sopra { from { stroke-dashoffset: 120; } to { stroke-dashoffset: -540; } }
+.arv-p { animation: var(--d, 6s) linear var(--a, 0s) infinite; }
+.semente { fill: var(--t-destaque); opacity: .8; animation-name: semente; }
+@keyframes semente { 0% { translate: -30px 0; opacity: 0; } 15% { opacity: .9; } 100% { translate: 160px -260px; opacity: 0; } }
+.floco { fill: #e6f4ff; opacity: .85; animation-name: floco; }
+@keyframes floco { from { translate: 40px 0; } to { translate: -120px 480px; } }
+.folha-cai { fill: var(--t-folha); transform-box: fill-box; transform-origin: center; animation-name: folha-cai; }
+@keyframes folha-cai { 0% { translate: 0 0; rotate: 0deg; opacity: 0; } 10% { opacity: 1; } 50% { translate: 60px 150px; rotate: 200deg; } 90% { opacity: 1; } 100% { translate: 20px 320px; rotate: 420deg; opacity: 0; } }
 .temporada[data-estacao="abrigo"] .arv-folha { opacity: .75; }
-@keyframes neva { from { transform: translateY(-40px); } to { transform: translateY(40px); } }
+
+/* ondas que preenchem a tela antes do conteúdo */
+.tp-ondas { position: fixed; inset: 0; z-index: 74; display: none; pointer-events: none; }
+.tp-ondas span { position: absolute; inset: 0; }
+.tp-ondas span:first-child { background: var(--t-destaque); }
+.tp-ondas span:last-child { background: var(--t-l2); }
 
 .tp-fechar {
   position: fixed; top: 22px; right: 22px; z-index: 2;
@@ -100,5 +120,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tp-luz, .ta-anel, .temporada[data-estacao="abrigo"] .arv-neve { animation: none; }
+  .tp-luz, .ta-anel, .arv-copa, .arv-folha, .arv-fruto, .arv-vento path, .arv-p { animation: none; }
+  .arv-p, .arv-vento { display: none; }
 }
