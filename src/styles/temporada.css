@@ -6,28 +6,34 @@
   display: grid; place-items: center;
   border: 1px solid var(--linha); background: var(--bg); color: var(--texto); cursor: pointer;
   box-shadow: 0 10px 40px color-mix(in srgb, var(--t-l1) 45%, transparent);
-  transition: scale .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease;
+  transition: scale .35s cubic-bezier(.2,.7,.2,1);
 }
-.temporada-aba:hover, .temporada-aba.aberta { scale: 1.06; box-shadow: 0 12px 50px color-mix(in srgb, var(--t-l1) 70%, transparent); }
+.temporada-aba:hover, .temporada-aba.aberta { scale: 1.06; }
 .temporada-aba:focus-visible { outline: 2px solid var(--t-destaque); outline-offset: 4px; }
-.ta-anel { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ta-roda { position: absolute; inset: 0; will-change: transform; }
+.ta-anel { display: block; width: 100%; height: 100%; }
 .ta-anel text { font-family: var(--rotulo); font-weight: 500; font-size: 10.5px; fill: var(--texto); }
 .ta-icone { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--t-destaque); color: var(--bg); }
 .ta-icone svg { width: 26px; height: 26px; display: block; }
 .intro .temporada-aba { opacity: 0; pointer-events: none; }
 .temporada-aberta { overflow: hidden; }
+/* as luzes do site (com blur) pesam enquanto a tela abre por cima: pausam e somem quando a tela cobre tudo */
+.temporada-aberta .luzes .luz { animation-play-state: paused; }
+.temporada-cobriu main, .temporada-cobriu .rodape, .temporada-cobriu .topo { visibility: hidden; }
 
 .temporada {
   position: fixed; inset: 0; z-index: 75; overflow: auto; overscroll-behavior: contain;
   background: var(--bg); color: var(--texto);
 }
 .temporada[hidden] { display: none; }
-.temporada::after { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .14; mix-blend-mode: overlay; background-image: var(--grao); }
+.temporada { will-change: clip-path; }
+.temporada::after { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .05; background-image: var(--grao); }
 .tp-luzes { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.tp-luz { position: absolute; border-radius: 50%; filter: blur(90px); }
-.tp-luz.a { background: var(--t-l1); width: min(62vw, 760px); aspect-ratio: 1; right: -12%; top: -22%; opacity: .75; animation: flutua 26s ease-in-out infinite alternate; }
-.tp-luz.b { background: var(--t-l2); width: min(40vw, 480px); aspect-ratio: 1; right: 30%; bottom: -24%; opacity: .55; animation: flutua 32s ease-in-out infinite alternate-reverse; }
-.tp-luz.c { background: var(--t-l3); width: min(22vw, 280px); aspect-ratio: 1; left: -6%; top: 30%; opacity: .3; }
+/* luzes em degradê radial (sem filter: blur, que pesa ao abrir a tela) */
+.tp-luz { position: absolute; border-radius: 50%; will-change: transform; }
+.tp-luz.a { background: radial-gradient(closest-side, var(--t-l1), transparent); width: min(80vw, 1000px); aspect-ratio: 1; right: -12%; top: -22%; opacity: .75; animation: flutua 26s ease-in-out infinite alternate; }
+.tp-luz.b { background: radial-gradient(closest-side, var(--t-l2), transparent); width: min(56vw, 680px); aspect-ratio: 1; right: 30%; bottom: -24%; opacity: .55; animation: flutua 32s ease-in-out infinite alternate-reverse; }
+.tp-luz.c { background: radial-gradient(closest-side, var(--t-l3), transparent); width: min(34vw, 420px); aspect-ratio: 1; left: -6%; top: 30%; opacity: .3; }
 
 .tp-wrap {
   position: relative; z-index: 1; min-height: 100%;
@@ -90,7 +96,7 @@
 
 /* ondas que preenchem a tela antes do conteúdo */
 .tp-ondas { position: fixed; inset: 0; z-index: 74; display: none; pointer-events: none; }
-.tp-ondas span { position: absolute; inset: 0; }
+.tp-ondas span { position: absolute; inset: 0; will-change: clip-path; }
 .tp-ondas span:first-child { background: var(--t-destaque); }
 .tp-ondas span:last-child { background: var(--t-l2); }
 
