@@ -1,7 +1,7 @@
 // Aniversariantes para a liderança, na tela "Integrantes".
 // Só entra quem o banco já deixa a pessoa ver (aceite no cadastro e GCEM liberado).
-import { apontarCalendario, botoesCalendario } from './calendario.js';
-import { eventoAniversarios } from './aniversarios-evento.js';
+import { ehApple } from './calendario.js';
+import { enderecoCalendario, eventosAniversario, resumoPessoa } from './aniversarios-evento.js';
 import { linkGoogle } from './lembrete-evento.js';
 
 const DIA_MS = 86400000;
@@ -32,6 +32,15 @@ const formatoSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
 const formatoMes = new Intl.DateTimeFormat('pt-BR', { month: 'short' });
 const quando = ({ faltam, data }) => (faltam === 0 ? 'Hoje' : faltam === 1 ? 'Amanhã' : formatoSemana.format(data));
 
+const SINO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg>';
+
+/** Sino que leva uma pessoa só para o calendário do aparelho */
+function sino(pessoa, esc) {
+    const href = ehApple() ? enderecoCalendario([pessoa]) : linkGoogle(eventosAniversario([resumoPessoa(pessoa)])[0]);
+    const rotulo = `Adicionar o aniversário de ${pessoa.nome} ao calendário`;
+    return `<a class="n-sino" href="${esc(href)}" ${ehApple() ? '' : 'target="_blank" rel="noopener"'} aria-label="${esc(rotulo)}" title="Adicionar ao calendário">${SINO}</a>`;
+}
+
 /** Um card por dia, com todos os aniversariantes daquele dia */
 function cardDia(doDia, esc) {
     const { data, faltam } = doDia[0];
@@ -41,7 +50,7 @@ function cardDia(doDia, esc) {
             <div class="n-dia">
                 <span class="n-quando">${quando(doDia[0])}</span>
                 <ul>${doDia.map(({ pessoa, anos }) => `
-                    <li><b>${esc(pessoa.nome)}</b> <small>${[`Faz ${anos} ${anos === 1 ? 'ano' : 'anos'}`, esc(pessoa.celula)].filter(Boolean).join(' · ')}</small></li>`).join('')}
+                    <li><span><b>${esc(pessoa.nome)}</b> <small>${[`Faz ${anos} ${anos === 1 ? 'ano' : 'anos'}`, esc(pessoa.celula)].filter(Boolean).join(' · ')}</small></span>${sino(pessoa, esc)}</li>`).join('')}
                 </ul>
             </div>
         </li>`;
@@ -56,19 +65,22 @@ function lista(aniversarios, esc) {
 /** A própria pessoa não precisa ser avisada do aniversário dela */
 const outros = (pessoas, usuario) => pessoas.filter((p) => p.user_id !== usuario.id);
 
-/** Lista dos próximos 30 dias, com o lembrete semanal (tela Integrantes) */
+/** Lista dos próximos 30 dias, e o calendário com o aniversário de todos (tela Integrantes) */
 export function secaoAniversarios(pessoas, { esc, estado }) {
-    const proximos = proximosAniversarios(outros(pessoas, estado.usuario), DIAS_LISTA);
+    const galera = outros(pessoas, estado.usuario).filter((p) => p.nascimento);
+    const proximos = proximosAniversarios(galera, DIAS_LISTA);
     return `
         <section class="card n-card" id="aniversarios" aria-labelledby="tituloAniversarios">
             <h2 class="grande" id="tituloAniversarios">Próximos aniversários</h2>
             ${proximos.length ? lista(proximos, esc) : `<p>Ninguém faz aniversário nos próximos ${DIAS_LISTA} dias.</p>`}
+            ${galera.length ? `
             <div class="n-lembrete">
-                <p>Receba um lembrete no seu calendário toda segunda, às 9h, para ver os aniversariantes da semana.</p>
-                <div class="k-botoes">${botoesCalendario()}</div>
-            </div>
+                <div class="n-explica">
+                    <p>Receba um aviso no seu calendário às 9h do dia de cada aniversário, todo ano. ${proximos.length ? 'Use o sino para uma pessoa só ou adicione todas de uma vez.' : ''}</p>
+                    <p class="f-nota">Vai só o primeiro nome e o GCEM. Quem se cadastrar depois não entra sozinho: volte aqui e adicione de novo.</p>
+                </div>
+                <a class="btn" href="${esc(enderecoCalendario(galera))}">Adicionar todos ao calendário</a>
+                ${ehApple() ? '' : '<p class="f-nota n-inteiro">No Android ou no computador, abra o arquivo baixado com o seu calendário. Se não abrir, use o sino de cada pessoa.</p>'}
+            </div>` : ''}
         </section>`;
 }
-
-export const ligarLembreteAniversarios = (raiz) =>
-    apontarCalendario(raiz.querySelector('#aniversarios'), { ics: '/api/aniversarios', google: linkGoogle(eventoAniversarios()) });

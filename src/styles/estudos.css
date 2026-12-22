@@ -492,8 +492,9 @@ body.estudos { min-height: 100vh; }
 .n-lista > li { display: flex; align-items: flex-start; gap: 14px; min-width: 0; padding: 12px; border: 1px solid var(--linha2); border-radius: 16px; background: rgba(255, 255, 255, .03); }
 .n-data { flex: none; display: grid; place-content: center; justify-items: center; width: 56px; height: 60px; border-radius: 12px; background: color-mix(in srgb, var(--luz-1) 22%, transparent); font-size: 13px; line-height: 1.1; text-transform: uppercase; color: var(--sub); }
 .n-data b { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 24px; color: #fff; }
-.n-dia { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.n-dia { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .n-dia ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.n-dia li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .n-dia b { display: block; font-weight: 600; font-size: 16px; color: #fff; }
 .n-dia small { font-size: 14px; color: var(--fraco); }
 .n-quando { display: block; font-size: 13px; color: var(--sub); }
@@ -501,8 +502,12 @@ body.estudos { min-height: 100vh; }
 .n-lista .hoje { border-color: color-mix(in srgb, var(--acento) 55%, transparent); }
 .n-lista .hoje .n-quando { color: var(--acento); font-weight: 700; }
 .n-lembrete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 16px; border-top: 1px solid var(--linha2); }
-.n-lembrete p { flex: 1 1 18rem; font-size: 15px; }
-@media (max-width: 560px) { .n-lembrete .k-botoes { flex: 1; } }
+.n-explica { flex: 1 1 18rem; display: grid; gap: 4px; font-size: 15px; }
+.n-inteiro { flex: 1 0 100%; }
+.n-sino { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--destaque); }
+.n-sino:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.n-sino:focus-visible { outline: 3px solid var(--foco); outline-offset: -2px; }
+@media (max-width: 560px) { .n-lembrete .btn { flex: 1; } }
 
 /* ---------- Feedback ---------- */
 .f-botao { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .8); }

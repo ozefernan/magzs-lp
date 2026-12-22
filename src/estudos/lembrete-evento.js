@@ -88,7 +88,8 @@ function dobrar(linha) {
 
 const escapar = (s) => s.replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
 
-export function montarIcs(ev, agora = new Date()) {
+/** Um evento ou uma lista deles */
+export function montarIcs(eventos, agora = new Date()) {
     return [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
@@ -104,22 +105,24 @@ export function montarIcs(ev, agora = new Date()) {
         'TZNAME:-03',
         'END:STANDARD',
         'END:VTIMEZONE',
-        'BEGIN:VEVENT',
-        `UID:${ev.uid}`,
-        `DTSTAMP:${agora.toISOString().replace(/[-:]|\.\d+/g, '')}`,
-        `DTSTART;TZID=${FUSO}:${ev.inicio}`,
-        `DTEND;TZID=${FUSO}:${ev.fim}`,
-        ev.regra,
-        `SUMMARY:${escapar(ev.titulo)}`,
-        `DESCRIPTION:${escapar(ev.descricao)}`,
-        `URL:${ev.link}`,
-        'TRANSP:TRANSPARENT',
-        'BEGIN:VALARM',
-        'ACTION:DISPLAY',
-        `DESCRIPTION:${escapar(ev.titulo)}`,
-        'TRIGGER:PT0M',
-        'END:VALARM',
-        'END:VEVENT',
+        ...[].concat(eventos).flatMap((ev) => [
+            'BEGIN:VEVENT',
+            `UID:${ev.uid}`,
+            `DTSTAMP:${agora.toISOString().replace(/[-:]|\.\d+/g, '')}`,
+            `DTSTART;TZID=${FUSO}:${ev.inicio}`,
+            `DTEND;TZID=${FUSO}:${ev.fim}`,
+            ev.regra,
+            `SUMMARY:${escapar(ev.titulo)}`,
+            `DESCRIPTION:${escapar(ev.descricao)}`,
+            `URL:${ev.link}`,
+            'TRANSP:TRANSPARENT',
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${escapar(ev.titulo)}`,
+            'TRIGGER:PT0M',
+            'END:VALARM',
+            'END:VEVENT',
+        ]),
         'END:VCALENDAR',
         '',
     ].map(dobrar).join('\r\n');
