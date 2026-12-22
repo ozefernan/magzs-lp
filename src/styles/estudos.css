@@ -437,3 +437,6 @@ body.estudos { min-height: 100vh; }
 .f-quem { font-size: 14px; color: var(--fraco); }
 .f-quem b { color: var(--sub); }
 @media (max-width: 560px) { .a-abas a { font-size: 14px; padding: 0 6px; } }
+
+/* "Como funciona": passos com a mesma altura */
+.estudos .grade.tiles { align-items: stretch; }
