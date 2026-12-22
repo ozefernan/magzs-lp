@@ -95,7 +95,7 @@ function parabens(estudo) {
     const { esc } = ctx;
     return `
     <section class="c-fim" id="fimCaderno" aria-labelledby="tituloFim">
-        <span class="c-selo">✓ Concluído</span>
+        <span class="c-selo">Concluído</span>
         <h2 class="c-titulo" id="tituloFim" tabindex="-1">Parabéns, você <span class="o">concluiu</span> o caderno!</h2>
         <p>Você leu todas as ministrações de ${esc(estudo.titulo)}. Suas respostas e anotações continuam salvas aqui para você rever quando quiser.</p>
         <div class="acoes">
@@ -115,7 +115,7 @@ export function cardCaderno(estudo, c) {
     return `
         <a class="card e-estudo c-card" data-temporada="${esc(estudo.temporada || '')}" href="#/${esc(estudo.slug)}">
             ${estudo.arte ? `<div class="e-capa e-capa-arte" aria-hidden="true"><img src="${esc(estudo.arte)}" alt="" width="900" height="707" loading="lazy"></div>` : ''}
-            ${fim ? '<span class="c-selo">✓ Concluído</span>' : ''}
+            ${fim ? '<span class="c-selo">Concluído</span>' : ''}
             <span class="rot">${esc(estudo.subtitulo)} · ${total} ministrações</span>
             <h3 class="grande">${esc(estudo.titulo)}</h3>
             <p class="e-sub">${esc(estudo.lema)}</p>

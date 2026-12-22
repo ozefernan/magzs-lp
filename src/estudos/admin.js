@@ -40,6 +40,7 @@ export function abasAdmin(atual) {
         <nav class="a-abas" aria-label="Seções">
             ${aba('#/', 'Meus estudos')}
             ${aba('#/admin', 'Administração')}
+            ${aba('#/feedbacks', 'Feedbacks')}
         </nav>`;
 }
 
