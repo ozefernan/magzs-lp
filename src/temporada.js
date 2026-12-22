@@ -205,12 +205,12 @@ export function initTemporada() {
         const r = aba.getBoundingClientRect();
         const origem = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
         gsap.killTweensOf([tela, estado, '.tp-anima']);
-        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(150vmax at ${origem})`, duration: 0.9, ease: 'power3.inOut' });
-        gsap.fromTo('.tp-anima', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.07, delay: 0.35, ease: 'power3.out' });
-        gsap.fromTo('.tp-fill', { scaleX: 0 }, { scaleX: 1, duration: 1.2, delay: 0.6, ease: 'power3.out' });
+        gsap.fromTo(tela, { clipPath: `circle(0px at ${origem})` }, { clipPath: `circle(150vmax at ${origem})`, duration: 0.45, ease: 'power2.out' });
+        gsap.fromTo('.tp-anima', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.04, delay: 0.12, ease: 'power3.out' });
+        gsap.fromTo('.tp-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.9, delay: 0.25, ease: 'power3.out' });
         // a árvore cresce de janeiro até hoje
         estado.p = 0;
-        gsap.to(estado, { p: pr.ano, duration: 2.2, delay: 0.4, ease: 'power2.out', onUpdate: () => desenharArvore(arvore, estado.p) });
+        gsap.to(estado, { p: pr.ano, duration: 1.4, delay: 0.15, ease: 'power2.out', onUpdate: () => desenharArvore(arvore, estado.p) });
     };
     const fechar = () => {
         if (!aberta) return;
@@ -220,12 +220,12 @@ export function initTemporada() {
         const fim = () => { tela.hidden = true; raiz.classList.remove('temporada-aberta'); };
         if (reduzir) return fim();
         const r = aba.getBoundingClientRect();
-        gsap.to(tela, { clipPath: `circle(0px at ${r.left + r.width / 2}px ${r.top + r.height / 2}px)`, duration: 0.6, ease: 'power3.inOut', onComplete: fim });
+        gsap.to(tela, { clipPath: `circle(0px at ${r.left + r.width / 2}px ${r.top + r.height / 2}px)`, duration: 0.35, ease: 'power2.in', onComplete: fim });
     };
 
     aba.addEventListener('click', () => (aberta ? fechar() : abrir()));
     if (fino) {
-        aba.addEventListener('pointerenter', () => { timer = setTimeout(abrir, 180); });
+        aba.addEventListener('pointerenter', () => { timer = setTimeout(abrir, 60); });
         aba.addEventListener('pointerleave', () => clearTimeout(timer));
     }
     tela.querySelector('.tp-fechar').addEventListener('click', fechar);
