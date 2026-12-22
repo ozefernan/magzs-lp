@@ -8,8 +8,12 @@
 body.estudos { min-height: 100vh; }
 
 /* topo: igual ao do site, sem esconder ao rolar */
-.e-topo .wrap { gap: 12px; }
-.e-area { text-decoration: none; margin-right: auto; font-family: var(--rotulo); font-weight: 500; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--sub); padding-left: 14px; border-left: 1px solid var(--linha); }
+.e-topo .wrap { gap: 12px; justify-content: flex-start; }
+.e-topo .marca { flex: none; }
+.e-topo .logo { width: calc(40px * 890.61 / 506.41); }
+@media (max-width: 860px) { .e-topo .logo { width: calc(36px * 890.61 / 506.41); } }
+.e-area { flex: none; text-decoration: none; margin-right: auto; font-family: var(--rotulo); font-weight: 500; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--sub); padding-left: 14px; border-left: 1px solid var(--linha); }
+.e-usuario { gap: 8px; margin-left: auto; min-width: 0; }
 .e-usuario[hidden] { display: none; }
 @media (max-width: 860px) { .e-usuario .btn { display: inline-flex; } }
 
@@ -325,7 +329,6 @@ body.estudos { min-height: 100vh; }
 /* ============================================
    Cadastro (p-) e visão da liderança (a-)
    ============================================ */
-.e-usuario { gap: 8px; }
 .e-conta { position: relative; }
 .e-conta svg { flex: none; }
 .e-conta.pendente::after { content: ""; position: absolute; top: 0; right: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--acento); border: 2px solid var(--bg); }
