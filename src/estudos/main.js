@@ -754,10 +754,15 @@ function metodo(m) {
                 </li>`).join('')}
             </ol>
             ${m.discipulado ? `
-            <details class="e-discipulado">
-                <summary>Da leitura ao discipulado</summary>
-                <ol>${m.discipulado.map((q) => `<li><b>${esc(q.nome)}:</b> ${esc(q.pergunta)}</li>`).join('')}</ol>
-            </details>` : ''}
+            <div class="e-discipulado">
+                <span class="rot">Da leitura ao discipulado</span>
+                <ol>${m.discipulado.map((q) => `
+                    <li>
+                        <span class="e-letra">${esc(q.nome[0])}</span>
+                        <span><b>${esc(q.nome)}</b><br>${esc(q.pergunta)}</span>
+                    </li>`).join('')}
+                </ol>
+            </div>` : ''}
         </section>`;
 }
 
