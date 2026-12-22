@@ -144,17 +144,34 @@ body.estudos { min-height: 100vh; }
 @keyframes e-pulsa { to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .e-esqueleto i { animation: none; } }
 
-/* troca de tela (src/estudos/transicao.js): a antiga some rápido e a nova entra do lado
-   para onde a pessoa foi. O topo e o botão de feedback ficam parados. Os nomes só existem
-   durante a troca porque desligam o vidro (backdrop-filter) do topo. */
+/* troca de tela (src/estudos/transicao.js): o fundo, o topo e o botão de feedback ficam
+   parados e só o conteúdo anda. A antiga e a nova trocam ao mesmo tempo, para a tela não escurecer. Os nomes só existem durante a troca porque desligam o
+   vidro (backdrop-filter). --dy é a diferença de rolagem entre as duas telas. */
 [data-troca] .e-topo { view-transition-name: topo; }
 [data-troca] .f-botao { view-transition-name: feedback; }
-[data-troca]::view-transition-old(root) { animation: e-sai .1s ease-in both; }
-[data-troca]::view-transition-new(root) { animation: e-entra .22s cubic-bezier(.2, .7, .2, 1) .06s both; }
-[data-troca="ida"] { --de: 24px; }
-[data-troca="volta"] { --de: -24px; }
-@keyframes e-sai { to { opacity: 0; } }
+[data-troca] .e-app { view-transition-name: conteudo; }
+[data-troca]::view-transition-group(conteudo) { animation: none; }
+[data-troca]::view-transition-old(conteudo) { animation: e-sai .24s ease both; }
+[data-troca]::view-transition-new(conteudo) { animation: e-entra .24s ease both; }
+@keyframes e-sai { from { transform: translateY(var(--dy, 0)); } to { opacity: 0; transform: translateY(var(--dy, 0)); } }
 @keyframes e-entra { from { opacity: 0; transform: translateX(var(--de, 0)); } }
+
+/* abrir empurra a tela para a esquerda; voltar empurra para a direita */
+[data-troca="ida"] { --de: 24px; --sai: -100vw; --entra: 100vw; }
+[data-troca="volta"] { --de: -24px; --sai: 100vw; --entra: -100vw; }
+[data-troca="ida"]:not([data-abas])::view-transition-old(conteudo), [data-troca="volta"]:not([data-abas])::view-transition-old(conteudo) { animation: e-empurra-sai .38s cubic-bezier(.3, .7, .1, 1) both; mix-blend-mode: normal; }
+[data-troca="ida"]:not([data-abas])::view-transition-new(conteudo), [data-troca="volta"]:not([data-abas])::view-transition-new(conteudo) { animation: e-empurra-entra .38s cubic-bezier(.3, .7, .1, 1) both; mix-blend-mode: normal; }
+@keyframes e-empurra-sai { from { transform: translate(0, var(--dy, 0)); } to { transform: translate(var(--sai), var(--dy, 0)); } }
+@keyframes e-empurra-entra { from { transform: translateX(var(--entra)); } }
+
+/* entre as abas do admin: a barra fica parada e o roxo anda até a aba escolhida */
+[data-abas] .a-abas { view-transition-name: abas; }
+[data-abas] .a-abas i { view-transition-name: aba-roxa; }
+[data-abas] .a-abas a:nth-child(1) span { view-transition-name: aba-1; }
+[data-abas] .a-abas a:nth-child(2) span { view-transition-name: aba-2; }
+[data-abas] .a-abas a:nth-child(3) span { view-transition-name: aba-3; }
+[data-abas]::view-transition-group(aba-roxa) { border-radius: 999px; background: var(--luz-1); animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+[data-abas]::view-transition-image-pair(aba-roxa) { display: none; }
 
 @keyframes e-gira { to { transform: rotate(360deg); } }
 .e-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--bg2); border: 1px solid rgba(255, 80, 80, .45); color: #fff; font-size: 15px; }
@@ -422,10 +439,13 @@ body.estudos { min-height: 100vh; }
 .p-apagar { margin: 8px 0 0; color: var(--fraco); font-size: 14px; }
 @media (max-width: 560px) { .p-form .acoes .btn { width: 100%; } }
 
-.a-abas { align-self: flex-start; display: flex; gap: 4px; padding: 5px; border-radius: 999px; border: 1px solid var(--linha); background: rgba(9, 9, 11, .6); }
-.a-abas a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--sub); text-decoration: none; }
+/* o roxo é um elemento à parte, atrás do nome, para poder deslizar entre as abas */
+.a-abas { isolation: isolate; align-self: flex-start; display: flex; gap: 4px; padding: 5px; border-radius: 999px; border: 1px solid var(--linha); background: rgba(9, 9, 11, .6); }
+.a-abas a { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 600; font-size: 15px; color: var(--sub); text-decoration: none; }
 .a-abas a:hover { color: #fff; }
-.a-abas a[aria-current] { background: var(--luz-1); color: #fff; }
+.a-abas a[aria-current] { color: #fff; }
+.a-abas i { position: absolute; inset: 0; border-radius: inherit; background: var(--luz-1); }
+.a-abas span { position: relative; z-index: 1; }
 .a-abas a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 @media (max-width: 560px) { .a-abas { align-self: stretch; } .a-abas a { flex: 1; padding: 0 10px; } }
 .a-numeros { grid-template-columns: repeat(3, 1fr); }

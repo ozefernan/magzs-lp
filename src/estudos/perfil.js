@@ -111,7 +111,7 @@ export function telaPerfil(ctx) {
         </label>`;
 
     app.innerHTML = `
-        ${primeiroPasso ? '' : voltar()}
+        ${voltar()}
         <section class="e-topo-pagina col">
             ${primeiroPasso ? `
             <span class="tag">Último passo</span>
