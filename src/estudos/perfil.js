@@ -1,4 +1,5 @@
-// Cadastro do integrante (#/perfil). Só o nome é obrigatório; a liderança
+// Minha conta (#/perfil): cadastro do integrante. No primeiro acesso aparece como
+// um passo de boas-vindas. Só o nome é obrigatório; a liderança
 // só vê o cadastro e o progresso de quem autoriza (regra garantida no banco).
 
 // mesmas células (GCEMs) das inscrições do ACAMP 2K26
@@ -15,13 +16,34 @@ export function idade(nascimento, hoje = new Date()) {
     return hoje.getFullYear() - a - (fezAniversario ? 0 : 1);
 }
 
-/** Card do painel para quem ainda não preencheu o cadastro */
-export function convitePerfil() {
+// o que precisa estar preenchido para o cadastro contar como completo; áreas,
+// Instagram e escola/profissão podem não se aplicar, e autorizar é escolha da pessoa
+const ESSENCIAIS = { nome: 'nome', nascimento: 'data de nascimento', whatsapp: 'WhatsApp', celula: 'célula', tempo_cg: 'tempo de CG' };
+
+/** Nomes dos dados essenciais que ainda faltam no cadastro */
+export const faltando = (perfil) => Object.keys(ESSENCIAIS).filter((c) => !perfil?.[c]).map((c) => ESSENCIAIS[c]);
+
+const emLista = (itens) => itens.join(', ').replace(/, ([^,]*)$/, ' e $1');
+
+// "Fazer depois" vale para o passo do primeiro acesso; o aviso no painel continua
+const chaveDepois = (id) => `mag-cadastro-depois:${id}`;
+export function mostrarPrimeiroPasso(estado) {
+    try {
+        return estado.perfilCarregado && !estado.perfil && !localStorage.getItem(chaveDepois(estado.usuario.id));
+    } catch {
+        return false; // sem localStorage não dá para lembrar do "depois": fica só o aviso
+    }
+}
+
+/** Card do painel enquanto faltar algum dado essencial */
+export function convitePerfil(perfil) {
+    const falta = faltando(perfil);
+    if (!falta.length) return '';
     return `
         <section class="card p-convite">
             <div class="col">
                 <h2 class="grande">Complete seu cadastro</h2>
-                <p>Conte um pouco sobre você para a liderança do MAG te conhecer melhor. Leva um minuto.</p>
+                <p>${perfil ? `Falta ${emLista(falta)}.` : 'Conte um pouco sobre você para a liderança do MAG te conhecer melhor. Leva um minuto.'}</p>
             </div>
             <a class="btn" href="#/perfil">Completar cadastro</a>
         </section>`;
@@ -57,6 +79,12 @@ function validar(p) {
 
 export function telaPerfil(ctx) {
     const { app, esc, estado, api, voltar, carregandoBotao, pararBotao, mensagemErro } = ctx;
+    if (!estado.perfilCarregado) {
+        // não mostra o formulário vazio: salvar por cima apagaria o cadastro existente
+        app.innerHTML = `${voltar()}<p class="e-aviso erro" role="alert">Não foi possível carregar seu cadastro. Recarregue a página para tentar de novo.</p>`;
+        return;
+    }
+    const primeiroPasso = !estado.perfil;
     const p = estado.perfil ?? { nome: estado.usuario.name };
     const campo = (nome, rotulo, extra = '') => `
         <label class="e-campo">
@@ -73,11 +101,17 @@ export function telaPerfil(ctx) {
         </label>`;
 
     app.innerHTML = `
-        ${voltar()}
+        ${primeiroPasso ? '' : voltar()}
         <section class="e-topo-pagina col">
-            <span class="tag">Seu cadastro</span>
-            <h1 class="titulo">Meu <span class="o">perfil</span></h1>
-            <p class="lead">Só o nome é obrigatório. Preencha o que quiser e mude quando precisar.</p>
+            ${primeiroPasso ? `
+            <span class="tag">Último passo</span>
+            <h1 class="titulo">Complete seu <span class="o">cadastro</span></h1>
+            <p class="lead">Sua conta está pronta. Agora conte um pouco sobre você. Só o nome é obrigatório, e dá
+            para mudar depois em Minha conta.</p>` : `
+            <span class="tag">Informações da conta</span>
+            <h1 class="titulo">Minha <span class="o">conta</span></h1>
+            <p class="lead">Seus dados no MAG. Mude quando precisar.</p>
+            <p class="e-situacao" id="faltaPerfil"></p>`}
         </section>
         <form class="p-form" id="formPerfil" novalidate>
             <fieldset class="card">
@@ -115,8 +149,11 @@ export function telaPerfil(ctx) {
                 <p id="avisoMenor" hidden><b>Tem menos de 18 anos?</b> Converse com seu pai, sua mãe ou responsável antes de autorizar.</p>
             </fieldset>
             <p class="e-aviso erro" id="erroPerfil" role="alert" hidden></p>
-            <p class="e-aviso ok" id="okPerfil" role="status" hidden>Cadastro salvo.</p>
-            <button class="btn" type="submit">Salvar cadastro</button>
+            <p class="e-aviso ok" id="okPerfil" role="status" hidden>Alterações salvas.</p>
+            <div class="acoes">
+                <button class="btn" type="submit">${primeiroPasso ? 'Salvar e continuar' : 'Salvar alterações'}</button>
+                ${primeiroPasso ? '<button class="btn borda" type="button" id="depois">Fazer depois</button>' : ''}
+            </div>
         </form>`;
 
     const form = app.querySelector('#formPerfil');
@@ -127,6 +164,20 @@ export function telaPerfil(ctx) {
         app.querySelector('#avisoMenor').hidden = anos === null || anos >= 18;
     };
     avisoMenor();
+    const avisoFalta = () => {
+        const el = app.querySelector('#faltaPerfil');
+        const falta = faltando(estado.perfil);
+        if (el) el.textContent = falta.length ? `Falta ${emLista(falta)}.` : 'Cadastro completo.';
+    };
+    avisoFalta();
+    app.querySelector('#depois')?.addEventListener('click', () => {
+        try {
+            localStorage.setItem(chaveDepois(estado.usuario.id), '1');
+        } catch {
+            // sem localStorage o passo só não fica lembrado
+        }
+        location.hash = '#/';
+    });
     form.addEventListener('input', () => {
         ok.hidden = true;
         avisoMenor();
@@ -147,6 +198,12 @@ export function telaPerfil(ctx) {
         try {
             await api.salvarPerfil(dados);
             estado.perfil = dados;
+            ctx.atualizarConta();
+            if (primeiroPasso) {
+                location.hash = '#/';
+                return;
+            }
+            avisoFalta();
             ok.hidden = false;
         } catch (err) {
             erro.textContent = mensagemErro(err);
