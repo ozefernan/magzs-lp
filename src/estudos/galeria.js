@@ -1,4 +1,4 @@
-// Fotos da galeria do site (#/fotos), só para a liderança: criar evento, enviar e apagar fotos.
+// Fotos da galeria do site (#/fotos), só para quem tem a permissão "fotos": criar evento, enviar e apagar fotos.
 // Tudo fica no Google Drive do MAG, uma pasta por evento. Quem barra os outros é lib/galeria.ts, no repo acamp-hub.
 import { abasAdmin } from './admin.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
@@ -74,7 +74,8 @@ function confirmarNoBotao(botao, texto) {
 export async function telaGaleria(ctx, abrir = null) {
     const { app, esc, api, mensagemErro, setCarregando, carregandoBotao, pararBotao } = ctx;
     const naTela = () => location.hash === '#/fotos';
-    if (!abrir) setCarregando(abasAdmin('Fotos'));
+    const abas = abasAdmin('Fotos', ctx.estado.acesso);
+    if (!abrir) setCarregando(abas);
     let albuns = [];
     let falha = '';
     try {
@@ -86,7 +87,7 @@ export async function telaGaleria(ctx, abrir = null) {
     if (!naTela()) return;
 
     app.innerHTML = `
-        ${abasAdmin('Fotos')}
+        ${abas}
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
             <h1 class="titulo">Fotos</h1>

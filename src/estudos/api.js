@@ -1,5 +1,6 @@
 import { createClient } from '@neon/neon-js';
 import { NEON_DATABASE_URL, SCHEMA } from './config.js';
+import { SEM_ACESSO } from './acesso.js';
 import { GALERIA } from '../galeria/comum.js';
 
 export const client = createClient(NEON_DATABASE_URL);
@@ -109,13 +110,13 @@ export async function salvarAnotacao(slug, campo, texto) {
 
 const CAMPOS_PERFIL = 'nome, email, whatsapp, nascimento, celula, tempo_cg, atividade, areas, instagram, autoriza_lideranca';
 
-/** Retorna { perfil: cadastro da pessoa ou null, admin: true/false } */
+/** Retorna { perfil: cadastro da pessoa ou null, acesso: { papel, permissoes, gcem } } */
 export async function carregarPerfil(userId) {
-    const [perfil, admin] = await Promise.all([
+    const [perfil, acesso] = await Promise.all([
         db().from('perfis').select(CAMPOS_PERFIL).eq('user_id', userId),
-        db().from('admins').select('user_id').eq('user_id', userId),
+        db().from('acessos').select('papel, permissoes, gcem').eq('user_id', userId),
     ]);
-    return { perfil: checar(perfil)[0] ?? null, admin: checar(admin).length > 0 };
+    return { perfil: checar(perfil)[0] ?? null, acesso: checar(acesso)[0] ?? SEM_ACESSO };
 }
 
 export async function salvarPerfil(dados) {
@@ -131,7 +132,7 @@ export async function apagarPerfil(userId) {
     checar(await db().from('perfis').delete().eq('user_id', userId));
 }
 
-/** Só para admins: cadastros autorizados e o resumo do progresso de cada um */
+/** Só para a liderança (o banco limita ao GCEM liberado para a pessoa): cadastros autorizados e o resumo do progresso de cada um */
 export async function carregarIntegrantes() {
     const [perfis, resumo] = await Promise.all([
         // o filtro tira o cadastro do próprio admin quando ele não autorizou
@@ -141,13 +142,25 @@ export async function carregarIntegrantes() {
     return { perfis: checar(perfis), resumo: checar(resumo) };
 }
 
+// ---------- Perfis de acesso (só o master) ----------
+
+export async function carregarAcessos() {
+    return checar(await db().rpc('listar_acessos'));
+}
+
+export async function salvarAcesso(userId, { papel, permissoes, gcem }) {
+    checar(
+        await db().rpc('definir_acesso', { pessoa: userId, novo_papel: papel, novas_permissoes: permissoes, novo_gcem: gcem })
+    );
+}
+
 // ---------- Feedback ----------
 
 export async function enviarFeedback({ nome, tipo, texto }) {
     checar(await db().from('feedback').insert({ nome, tipo, texto }));
 }
 
-/** Só para admins (o banco não devolve nada para os outros): os 200 mais novos */
+/** Só para quem tem "feedbacks" (o banco não devolve nada para os outros): os 200 mais novos */
 export async function carregarFeedbacks() {
     return checar(
         await db().from('feedback').select('nome, tipo, texto, criado_em').order('criado_em', { ascending: false }).limit(200)
