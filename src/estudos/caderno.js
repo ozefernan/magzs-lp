@@ -4,6 +4,7 @@
 
 let ctx;
 const salvando = new Map(); // campo -> timeout
+const falhas = new Set(); // slugs cujas anotações não carregaram
 
 function letraDestacada(esc, palavra) {
     return `<span class="o">${esc(palavra[0])}</span>${esc(palavra.slice(1))}`;
@@ -55,12 +56,11 @@ function bloco(b, slug) {
 }
 
 function campo(slug, nome, rotulo, linhas = 4) {
-    const { esc, estado } = ctx;
-    const valor = estado.anotacoes[slug]?.[nome] ?? '';
+    const { esc } = ctx;
     return `
     <label class="c-campo">
         <span>${esc(rotulo)}</span>
-        <textarea rows="${linhas}" maxlength="10000" data-campo="${esc(nome)}" placeholder="Escreva aqui…">${esc(valor)}</textarea>
+        <textarea rows="${linhas}" maxlength="10000" data-estudo="${esc(slug)}" data-campo="${esc(nome)}" placeholder="Escreva aqui…" disabled></textarea>
         <small class="c-status" data-status="${esc(nome)}" aria-live="polite"></small>
     </label>`;
 }
@@ -107,21 +107,49 @@ export function cardCaderno(estudo, c) {
 
 export async function telaCaderno(estudo, c) {
     ctx = c;
-    const { estado, api } = ctx;
     desenhar(estudo);
-    if (!estado.anotacoes[estudo.slug]) {
-        try {
-            estado.anotacoes[estudo.slug] = await api.carregarAnotacoes(estudo.slug);
-        } catch (erro) {
-            estado.anotacoes[estudo.slug] = {};
-            console.error(erro);
-        }
-        // preenche os campos sem redesenhar a tela (a pessoa pode já estar lendo)
-        for (const [nome, texto] of Object.entries(estado.anotacoes[estudo.slug])) {
-            const el = ctx.app.querySelector(`textarea[data-campo="${CSS.escape(nome)}"]`);
-            if (el && !el.value) el.value = texto;
-        }
+    if (!ctx.estado.anotacoes[estudo.slug]) await carregar(estudo.slug);
+}
+
+async function carregar(slug) {
+    const { estado, api } = ctx;
+    const anotacoes = estado.anotacoes;
+    falhas.delete(slug);
+    atualizarCampos(slug);
+    let notas;
+    try {
+        notas = await api.carregarAnotacoes(slug);
+    } catch (erro) {
+        console.error(erro);
     }
+    // a pessoa saiu da conta durante a espera, ou outra chamada já carregou
+    if (estado.anotacoes !== anotacoes || anotacoes[slug]) return;
+    if (notas) anotacoes[slug] = notas;
+    else falhas.add(slug);
+    atualizarCampos(slug);
+}
+
+/**
+ * Preenche os campos sem redesenhar a tela (a pessoa pode já estar lendo).
+ * Ficam bloqueados até as anotações chegarem: digitar num campo vazio
+ * salvaria por cima do que já existe na conta.
+ */
+function atualizarCampos(slug) {
+    const { app, estado } = ctx;
+    const notas = estado.anotacoes[slug];
+    app.querySelectorAll(`textarea[data-estudo="${CSS.escape(slug)}"]`).forEach((el) => {
+        const nome = el.dataset.campo;
+        el.disabled = !notas;
+        if (notas) el.value = notas[nome] ?? '';
+        status(nome, notas ? '' : falhas.has(slug) ? 'Não foi possível carregar suas anotações. ' : 'Carregando…');
+        if (!falhas.has(slug)) return;
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'c-recarregar';
+        botao.textContent = 'Tentar de novo';
+        botao.addEventListener('click', () => carregar(slug));
+        app.querySelector(`[data-status="${CSS.escape(nome)}"]`)?.append(botao);
+    });
 }
 
 function desenhar(estudo) {
@@ -180,6 +208,7 @@ function desenhar(estudo) {
         el.addEventListener('input', () => agendar(estudo.slug, el));
         el.addEventListener('blur', () => salvarJa(estudo.slug, el));
     });
+    atualizarCampos(estudo.slug);
 }
 
 function status(nome, texto) {
@@ -189,7 +218,7 @@ function status(nome, texto) {
 
 function agendar(slug, el) {
     const nome = el.dataset.campo;
-    (ctx.estado.anotacoes[slug] ??= {})[nome] = el.value;
+    ctx.estado.anotacoes[slug][nome] = el.value;
     status(nome, 'Salvando…');
     clearTimeout(salvando.get(nome));
     salvando.set(nome, setTimeout(() => salvarJa(slug, el), 900));

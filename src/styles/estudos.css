@@ -280,6 +280,8 @@ body.estudos { min-height: 100vh; }
 .c-campo > span { font-family: "Anton", var(--display); text-transform: uppercase; font-size: 19px; letter-spacing: .02em; }
 .c-campo textarea { font: inherit; font-size: 16px; line-height: 1.55; color: #fff; background: rgba(9, 9, 11, .6); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; resize: vertical; min-height: 96px; background-image: repeating-linear-gradient(transparent 0 calc(1.55em + 0px), transparent 0); }
 .c-campo textarea:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--luz-1) 30%, transparent); }
+.c-campo textarea:disabled { opacity: .55; cursor: not-allowed; }
+.c-recarregar { font: inherit; letter-spacing: inherit; color: var(--destaque); background: none; border: 0; padding: 4px 0; text-decoration: underline; cursor: pointer; }
 .c-status { min-height: 1em; font-family: var(--rotulo); font-size: 11px; letter-spacing: .08em; color: var(--fraco); }
 .c-card .grande { font-family: "Anton", var(--display); font-weight: 400; font-stretch: normal; text-transform: uppercase; letter-spacing: .01em; }
 

@@ -256,7 +256,7 @@ main { counter-reset: secao; }
 .linha-mask, .linha-txt-mask { padding: .16em 0 .14em; margin: -.16em 0 -.14em; }
 .palavras .w { opacity: var(--a, 1); transition: none; }
 
-/* rodapé */
+/* letreiro gigante antes do rodapé */
 .gigante { overflow: hidden; white-space: nowrap; padding: 40px 0 8px; }
 .gigante-trilho { display: inline-flex; animation: faixa 40s linear infinite; }
 .gigante span { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: clamp(64px, 14vw, 200px); line-height: 1; letter-spacing: -.03em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--destaque) 60%, transparent); }

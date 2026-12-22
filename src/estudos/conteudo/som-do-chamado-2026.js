@@ -2,7 +2,7 @@
  * S.O.M do Chamado • Caderno de anotações ministeriais do ACAMP 2K26
  * Seguir • Obedecer • Multiplicar
  *
- * Fonte: "caderno-acamp2k26.pdf" (enviado pelo Ozzy em 22/12/2026).
+ * Fonte: "caderno-acamp2k26.pdf".
  * O texto é o do caderno, sem acréscimos. As interpretações dos preletores
  * ficam como anotações, como diz o próprio caderno.
  *
