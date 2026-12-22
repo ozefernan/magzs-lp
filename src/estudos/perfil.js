@@ -101,14 +101,14 @@ export function telaPerfil(ctx) {
             <span>${rotulo}</span>
             <input name="${nome}" value="${esc(p[nome])}" ${extra}>
         </label>`;
-    // opções sempre visíveis: um toque escolhe, sem abrir lista
-    const opcoes = (nome, rotulo, valores, tipo = 'radio') => `
-        <div class="e-campo" role="${tipo === 'radio' ? 'radiogroup' : 'group'}" aria-label="${rotulo}">
+    const lista = (nome, rotulo, opcoes) => `
+        <label class="e-campo">
             <span>${rotulo}</span>
-            <div class="p-chips">
-                ${valores.map((v) => `<label class="p-chip"><input type="${tipo}" name="${nome}" value="${v}" ${[p[nome]].flat().includes(v) ? 'checked' : ''}><span>${v}</span></label>`).join('')}
-            </div>
-        </div>`;
+            <select name="${nome}">
+                <option value="">Escolha</option>
+                ${opcoes.map((o) => `<option ${o === p[nome] ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+        </label>`;
 
     app.innerHTML = `
         ${primeiroPasso ? '' : voltar()}
@@ -138,9 +138,14 @@ export function telaPerfil(ctx) {
                 </div>
                 <div class="card" role="group" aria-labelledby="tituloMag">
                     <h2 class="grande" id="tituloMag">Você no MAG</h2>
-                    ${opcoes('celula', 'Célula', CELULA_OPCOES)}
-                    ${opcoes('tempo_cg', 'Tempo de Comunidade da Graça', TEMPOS_CG)}
-                    ${opcoes('areas', 'Áreas em que você serve', AREAS, 'checkbox')}
+                    ${lista('celula', 'Célula', CELULA_OPCOES)}
+                    ${lista('tempo_cg', 'Tempo de Comunidade da Graça', TEMPOS_CG)}
+                    <div class="e-campo" role="group" aria-label="Áreas em que você serve">
+                        <span>Áreas em que você serve</span>
+                        <div class="p-chips">
+                            ${AREAS.map((a) => `<label class="p-chip"><input type="checkbox" name="areas" value="${a}" ${p.areas?.includes(a) ? 'checked' : ''}><span>${a}</span></label>`).join('')}
+                        </div>
+                    </div>
                 </div>
             </div>
             <label class="p-autoriza">

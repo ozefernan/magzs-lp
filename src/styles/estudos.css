@@ -338,6 +338,19 @@ body.estudos { min-height: 100vh; }
 .e-campo select { font: inherit; font-family: var(--corpo); font-size: 16px; letter-spacing: 0; text-transform: none; color: #fff; background: rgba(9, 9, 11, .6); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 44px 14px 16px; width: 100%; min-height: 54px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b892ff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; cursor: pointer; }
 .e-campo select:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--luz-1) 30%, transparent); }
 .e-campo select option { background: var(--bg2); }
+.e-campo select:hover { border-color: var(--fraco); }
+.e-campo select:has(option[value=""]:checked) { color: var(--fraco); }
+/* lista aberta com o visual do site onde o navegador permite; no iPhone abre a do sistema */
+@supports (appearance: base-select) {
+  .e-campo select, .e-campo select::picker(select) { appearance: base-select; }
+  .e-campo select { display: flex; align-items: center; }
+  .e-campo select::picker-icon { display: none; }
+  .e-campo select::picker(select) { margin-top: 6px; padding: 6px; border: 1px solid var(--linha); border-radius: 16px; background: var(--bg2); box-shadow: 0 24px 60px -16px rgba(0, 0, 0, .8); }
+  .e-campo select option { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: none; color: var(--sub); cursor: pointer; }
+  .e-campo select option:hover, .e-campo select option:focus-visible { outline: none; color: #fff; background: rgba(255, 255, 255, .07); }
+  .e-campo select option:checked { color: #fff; background: color-mix(in srgb, var(--luz-1) 32%, transparent); }
+  .e-campo select option::checkmark { order: 1; margin-left: auto; color: var(--destaque); }
+}
 .e-campo input { width: 100%; min-height: 54px; color-scheme: dark; }
 
 .p-convite { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
