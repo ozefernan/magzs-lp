@@ -20,14 +20,14 @@ beforeEach(() => {
     banco = { nota: 'anotação antiga' };
     ctx = {
         app,
-        estado: { anotacoes: {} },
+        estado: { usuario: { id: 'eu' }, anotacoes: {} },
         esc: String,
         voltar: () => '',
         concluidos: () => new Set(),
         alternar: (_e, _id, _v, redesenhar) => redesenhar(),
         alertaErro() {},
         api: {
-            carregarAnotacoes: async () => ({ ...banco }),
+            carregarAnotacoes: async (userId, slug) => (userId === 'eu' && slug === 'teste' ? { ...banco } : {}),
             salvarAnotacao: async (_slug, nome, texto) => { banco[nome] = texto; },
         },
     };

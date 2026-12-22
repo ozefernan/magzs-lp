@@ -118,7 +118,7 @@ async function carregar(slug) {
     atualizarCampos(slug);
     let notas;
     try {
-        notas = await api.carregarAnotacoes(slug);
+        notas = await api.carregarAnotacoes(estado.usuario.id, slug);
     } catch (erro) {
         console.error(erro);
     }

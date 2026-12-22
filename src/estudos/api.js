@@ -86,8 +86,10 @@ export async function marcarItem(slug, item, concluido) {
 // ---------- Anotações (respostas e notas pessoais dos cadernos) ----------
 
 /** Retorna { campo: texto } das anotações do usuário nesse estudo */
-export async function carregarAnotacoes(slug) {
-    const linhas = checar(await db().from('anotacoes').select('campo, texto').eq('estudo', slug));
+export async function carregarAnotacoes(userId, slug) {
+    const linhas = checar(
+        await db().from('anotacoes').select('campo, texto').eq('user_id', userId).eq('estudo', slug)
+    );
     return Object.fromEntries(linhas.map((r) => [r.campo, r.texto]));
 }
 
