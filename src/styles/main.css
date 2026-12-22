@@ -101,6 +101,7 @@ b { font-weight: 700; }
 /* Estudos: botão dedicado à área logada, no canto */
 .topo-acoes .estudos::after { content: "✦"; font-size: 11px; color: var(--acento); }
 @media (max-width: 1040px) { .topo-acoes .so-largo { display: none; } .nav .link { padding: 9px 8px; } }
+@media (min-width: 861px) and (max-width: 900px) { .nav .link { padding: 9px 5px; } }
 .topo-acoes { display: flex; align-items: center; gap: 8px; }
 .menu-toggle { display: none; width: 44px; height: 44px; border: 1px solid var(--linha); border-radius: 999px; background: var(--vidro); cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
 .menu-toggle span { width: 18px; height: 2px; background: #fff; transition: transform .25s ease, opacity .25s ease; }

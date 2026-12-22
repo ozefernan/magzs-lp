@@ -42,6 +42,7 @@ export function abasAdmin(atual) {
             ${aba('#/', 'Meus estudos')}
             ${aba('#/admin', 'Administração')}
             ${aba('#/feedbacks', 'Feedbacks')}
+            ${aba('#/fotos', 'Fotos')}
         </nav>`;
 }
 

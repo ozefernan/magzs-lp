@@ -152,3 +152,39 @@ export async function carregarFeedbacks() {
         await db().from('feedback').select('nome, tipo, texto, criado_em').order('criado_em', { ascending: false }).limit(200)
     );
 }
+
+// ---------- Galeria de fotos do site ----------
+
+/** Todos os eventos, com as fotos, do mais novo para o mais antigo (inclui os que ainda não têm foto) */
+export async function carregarGaleria() {
+    const [albuns, fotos] = await Promise.all([
+        db().from('albuns').select('id, titulo, data').order('data', { ascending: false }).order('criado_em', { ascending: false }),
+        db().from('fotos').select('id, album_id, mini').order('ordem').order('id'),
+    ]);
+    const lista = checar(fotos);
+    return checar(albuns).map((a) => ({ ...a, fotos: lista.filter((f) => f.album_id === a.id) }));
+}
+
+export async function criarAlbum({ titulo, data }) {
+    return checar(await db().from('albuns').insert({ titulo, data }).select('id'))[0].id;
+}
+
+export async function salvarAlbum(id, { titulo, data }) {
+    checar(await db().from('albuns').update({ titulo, data }).eq('id', id));
+}
+
+/** Os arquivos passam por /api/fotos, que confere no banco se a pessoa é da liderança */
+async function pedirFotos(busca, opcoes) {
+    const { data } = await client.auth.getSession();
+    const r = await fetch(`/api/fotos${busca}`, { ...opcoes, headers: { Authorization: `Bearer ${data?.session?.token}` } });
+    if (!r.ok) throw new Error((await r.json().catch(() => null))?.erro || 'Não deu certo agora. Tente de novo.');
+}
+
+export async function enviarFoto(foto) {
+    const body = new FormData();
+    for (const [campo, valor] of Object.entries(foto)) body.append(campo, valor);
+    await pedirFotos('', { method: 'POST', body });
+}
+
+/** { foto: id } apaga uma foto; { album: id } apaga o evento com tudo */
+export const apagarFotos = (alvo) => pedirFotos(`?${new URLSearchParams(alvo)}`, { method: 'DELETE' });

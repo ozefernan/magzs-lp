@@ -12,6 +12,7 @@ import { telaCaderno, cardCaderno, precarregarCaderno } from './caderno.js';
 import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
 import { telaAdmin, abasAdmin, buscarIntegrantes } from './admin.js';
 import { iniciarFeedback, telaFeedbacks, buscarFeedbacks } from './feedback.js';
+import { telaGaleria, buscarGaleria } from './galeria.js';
 import { limparMemoria } from './memoria.js';
 import { deslizar, iniciarRolagem, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
 import { calcularSequencia, semanaDe, MAX_RECUPERAR } from './sequencia.js';
@@ -838,11 +839,12 @@ function desenharTela() {
     document.body.dataset.temporada = estudo?.temporada || '';
     if (!estudo?.temporada) delete document.body.dataset.temporada;
     // no cadastro, na agenda e na administração o botão só atrapalharia
-    botaoFeedback.hidden = ['perfil', 'devocional', 'admin', 'feedbacks'].includes(slug);
+    botaoFeedback.hidden = ['perfil', 'devocional', 'admin', 'feedbacks', 'fotos'].includes(slug);
     if (slug === 'perfil') telaPerfil(ctx);
     else if (slug === 'devocional') return telaDevocional(ctx);
     else if (slug === 'admin' && estado.admin) return telaAdmin(ctx);
     else if (slug === 'feedbacks' && estado.admin) return telaFeedbacks(ctx);
+    else if (slug === 'fotos' && estado.admin) return telaGaleria(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
     else telaPainel();
@@ -856,6 +858,7 @@ function precarregar(e) {
     if (link.getAttribute('href') === location.hash) return;
     if (slug === 'admin' && estado.admin) buscarIntegrantes(api).catch(() => {});
     else if (slug === 'feedbacks' && estado.admin) buscarFeedbacks(api).catch(() => {});
+    else if (slug === 'fotos' && estado.admin) buscarGaleria(api).catch(() => {});
     else if (buscarEstudo(slug)?.tipo === 'caderno') precarregarCaderno(slug, ctx);
 }
 for (const evento of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(evento, precarregar, { passive: true });

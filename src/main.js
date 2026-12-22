@@ -13,6 +13,8 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/silkscreen/latin-400.css';
 import '@fontsource/caveat/latin-700.css';
 import './styles/main.css';
+import './styles/galeria.css';
+import { buscarAlbuns, cardAlbum } from './galeria/comum.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -515,6 +517,31 @@ function initPrecarga() {
 }
 
 // ============================================
+// Galeria: mostra a seção e o link do menu só quando existe foto publicada
+// ============================================
+async function initGaleria() {
+    const secao = document.getElementById('galeria');
+    if (!secao) return;
+    try {
+        const albuns = await buscarAlbuns(true);
+        if (!albuns.length) return;
+        secao.querySelector('.g-lista').replaceChildren(...albuns.map(cardAlbum));
+    } catch {
+        return; // sem as fotos, a página segue normal
+    }
+    await document.fonts.ready; // depois das animações da página, que recalculam a rolagem
+    secao.hidden = false;
+    document.querySelector('.nav .link[href="#galeria"]').hidden = false;
+    ScrollTrigger.refresh();
+    if (location.hash === '#galeria') secao.scrollIntoView({ behavior: 'instant' });
+    if (reduzirMovimento) return;
+    gsap.from(secao.querySelector('.wrap').children, {
+        y: 36, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: secao, start: 'top 80%', once: true },
+    });
+}
+
+// ============================================
 // Easter egg: Konami Code
 // ============================================
 function initEaster() {
@@ -549,4 +576,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initContagem();
     initPrecarga();
     initEaster();
+    initGaleria();
 });
