@@ -4,7 +4,6 @@ import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
 import { pode } from './acesso.js';
 import { buscarComMemoria } from './memoria.js';
-import { linkWhatsapp } from './mascaras.js';
 import { ligarLembreteAniversarios, secaoAniversarios } from './aniversarios.js';
 
 const DIA_MS = 86400000;
@@ -57,11 +56,11 @@ export function abasAdmin(atual, acesso) {
 
 function linhaPessoa(p, esc) {
     const anos = idade(p.nascimento);
-    const zap = linkWhatsapp(p.whatsapp);
+    const zap = (p.whatsapp || '').replace(/\D/g, '');
     const nasc = p.nascimento?.split('-').reverse().join('/');
     const dados = [
         ['GCEM', esc(p.celula)],
-        ['WhatsApp', zap && `<a href="${zap}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a>`],
+        ['WhatsApp', zap && `<a href="https://wa.me/${zap.length > 11 ? zap : `55${zap}`}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a>`],
         ['Instagram', p.instagram && `<a href="https://www.instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">@${esc(p.instagram)}</a>`],
         ['E-mail', esc(p.email)],
         ['Nascimento', nasc && `${esc(nasc)} (${anos} anos)`],

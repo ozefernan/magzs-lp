@@ -3,7 +3,6 @@
 import { apontarCalendario, botoesCalendario } from './calendario.js';
 import { eventoAniversarios } from './aniversarios-evento.js';
 import { linkGoogle } from './lembrete-evento.js';
-import { linkWhatsapp } from './mascaras.js';
 
 const DIA_MS = 86400000;
 const DIAS_AVISO = 7;
@@ -30,22 +29,24 @@ export function proximosAniversarios(pessoas, ate, agora = new Date()) {
         .sort((a, b) => a.faltam - b.faltam || a.pessoa.nome.localeCompare(b.pessoa.nome, 'pt-BR'));
 }
 
-const formatoDia = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-const quando = ({ faltam, data }) => (faltam === 0 ? 'Hoje' : faltam === 1 ? 'Amanhã' : formatoDia.format(data));
+const formatoSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
+const formatoMes = new Intl.DateTimeFormat('pt-BR', { month: 'short' });
+const quando = ({ faltam, data }) => (faltam === 0 ? 'Hoje' : faltam === 1 ? 'Amanhã' : formatoSemana.format(data));
 
-function linha(a, esc) {
-    const { pessoa, faltam, anos } = a;
-    const mensagem = `Feliz aniversário, ${pessoa.nome.split(' ')[0]}! 🎉 Que Deus te abençoe muito. Um abraço da galera do MAG!`;
-    const zap = faltam === 0 && linkWhatsapp(pessoa.whatsapp, mensagem);
+function item(a, esc) {
+    const { pessoa, data, faltam, anos } = a;
     return `
         <li class="${faltam === 0 ? 'hoje' : ''}">
-            <span class="n-quando">${quando(a)}</span>
-            <span class="a-nome">${esc(pessoa.nome)}<small>${[`Faz ${anos} ${anos === 1 ? 'ano' : 'anos'}`, esc(pessoa.celula)].filter(Boolean).join(' · ')}</small></span>
-            ${zap ? `<a class="btn pequeno" href="${esc(zap)}" target="_blank" rel="noopener">Dar parabéns</a>` : ''}
+            <span class="n-data"><b>${data.getDate()}</b> ${formatoMes.format(data).replace('.', '')}</span>
+            <span class="n-pessoa">
+                <span class="n-quando">${quando(a)}</span>
+                <b>${esc(pessoa.nome)}</b>
+                <small>${[`Faz ${anos} ${anos === 1 ? 'ano' : 'anos'}`, esc(pessoa.celula)].filter(Boolean).join(' · ')}</small>
+            </span>
         </li>`;
 }
 
-const lista = (aniversarios, esc) => `<ul class="n-lista">${aniversarios.map((a) => linha(a, esc)).join('')}</ul>`;
+const lista = (aniversarios, esc) => `<ul class="n-lista">${aniversarios.map((a) => item(a, esc)).join('')}</ul>`;
 
 /** A própria pessoa não precisa ser avisada do aniversário dela */
 const outros = (pessoas, usuario) => pessoas.filter((p) => p.user_id !== usuario.id);
@@ -70,9 +71,11 @@ export const ligarLembreteAniversarios = (raiz) =>
 /** Lugar do aviso em "Meus estudos"; já nasce com altura para a página não pular */
 export const avisoAniversarios = () => `
         <section class="card n-card" id="avisoAniversarios" aria-labelledby="tituloAviso">
-            <h2 class="grande" id="tituloAviso">Aniversários da semana</h2>
+            <div class="n-topo">
+                <h2 class="grande" id="tituloAviso">Aniversários da semana</h2>
+                <a class="e-link-hoje" href="#/admin">Ver próximos</a>
+            </div>
             <div data-corpo role="status"><p>Carregando…</p></div>
-            <a class="e-link-hoje" href="#/admin">Ver próximos aniversários</a>
         </section>`;
 
 /** Preenche o aviso quando os integrantes chegam */

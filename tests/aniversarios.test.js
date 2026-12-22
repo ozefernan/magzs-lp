@@ -3,9 +3,8 @@ import { test } from 'node:test';
 import { GET } from '../api/aniversarios.js';
 import { eventoAniversarios } from '../src/estudos/aniversarios-evento.js';
 import { proximosAniversarios, secaoAniversarios } from '../src/estudos/aniversarios.js';
-import { linkWhatsapp } from '../src/estudos/mascaras.js';
 
-const pessoa = (nome, nascimento, extra) => ({ user_id: nome, nome, nascimento, ...extra });
+const pessoa = (nome, nascimento) => ({ user_id: nome, nome, nascimento });
 const resumo = (lista) => lista.map((a) => [a.pessoa.nome, a.faltam, a.anos]);
 
 test('aniversários: de hoje em diante, em ordem, virando o ano', () => {
@@ -29,18 +28,11 @@ test('aniversários: lista escapa o nome e não inclui a própria pessoa', () =>
     const hoje = `2005-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const esc = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;');
     const html = secaoAniversarios(
-        [pessoa('<b>Ana', hoje, { whatsapp: '(11) 90000-0000' }), pessoa('eu', hoje)],
+        [pessoa('<b>Ana', hoje), pessoa('eu', hoje)],
         { esc, estado: { usuario: { id: 'eu' } } }
     );
     assert.ok(html.includes('&lt;b>Ana') && !html.includes('<b>Ana'));
     assert.equal(html.match(/<li/g).length, 1);
-    assert.ok(html.includes('https://wa.me/5511900000000?text='));
-});
-
-test('whatsapp: completa o 55 só quando falta', () => {
-    assert.equal(linkWhatsapp('(11) 90000-0000'), 'https://wa.me/5511900000000');
-    assert.equal(linkWhatsapp('+55 11 90000-0000'), 'https://wa.me/5511900000000');
-    assert.equal(linkWhatsapp(null), null);
 });
 
 test('lembrete semanal: próxima segunda às 9h de São Paulo', () => {
