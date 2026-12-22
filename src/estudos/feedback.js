@@ -89,7 +89,7 @@ export const buscarFeedbacks = (api) => buscarComMemoria('feedbacks', api.carreg
 
 export async function telaFeedbacks(ctx) {
     const { app, esc, api, mensagemErro, setCarregando } = ctx;
-    setCarregando();
+    setCarregando(abasAdmin('Feedbacks'));
     let lista = [];
     let falha = '';
     try {

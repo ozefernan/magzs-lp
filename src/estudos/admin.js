@@ -36,7 +36,7 @@ const ORDENS = {
 
 /** Abas do alto da página, só para quem é admin */
 export function abasAdmin(atual) {
-    const aba = (href, nome) => `<a href="${href}" ${nome === atual ? 'aria-current="page"' : ''}>${nome}</a>`;
+    const aba = (href, nome) => `<a href="${href}" ${nome === atual ? 'aria-current="page"><i aria-hidden="true"></i' : ''}><span>${nome}</span></a>`;
     return `
         <nav class="a-abas" aria-label="Seções">
             ${aba('#/', 'Meus estudos')}
@@ -86,7 +86,7 @@ export const buscarIntegrantes = (api) => buscarComMemoria('integrantes', api.ca
 
 export async function telaAdmin(ctx) {
     const { app, esc, api, mensagemErro, setCarregando } = ctx;
-    setCarregando();
+    setCarregando(abasAdmin('Administração'));
     let pessoas;
     try {
         const { perfis, resumo } = await buscarIntegrantes(api);

@@ -131,8 +131,9 @@ window.addEventListener('pageshow', (e) => {
 });
 
 /** Esqueleto no formato das telas: o conteúdo chega no lugar, sem a página pular */
-function setCarregando() {
+function setCarregando(cabecalho = '') {
     app.innerHTML = `
+        ${cabecalho}
         <div class="e-esqueleto" role="status">
             <span class="e-so-leitor">Carregando…</span>
             <i class="esq-tag"></i><i class="esq-titulo"></i><i class="esq-texto"></i>
@@ -898,7 +899,22 @@ document.getElementById('botaoSair').addEventListener('click', async () => {
 });
 
 iniciarRolagem();
-window.addEventListener('hashchange', () => trocarTela(desenharTela, novaEntrada()));
+window.addEventListener('hashchange', () => {
+    const entrada = novaEntrada();
+    // "Meus estudos" é a tela inicial: chegar nela é sempre voltar, mesmo por um link novo
+    if (!slugDe(location.hash)) entrada.sentido = 'volta';
+    trocarTela(desenharTela, { ...entrada, ...entreAbas(entrada.y) });
+});
+
+/** De uma aba para outra (só admin): a barra fica parada e o conteúdo vem do lado da aba escolhida */
+function entreAbas(y) {
+    const barra = app.querySelector('.a-abas');
+    if (!barra || y > 0 || barra.getBoundingClientRect().bottom < 0) return {};
+    const links = [...barra.children];
+    const de = links.findIndex((a) => a.hasAttribute('aria-current'));
+    const para = links.findIndex((a) => slugDe(a.getAttribute('href')) === slugDe(location.hash));
+    return para < 0 ? {} : { abas: true, sentido: para < de ? 'volta' : 'ida' };
+}
 
 (async function iniciar() {
     const token = new URLSearchParams(location.search).get('token');

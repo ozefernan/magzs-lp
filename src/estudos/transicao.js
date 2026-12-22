@@ -70,18 +70,20 @@ export const rolarPara = (y) => window.scrollTo({ top: y, behavior: 'instant' })
  * Troca a tela com uma transição curta. `desenhar` pode devolver uma promessa quando a tela
  * depende do servidor: se os dados chegam logo, a tela já aparece pronta, sem esqueleto.
  */
-export function trocarTela(desenhar, { sentido = '', y = 0 } = {}) {
+export function trocarTela(desenhar, { sentido = '', y = 0, abas = false } = {}) {
     const raiz = document.documentElement;
     let noAr = false; // a tela já está visível?
     const atualizar = async () => {
+        const antes = window.scrollY;
         const pronta = Promise.resolve(desenhar());
         rolarPara(y);
+        raiz.style.setProperty('--dy', `${window.scrollY - antes}px`);
         const entrada = atual;
         const hash = location.hash;
         const depois = pronta.then(() => {
             if (entrada !== atual || hash !== location.hash) return;
             if (window.scrollY === 0) rolarPara(y);
-            if (noAr) surgir(document.getElementById('app'));
+            if (noAr) document.querySelectorAll('#app > :not(.a-abas)').forEach(surgir);
         });
         await Promise.race([depois, espera(ESPERA_MAX)]);
         noAr = true;
@@ -91,10 +93,13 @@ export function trocarTela(desenhar, { sentido = '', y = 0 } = {}) {
     if (semAnimacao) return atualizar();
 
     raiz.dataset.troca = sentido;
+    raiz.toggleAttribute('data-abas', abas);
     const transicao = document.startViewTransition(atualizar);
     transicao.ready.catch(() => {}); // outra troca começou antes: esta só não anima
     transicao.finished.catch(() => {}).then(() => {
-        if (transicaoAtual === transicao) delete raiz.dataset.troca;
+        if (transicaoAtual !== transicao) return;
+        delete raiz.dataset.troca;
+        delete raiz.dataset.abas;
     });
     transicaoAtual = transicao;
     return transicao.updateCallbackDone;
