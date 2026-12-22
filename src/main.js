@@ -156,7 +156,7 @@ function initEntrada() {
     const tl = gsap.timeline();
     // 1) o "mag" e a luz aparecem no meio
     tl.from(logo, { opacity: 0, scale: 0.94, y: 12, filter: 'blur(8px)', duration: curta ? 0.35 : 0.7, ease: 'power3.out', transformOrigin: '50% 50%', clearProps: 'filter' });
-    tl.fromTo(luz, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: curta ? 0.4 : 1.4, ease: 'power2.out' }, 0);
+    tl.fromTo(luz, { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: curta ? 0.4 : 1, ease: 'power2.out' }, 0);
     if (!curta) {
         // espera as fontes do "zona sul" (carregam enquanto o logo aparece); se demorarem, segue sem a troca
         tl.add(() => {
@@ -186,7 +186,7 @@ function initEntrada() {
             ease: 'expo.inOut',
         });
         gsap.to(cortina, { backgroundColor: 'rgba(9, 9, 11, 0)', duration: voo, ease: 'power2.inOut' });
-        gsap.to(luz, { opacity: 0, scale: 1.25, duration: voo, ease: 'power2.inOut', overwrite: true });
+        gsap.to(luz, { opacity: 0, yPercent: 30, duration: voo, ease: 'power2.inOut', overwrite: true });
         site.play(0);
         gsap.to('.topo .wrap', { opacity: 1, duration: 0.5, delay: voo * 0.68, ease: 'power2.out', clearProps: 'transform,opacity' });
         gsap.delayedCall(voo + 0.02, () => { gsap.set(alvo, { opacity: 1 }); cortina.remove(); });
