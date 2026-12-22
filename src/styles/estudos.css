@@ -89,9 +89,10 @@ body.estudos { min-height: 100vh; }
 .e-passos b { color: #fff; }
 .e-passos small { font-family: var(--rotulo); font-size: 11px; letter-spacing: .08em; color: var(--fraco); }
 .e-letra { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--luz-1) 18%, transparent); border: 1px solid color-mix(in srgb, var(--luz-1) 50%, transparent); font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 18px; color: #fff; }
-.e-discipulado { border-top: 1px solid var(--linha2); padding-top: 12px; color: var(--sub); }
-.e-discipulado summary { cursor: pointer; font-weight: 600; color: #fff; }
-.e-discipulado ol { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.e-discipulado { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--linha2); padding-top: 16px; margin-top: 4px; }
+.e-discipulado ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.e-discipulado li { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--luz-1) 8%, transparent); border: 1px solid var(--linha2); color: var(--sub); line-height: 1.45; font-size: 15px; }
+.e-discipulado b { color: #fff; }
 
 /* lista de dias por mês */
 .e-dias { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
