@@ -89,10 +89,11 @@ body.estudos { min-height: 100vh; }
 .e-passos b { color: #fff; }
 .e-passos small { font-family: var(--rotulo); font-size: 11px; letter-spacing: .08em; color: var(--fraco); }
 .e-letra { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--luz-1) 18%, transparent); border: 1px solid color-mix(in srgb, var(--luz-1) 50%, transparent); font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 18px; color: #fff; }
-.e-discipulado { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--linha2); padding-top: 16px; margin-top: 4px; }
-.e-discipulado ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
-.e-discipulado li { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--luz-1) 8%, transparent); border: 1px solid var(--linha2); color: var(--sub); line-height: 1.45; font-size: 15px; }
-.e-discipulado b { color: #fff; }
+.e-discipulado { display: flex; flex-direction: column; gap: 10px; width: 100%; border-top: 1px solid var(--linha2); padding-top: 14px; margin-top: 6px; }
+.e-discipulado ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.e-discipulado li { position: relative; display: flex; flex-direction: column; padding-left: 18px; color: var(--sub); font-size: 14px; line-height: 1.4; }
+.e-discipulado li::before { content: "✦"; position: absolute; left: 0; top: 3px; font-size: 11px; color: var(--acento); }
+.e-discipulado b { color: #fff; font-weight: 600; font-size: 15px; }
 
 /* lista de dias por mês */
 .e-dias { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
