@@ -5,7 +5,7 @@ import { buscarComMemoria, esquecer } from './memoria.js';
 
 const TIPOS = {
     sugestao: 'O que quero ver mais',
-    opiniao: 'O que achei da área de estudos',
+    opiniao: 'O que achei do MAG Hub',
     problema: 'Algo não funcionou',
 };
 
@@ -106,7 +106,7 @@ export async function telaFeedbacks(ctx) {
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
             <h1 class="titulo">Feedbacks</h1>
-            <p class="lead">O que a galera achou da área de estudos e o que quer ver mais. Os mais novos vêm primeiro.</p>
+            <p class="lead">O que a galera achou do MAG Hub e o que quer ver mais. Os mais novos vêm primeiro.</p>
         </section>
         ${falha ? `<p class="e-aviso erro" role="alert">Não foi possível carregar os feedbacks: ${esc(falha)}</p>` : lista.length ? `
         <label class="e-campo f-filtro"><span>Assunto</span>

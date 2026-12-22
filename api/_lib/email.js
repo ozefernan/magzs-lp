@@ -1,4 +1,4 @@
-// Modelos dos e-mails do login da área de estudos (Neon Auth → webhook → Resend).
+// Modelos dos e-mails do login do MAG Hub (Neon Auth → webhook → Resend).
 // HTML de e-mail: tabelas e estilos inline, sem fontes da web (os clientes ignoram).
 
 const SITE = 'https://www.magzs.com.br'
@@ -54,29 +54,29 @@ function validade(iso) {
 // Textos por tipo de e-mail
 const TEXTOS = {
   'forget-password': {
-    assunto: 'Trocar sua senha • Estudos do MAG',
+    assunto: 'Trocar sua senha • MAG Hub',
     rotulo: 'Nova senha',
     titulo: ['Bora criar', 'uma nova senha'],
-    texto: 'Alguém (esperamos que você) pediu para trocar a senha da sua conta na área de estudos do MAG.',
+    texto: 'Alguém (esperamos que você) pediu para trocar a senha da sua conta no MAG Hub.',
     botao: 'Criar nova senha',
     codigo: 'Use este código para criar sua nova senha:',
     rodape: 'Se não foi você, é só ignorar este e-mail. Sua senha atual continua valendo.',
   },
   'email-verification': {
-    assunto: 'Confirme seu e-mail • Estudos do MAG',
+    assunto: 'Confirme seu e-mail • MAG Hub',
     rotulo: 'Confirmação',
     titulo: ['Falta só', 'confirmar'],
-    texto: 'Que bom ter você na área de estudos do MAG! Confirme seu e-mail para garantir o acesso à sua conta.',
+    texto: 'Que bom ter você no MAG Hub! Confirme seu e-mail para garantir o acesso à sua conta.',
     botao: 'Confirmar e-mail',
     codigo: 'Use este código para confirmar seu e-mail:',
-    rodape: 'Se você não criou uma conta no MAG, é só ignorar este e-mail.',
+    rodape: 'Se você não criou uma conta no MAG Hub, é só ignorar este e-mail.',
   },
   'sign-in': {
-    assunto: 'Seu acesso • Estudos do MAG',
+    assunto: 'Seu acesso • MAG Hub',
     rotulo: 'Entrar',
     titulo: ['Seu acesso', 'chegou'],
-    texto: 'Use o botão abaixo para entrar na área de estudos do MAG.',
-    botao: 'Entrar nos estudos',
+    texto: 'Use o botão abaixo para entrar no MAG Hub.',
+    botao: 'Entrar no MAG Hub',
     codigo: 'Use este código para entrar:',
     rodape: 'Se não foi você que pediu, é só ignorar este e-mail.',
   },
@@ -153,7 +153,7 @@ export function montarEmail(evento) {
       preheader: `Seu código: ${codigo}`,
     })
     const text = `${saudacao}\n\n${t.codigo} ${codigo}\n${vale}\n\n${t.rodape}\n\nMAG Zona Sul · magzs.com.br`
-    return { subject: `${codigo} é o seu código • Estudos do MAG`, html, text }
+    return { subject: `${codigo} é o seu código • MAG Hub`, html, text }
   }
 
   const url = String(event_data.link_url || '')

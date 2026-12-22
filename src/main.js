@@ -15,6 +15,7 @@ import '@fontsource/caveat/latin-700.css';
 import './styles/main.css';
 import './styles/galeria.css';
 import { buscarAlbuns, cardAlbum } from './galeria/comum.js';
+import { initTemporada } from './temporada.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -577,4 +578,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initPrecarga();
     initEaster();
     initGaleria();
+    initTemporada();
 });
