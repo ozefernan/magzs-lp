@@ -155,36 +155,28 @@ export async function carregarFeedbacks() {
 
 // ---------- Galeria de fotos do site ----------
 
-/** Todos os eventos, com as fotos, do mais novo para o mais antigo (inclui os que ainda não têm foto) */
-export async function carregarGaleria() {
-    const [albuns, fotos] = await Promise.all([
-        db().from('albuns').select('id, titulo, data').order('data', { ascending: false }).order('criado_em', { ascending: false }),
-        db().from('fotos').select('id, album_id, mini').order('ordem').order('id'),
-    ]);
-    const lista = checar(fotos);
-    return checar(albuns).map((a) => ({ ...a, fotos: lista.filter((f) => f.album_id === a.id) }));
-}
-
-export async function criarAlbum({ titulo, data }) {
-    return checar(await db().from('albuns').insert({ titulo, data }).select('id'))[0].id;
-}
-
-export async function salvarAlbum(id, { titulo, data }) {
-    checar(await db().from('albuns').update({ titulo, data }).eq('id', id));
-}
-
-/** Os arquivos passam por /api/fotos, que confere no banco se a pessoa é da liderança */
-async function pedirFotos(busca, opcoes) {
+/** As fotos ficam no Google Drive do MAG; o servidor confere no banco se a pessoa é da liderança */
+async function pedirGaleria(caminho, method = 'GET', body) {
     const { data } = await client.auth.getSession();
-    const r = await fetch(`/api/fotos${busca}`, { ...opcoes, headers: { Authorization: `Bearer ${data?.session?.token}` } });
-    if (!r.ok) throw new Error((await r.json().catch(() => null))?.erro || 'Não deu certo agora. Tente de novo.');
+    const r = await fetch(`/api/${caminho}`, { method, body, headers: { Authorization: `Bearer ${data?.session?.token}` } });
+    const resposta = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(resposta?.erro || 'Não deu certo agora. Tente de novo.');
+    return resposta;
 }
 
-export async function enviarFoto(foto) {
+/** Todos os eventos com as fotos, do mais novo para o mais antigo (inclui os que ainda não têm foto) */
+export const carregarGaleria = () => pedirGaleria('eventos');
+
+export const criarEvento = async (dados) => (await pedirGaleria('eventos', 'POST', JSON.stringify(dados))).id;
+
+export const salvarEvento = (id, dados) => pedirGaleria(`eventos?id=${id}`, 'PATCH', JSON.stringify(dados));
+
+export const apagarEvento = (id) => pedirGaleria(`eventos?id=${id}`, 'DELETE');
+
+export const apagarFoto = (id) => pedirGaleria(`fotos?id=${id}`, 'DELETE');
+
+export function enviarFoto(foto) {
     const body = new FormData();
     for (const [campo, valor] of Object.entries(foto)) body.append(campo, valor);
-    await pedirFotos('', { method: 'POST', body });
+    return pedirGaleria('fotos', 'POST', body);
 }
-
-/** { foto: id } apaga uma foto; { album: id } apaga o evento com tudo */
-export const apagarFotos = (alvo) => pedirFotos(`?${new URLSearchParams(alvo)}`, { method: 'DELETE' });

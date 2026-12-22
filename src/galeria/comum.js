@@ -10,13 +10,13 @@ export async function buscarAlbuns(resumo = false) {
 export const slugDe = (titulo) =>
     titulo.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** Junta { slug } a cada evento; nomes repetidos ganham o começo do id */
+/** Junta { slug } a cada evento; nomes repetidos ganham o fim do id */
 export function comSlug(albuns) {
     const vezes = {};
     for (const a of albuns) vezes[slugDe(a.titulo)] = (vezes[slugDe(a.titulo)] ?? 0) + 1;
     return albuns.map((a) => {
         const base = slugDe(a.titulo);
-        return { ...a, slug: base && vezes[base] === 1 ? base : `${base || 'evento'}-${a.id.slice(0, 4)}` };
+        return { ...a, slug: base && vezes[base] === 1 ? base : `${base || 'evento'}-${a.id.slice(-4)}` };
     });
 }
 

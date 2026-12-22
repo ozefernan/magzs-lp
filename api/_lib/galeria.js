@@ -1,134 +1,131 @@
-// Galeria de fotos: os arquivos ficam no Vercel Blob e a lista no banco (estudos.albuns e estudos.fotos).
-// Nenhuma senha do banco passa por aqui. Quem lê usa um token anônimo, e quem envia ou apaga usa o
-// próprio login, então quem decide o que cada um pode fazer é o RLS.
-
+// Galeria de fotos: cada evento é uma pasta no Google Drive do MAG e cada foto é um arquivo dentro dela.
+// Quem lê não precisa de login. Para criar, enviar ou apagar, o banco confere se a pessoa é da liderança.
 import { comSlug } from '../../src/galeria/comum.js'
 
-const AUTH =
-  process.env.NEON_AUTH_BASE_URL ||
-  'https://ep-silent-butterfly-bblxuuya.neonauth.c-15.us-east-1.aws.neon.tech/neondb/auth'
 const DADOS = 'https://ep-silent-butterfly-bblxuuya.apirest.c-15.us-east-1.aws.neon.tech/neondb/rest/v1'
+const PASTA_PRINCIPAL = 'Galeria do site MAG'
+const ID = /^[\w-]{10,100}$/
+const MAX_BYTES = 4_000_000 // a função da Vercel aceita até 4,5 MB por pedido
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
-const MAX_BYTES = 2_000_000 // cada arquivo; a função da Vercel aceita até 4,5 MB por pedido
-
-class Recusado extends Error {
+export class Recusado extends Error {
   constructor(status, mensagem) {
     super(mensagem)
     this.status = status
   }
 }
 
-async function banco(fetch, token, caminho, opcoes = {}) {
-  const r = await fetch(`${DADOS}/${caminho}`, {
-    ...opcoes,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Accept-Profile': 'estudos',
-      'Content-Profile': 'estudos',
-      'Content-Type': 'application/json',
-      ...opcoes.headers,
-    },
-  })
+export async function exigirAdmin(request, { fetch }) {
+  const autorizacao = request.headers.get('authorization')
+  if (!autorizacao) throw new Recusado(401, 'Entre na sua conta para mexer na galeria.')
+  // o RLS só devolve a linha da própria pessoa, e só se ela for da liderança
+  const r = await fetch(`${DADOS}/admins?select=user_id`, { headers: { Authorization: autorizacao, 'Accept-Profile': 'estudos' } })
   if (r.status === 401) throw new Recusado(401, 'Entre de novo na sua conta.')
   if (!r.ok) throw new Error(`banco ${r.status}: ${await r.text()}`)
-  return r.status === 204 ? null : r.json()
+  if (!(await r.json()).length) throw new Recusado(403, 'Só a liderança pode mexer na galeria.')
 }
 
-// ---------- Leitura (aberta) ----------
+// ---------- Leitura ----------
 
-let anonimo = null // { token, ate }
-
-async function tokenAnonimo(fetch) {
-  if (anonimo && anonimo.ate > Date.now()) return anonimo.token
-  const r = await fetch(`${AUTH}/token/anonymous`)
-  if (!r.ok) throw new Error(`token anônimo ${r.status}`)
-  const { token } = await r.json()
-  // vale 1 hora; troca antes disso
-  anonimo = { token, ate: Date.now() + 30 * 60_000 }
-  return token
+/** Todos os eventos, do mais novo para o mais antigo, com as fotos na ordem de envio */
+export async function listarEventos({ drive }) {
+  const itens = await drive.listar()
+  const doTipo = (tipo) => itens.filter((i) => i.appProperties.tipo === tipo)
+  const porEvento = Map.groupBy(doTipo('foto'), (f) => f.parents?.[0])
+  const eventos = doTipo('evento')
+    .map((e) => ({
+      id: e.id,
+      titulo: e.name,
+      data: e.appProperties.data,
+      fotos: (porEvento.get(e.id) ?? [])
+        .sort((a, b) => a.appProperties.ordem - b.appProperties.ordem)
+        .map((f) => ({
+          id: f.id,
+          src: `/api/foto?id=${f.id}`,
+          mini: `/api/foto?id=${f.id}&mini`,
+          largura: Number(f.appProperties.largura),
+          altura: Number(f.appProperties.altura),
+        })),
+    }))
+    .sort((a, b) => b.data.localeCompare(a.data) || a.titulo.localeCompare(b.titulo, 'pt-BR'))
+  return comSlug(eventos)
 }
 
-/** Eventos com foto, do mais novo para o mais antigo */
-export async function listarAlbuns({ fetch }) {
-  const token = await tokenAnonimo(fetch)
-  const [albuns, fotos] = await Promise.all([
-    banco(fetch, token, 'albuns?select=id,titulo,data&order=data.desc,criado_em.desc'),
-    banco(fetch, token, 'fotos?select=album_id,src,mini,largura,altura&order=ordem,id'),
-  ])
-  const porAlbum = Map.groupBy(fotos, (f) => f.album_id)
-  return comSlug(albuns.filter((a) => porAlbum.has(a.id)))
-    .map((a) => ({ ...a, fotos: porAlbum.get(a.id).map(({ album_id, ...foto }) => foto) }))
+export async function abrirFoto(request, { drive }) {
+  const { searchParams } = new URL(request.url)
+  const mini = searchParams.has('mini')
+  const foto = await drive.buscar(lerId(searchParams.get('id')), 'foto')
+  if (!foto) throw new Recusado(404, 'Foto não encontrada.')
+  const { corpo, tipo, definitivo } = await drive.abrir(foto, mini)
+  return new Response(corpo, {
+    headers: {
+      'Content-Type': tipo,
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex',
+      // 1 hora: depois de apagada, a foto não fica muito tempo guardada na Vercel
+      'Cache-Control': definitivo ? 'public, max-age=3600, s-maxage=3600' : 'public, max-age=60, s-maxage=60',
+    },
+  })
 }
 
-// ---------- Envio e exclusão (só liderança) ----------
+// ---------- Só para a liderança (chamar exigirAdmin antes) ----------
 
-async function exigirAdmin(request, fetch) {
-  const token = request.headers.get('authorization')?.replace(/^Bearer /, '')
-  if (!token) throw new Recusado(401, 'Entre na sua conta para mexer na galeria.')
-  // o RLS só devolve a linha da própria pessoa
-  const linhas = await banco(fetch, token, 'admins?select=user_id')
-  if (!linhas.length) throw new Recusado(403, 'Só a liderança pode mexer na galeria.')
-  return token
+function lerId(id) {
+  if (!ID.test(id ?? '')) throw new Recusado(400, 'Pedido inválido.')
+  return id
 }
 
-async function lerJpeg(arquivo) {
+async function lerEvento(request) {
+  const { titulo, data } = await request.json().catch(() => ({}))
+  const nome = typeof titulo === 'string' ? titulo.trim() : ''
+  if (!nome || nome.length > 80 || !/^\d{4}-\d{2}-\d{2}$/.test(data) || Number.isNaN(Date.parse(data))) {
+    throw new Recusado(400, 'Confira o nome e a data do evento.')
+  }
+  return { nome, data }
+}
+
+export async function criarEvento(request, { drive }) {
+  const { nome, data } = await lerEvento(request)
+  const principal =
+    (await drive.listar()).find((i) => i.appProperties.tipo === 'principal') ??
+    (await drive.criarPasta(PASTA_PRINCIPAL, 'principal'))
+  return drive.criarPasta(nome, 'evento', { pai: principal.id, data })
+}
+
+async function exigirItem(drive, id, tipo) {
+  const item = await drive.buscar(lerId(id), tipo)
+  if (!item) throw new Recusado(404, tipo === 'foto' ? 'Esta foto já foi apagada.' : 'Este evento não existe mais.')
+  return item
+}
+
+export async function editarEvento(request, { drive }) {
+  const { nome, data } = await lerEvento(request)
+  const { id } = await exigirItem(drive, new URL(request.url).searchParams.get('id'), 'evento')
+  return drive.editar(id, { name: nome, appProperties: { data } })
+}
+
+/** `tipo` é 'evento' ou 'foto'. Apagar o evento leva junto as fotos que estão na pasta. */
+export async function apagar(request, tipo, { drive }) {
+  const { id } = await exigirItem(drive, new URL(request.url).searchParams.get('id'), tipo)
+  return drive.apagar(id)
+}
+
+/** Recebe a foto já reduzida e sem a localização (src/estudos/imagem.js) */
+export async function receberFoto(request, { drive }) {
+  const form = await request.formData()
+  const [largura, altura, ordem] = ['largura', 'altura', 'ordem'].map((c) => Number(form.get(c)))
+  if (![largura, altura, ordem].every((n) => Number.isSafeInteger(n) && n > 0)) throw new Recusado(400, 'Dados da foto inválidos.')
+  const arquivo = form.get('foto')
   if (!arquivo || typeof arquivo === 'string') throw new Recusado(400, 'Faltou a foto.')
   if (arquivo.size > MAX_BYTES) throw new Recusado(413, 'Foto grande demais.')
   const bytes = Buffer.from(await arquivo.arrayBuffer())
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new Recusado(400, 'Formato de foto inválido.')
-  return bytes
-}
-
-/** Recebe a foto já reduzida pelo navegador (src/estudos/imagem.js), nas versões grande e mini */
-export async function receberFoto(request, { fetch, put, del }) {
-  const token = await exigirAdmin(request, fetch)
-  const form = await request.formData()
-  const album = String(form.get('album'))
-  const [largura, altura, ordem] = ['largura', 'altura', 'ordem'].map((c) => Number(form.get(c)))
-  if (!UUID.test(album) || ![largura, altura, ordem].every((n) => Number.isSafeInteger(n) && n > 0)) {
-    throw new Recusado(400, 'Dados da foto inválidos.')
-  }
-  const versoes = [await lerJpeg(form.get('grande')), await lerJpeg(form.get('mini'))]
-
-  const nome = crypto.randomUUID()
-  const opcoes = { access: 'public', contentType: 'image/jpeg' }
-  const envios = await Promise.allSettled([
-    put(`galeria/${album}/${nome}.jpg`, versoes[0], opcoes),
-    put(`galeria/${album}/${nome}-mini.jpg`, versoes[1], opcoes),
-  ])
-  try {
-    const falha = envios.find((e) => e.status === 'rejected')
-    if (falha) throw falha.reason
-    const [src, mini] = envios.map((e) => e.value.url)
-    const [foto] = await banco(fetch, token, 'fotos', {
-      method: 'POST',
-      headers: { Prefer: 'return=representation' },
-      body: JSON.stringify({ album_id: album, src, mini, largura, altura, ordem }),
-    })
-    return foto
-  } catch (erro) {
-    // sem a linha no banco, o arquivo ficaria público e sem ninguém saber
-    const urls = envios.filter((e) => e.status === 'fulfilled').map((e) => e.value.url)
-    if (urls.length) await del(urls).catch((e) => console.error('[fotos] arquivo sobrando', urls, e))
-    throw erro
-  }
-}
-
-/** Apaga uma foto (?foto=id) ou um evento inteiro (?album=id), com os arquivos */
-export async function apagar(request, { fetch, del }) {
-  const token = await exigirAdmin(request, fetch)
-  const { searchParams } = new URL(request.url)
-  const foto = searchParams.get('foto')
-  const album = searchParams.get('album')
-  if (!UUID.test(foto ?? album ?? '')) throw new Recusado(400, 'Pedido inválido.')
-  const filtro = foto ? `id=eq.${foto}` : `album_id=eq.${album}`
-  const linhas = await banco(fetch, token, `fotos?select=src,mini&${filtro}`)
-  // arquivos primeiro: se algo falhar no meio, a foto continua na lista e dá para tentar de novo
-  if (linhas.length) await del(linhas.flatMap((l) => [l.src, l.mini]))
-  await banco(fetch, token, foto ? `fotos?id=eq.${foto}` : `albuns?id=eq.${album}`, {
-    method: 'DELETE',
-    headers: { Prefer: 'return=minimal' },
+  const evento = await exigirItem(drive, form.get('evento'), 'evento')
+  return drive.enviarFoto(bytes, {
+    nome: `${evento.name} ${ordem}.jpg`,
+    pai: evento.id,
+    largura: String(largura),
+    altura: String(altura),
+    ordem: String(ordem),
   })
 }
 
@@ -136,7 +133,8 @@ export async function apagar(request, { fetch, del }) {
 export async function responder(acao) {
   const headers = { 'Cache-Control': 'no-store' }
   try {
-    return Response.json((await acao()) ?? { ok: true }, { headers })
+    const resultado = await acao()
+    return resultado instanceof Response ? resultado : Response.json(resultado, { headers })
   } catch (erro) {
     if (erro instanceof Recusado) return Response.json({ erro: erro.message }, { status: erro.status, headers })
     console.error('[galeria]', erro)

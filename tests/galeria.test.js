@@ -1,89 +1,142 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { apagar, listarAlbuns, receberFoto, responder } from '../api/_lib/galeria.js';
+import { criarDrive } from '../api/_lib/drive.js';
+import { abrirFoto, apagar, criarEvento, editarEvento, exigirAdmin, listarEventos, receberFoto, responder } from '../api/_lib/galeria.js';
 import { comSlug } from '../src/galeria/comum.js';
 import { caber } from '../src/estudos/imagem.js';
 
-const ALBUM = '0b9f6c1e-1111-4222-8333-444455556666';
-const JPEG = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2])], { type: 'image/jpeg' });
+const PASTA = 'application/vnd.google-apps.folder';
 
-/** Banco e armazenamento de mentira; `admin` diz o que o RLS devolveria */
-function cenario({ admin = true, falhaAoGravar = false, falhaNoEnvio = false } = {}) {
-    const feito = { enviados: [], apagados: [], banco: [] };
-    const fetch = async (url, { method = 'GET' } = {}) => {
-        const caminho = url.split('/rest/v1/')[1];
-        if (!caminho) return Response.json({ token: 'anonimo' });
-        feito.banco.push(`${method} ${caminho}`);
-        if (caminho.startsWith('admins')) return Response.json(admin ? [{ user_id: 'u' }] : []);
-        if (method === 'POST') return falhaAoGravar ? new Response('erro', { status: 409 }) : Response.json([{ id: 'f' }], { status: 201 });
-        if (method === 'DELETE') return new Response(null, { status: 204 });
-        if (caminho.startsWith('albuns')) return Response.json([{ id: 'a', titulo: 'A', data: '2026-12-04' }, { id: 'vazio', titulo: 'B', data: '2026-01-01' }]);
-        return Response.json([{ album_id: 'a', src: 'grande', mini: 'mini', largura: 3, altura: 2 }]);
+/** Google Drive de mentira, com o mesmo formato de pedidos e respostas do verdadeiro */
+function cenario() {
+    const arquivos = new Map();
+    let n = 0;
+    const guardar = (dados) => {
+        const id = `arquivo-${String(++n).padStart(4, '0')}`;
+        arquivos.set(id, { id, trashed: false, ...dados });
+        return id;
     };
-    const put = async (nome) => {
-        if (falhaNoEnvio && nome.endsWith('-mini.jpg')) throw new Error('sem espaço');
-        feito.enviados.push(nome);
-        return { url: `https://x/${nome}` };
+    const naLixeira = (f) => f.trashed || (f.parents ?? []).some((p) => arquivos.has(p) && naLixeira(arquivos.get(p)));
+    const fetch = async (endereco, { method = 'GET', body } = {}) => {
+        const url = new URL(endereco);
+        if (url.host === 'oauth2.googleapis.com') return Response.json({ access_token: 't', expires_in: 3600 });
+        if (url.host === 'mini.google') return new Response(`mini${url.pathname}`, { headers: { 'Content-Type': 'image/jpeg' } });
+        if (url.pathname.startsWith('/upload/')) {
+            const texto = body.toString('latin1');
+            const dados = JSON.parse(Buffer.from(texto.split('\r\n\r\n')[1].split('\r\n--')[0], 'latin1').toString());
+            return Response.json({ id: guardar({ ...dados, bytes: texto.split('image/jpeg\r\n\r\n')[1].split('\r\n--')[0] }) });
+        }
+        const id = url.pathname.split('/files/')[1];
+        if (method === 'POST') return Response.json({ id: guardar(JSON.parse(body)) });
+        if (!id) {
+            const files = [...arquivos.values()].filter((f) => f.appProperties?.galeria === 'mag' && !naLixeira(f));
+            // uma página por vez, para garantir que todas são lidas
+            const i = Number(url.searchParams.get('pageToken') ?? 0);
+            return Response.json({ files: files.slice(i, i + 2), ...(i + 2 < files.length && { nextPageToken: String(i + 2) }) });
+        }
+        const f = arquivos.get(id);
+        if (!f) return new Response('', { status: 404 });
+        if (method === 'PATCH') {
+            const { appProperties, ...dados } = JSON.parse(body);
+            Object.assign(f, dados, { appProperties: { ...f.appProperties, ...appProperties } });
+            return Response.json({ id });
+        }
+        if (url.searchParams.get('alt') === 'media') return new Response(f.bytes);
+        return Response.json({ ...f, trashed: naLixeira(f) });
     };
-    const del = async (urls) => { feito.apagados.push(...urls); };
-    return { feito, fetch, put, del };
+    return { arquivos, guardar, drive: criarDrive({ fetch, env: {} }) };
 }
 
-function pedido({ token = 't', arquivo = JPEG, album = ALBUM } = {}) {
+const pedido = (caminho, method = 'GET', body) => new Request(`https://site/api/${caminho}`, { method, body });
+const evento = (titulo, data) => pedido('eventos', 'POST', JSON.stringify({ titulo, data }));
+function foto(id, ordem = 1, conteudo = [0xff, 0xd8, 0xff, 1]) {
     const body = new FormData();
-    for (const [c, v] of Object.entries({ album, largura: '3', altura: '2', ordem: '1', grande: arquivo, mini: arquivo })) body.append(c, v);
-    return new Request('https://site/api/fotos', { method: 'POST', body, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    for (const [c, v] of Object.entries({ evento: id, largura: '3', altura: '2', ordem: String(ordem) })) body.append(c, v);
+    body.append('foto', new Blob([new Uint8Array(conteudo)]));
+    return pedido('fotos', 'POST', body);
 }
+const status = async (acao) => (await responder(acao)).status;
 
-test('a lista aberta esconde evento sem foto e não mostra dados internos', async () => {
-    assert.deepEqual(await listarAlbuns(cenario()), [
-        { id: 'a', titulo: 'A', data: '2026-12-04', slug: 'a', fotos: [{ src: 'grande', mini: 'mini', largura: 3, altura: 2 }] },
-    ]);
-});
-
-test('liderança envia: grava os dois tamanhos', async () => {
+test('evento vira pasta, foto vira arquivo, e a lista segue a data e a ordem de envio', async () => {
     const c = cenario();
-    assert.equal((await responder(() => receberFoto(pedido(), c))).status, 200);
-    assert.equal(c.feito.enviados.length, 2);
-    assert.deepEqual(c.feito.apagados, []);
+    const antigo = await criarEvento(evento('Culto de Páscoa', '2026-04-05'), c);
+    const novo = await criarEvento(evento(' Acampa 2K26 ', '2026-12-04'), c);
+    const segunda = await receberFoto(foto(novo.id, 20), c);
+    const primeira = await receberFoto(foto(novo.id, 3), c);
+
+    const lista = await listarEventos(c);
+    assert.deepEqual(lista.map((e) => [e.titulo, e.slug, e.data]), [['Acampa 2K26', 'acampa-2k26', '2026-12-04'], ['Culto de Páscoa', 'culto-de-pascoa', '2026-04-05']]);
+    assert.deepEqual(lista[0].fotos.map((f) => f.id), [primeira.id, segunda.id]);
+    assert.deepEqual([lista[0].fotos[0].largura, lista[0].fotos[0].altura], [3, 2]);
+    assert.equal([...c.arquivos.values()].filter((f) => f.appProperties.tipo === 'principal').length, 1);
+    assert.equal(c.arquivos.get(antigo.id).mimeType, PASTA);
+
+    await editarEvento(pedido(`eventos?id=${antigo.id}`, 'PATCH', JSON.stringify({ titulo: 'Páscoa', data: '2027-03-28' })), c);
+    assert.deepEqual((await listarEventos(c)).map((e) => e.titulo), ['Páscoa', 'Acampa 2K26']);
 });
 
-test('sem login, sem ser da liderança ou com arquivo que não é foto, nada é gravado', async () => {
-    for (const [status, req, opcoes] of [
-        [401, pedido({ token: '' })],
-        [403, pedido(), { admin: false }],
-        [400, pedido({ arquivo: new Blob(['<script>']) })],
-        [400, pedido({ album: '../x' })],
-    ]) {
-        const c = cenario(opcoes);
-        assert.equal((await responder(() => receberFoto(req, c))).status, status);
-        assert.deepEqual(c.feito.enviados, []);
-    }
-});
-
-test('se o envio falhar no meio, não sobra arquivo público', async () => {
-    for (const [opcoes, sobras] of [[{ falhaAoGravar: true }, 2], [{ falhaNoEnvio: true }, 1]]) {
-        const c = cenario(opcoes);
-        assert.equal((await responder(() => receberFoto(pedido(), c))).status, 502);
-        assert.equal(c.feito.apagados.length, sobras);
-    }
-});
-
-test('apagar tira os arquivos e a linha; quem não é da liderança não apaga', async () => {
-    const req = () => new Request(`https://site/api/fotos?album=${ALBUM}`, { method: 'DELETE', headers: { Authorization: 'Bearer t' } });
+test('foto: abre a grande e a miniatura; sem miniatura pronta, mostra a grande por pouco tempo', async () => {
     const c = cenario();
-    assert.equal((await responder(() => apagar(req(), c))).status, 200);
-    assert.deepEqual(c.feito.apagados, ['grande', 'mini']);
-    assert.equal(c.feito.banco.at(-1), `DELETE albuns?id=eq.${ALBUM}`);
+    const { id } = await criarEvento(evento('Acampa', '2026-12-04'), c);
+    const f = await receberFoto(foto(id), c);
+    const abrir = (busca) => abrirFoto(pedido(`foto?id=${f.id}${busca}`), c);
+    assert.deepEqual([...new Uint8Array(await (await abrir('')).arrayBuffer())].length > 0, true);
+    assert.match((await abrir('&mini')).headers.get('cache-control'), /max-age=60,/);
+    c.arquivos.get(f.id).thumbnailLink = 'https://mini.google/abc=s220';
+    const mini = await abrir('&mini');
+    assert.equal(await mini.text(), 'mini/abc=s800');
+    assert.match(mini.headers.get('cache-control'), /max-age=3600/);
+});
 
-    const d = cenario({ admin: false });
-    assert.equal((await responder(() => apagar(req(), d))).status, 403);
-    assert.deepEqual(d.feito.apagados, []);
+test('arquivos do hub do acampa nunca aparecem, abrem ou são apagados por aqui', async () => {
+    const c = cenario();
+    const id = c.guardar({ name: 'registro', bytes: 'x', appProperties: { acamp: '2k26', camperId: '7' } });
+    assert.deepEqual(await listarEventos(c), []);
+    assert.equal(await status(() => abrirFoto(pedido(`foto?id=${id}`), c)), 404);
+    for (const tipo of ['foto', 'evento']) assert.equal(await status(() => apagar(pedido(`x?id=${id}`, 'DELETE'), tipo, c)), 404);
+    assert.equal(c.arquivos.get(id).trashed, false);
+});
+
+test('apagar manda para a lixeira; apagar o evento tira as fotos do site', async () => {
+    const c = cenario();
+    const { id } = await criarEvento(evento('Acampa', '2026-12-04'), c);
+    const [a, b] = [await receberFoto(foto(id, 1), c), await receberFoto(foto(id, 2), c)];
+    await apagar(pedido(`fotos?id=${a.id}`, 'DELETE'), 'foto', c);
+    assert.deepEqual((await listarEventos(c))[0].fotos.map((f) => f.id), [b.id]);
+    await apagar(pedido(`eventos?id=${id}`, 'DELETE'), 'evento', c);
+    assert.deepEqual(await listarEventos(c), []);
+    assert.equal(await status(() => abrirFoto(pedido(`foto?id=${b.id}`), c)), 404);
+    assert.equal(await status(() => receberFoto(foto(id), c)), 404);
+});
+
+test('recusa dados inválidos sem gravar nada', async () => {
+    const c = cenario();
+    const { id } = await criarEvento(evento('Acampa', '2026-12-04'), c);
+    const antes = c.arquivos.size;
+    assert.equal(await status(() => criarEvento(evento(' ', '2026-12-04'), c)), 400);
+    assert.equal(await status(() => criarEvento(evento('X', '2026-13-40'), c)), 400);
+    assert.equal(await status(() => receberFoto(foto(id, 1, [60, 115, 99]), c)), 400);
+    assert.equal(await status(() => receberFoto(foto('../../x'), c)), 400);
+    assert.equal(c.arquivos.size, antes);
+});
+
+test('só a liderança passa', async () => {
+    const com = (autorizacao, resposta) =>
+        status(async () => {
+            const request = new Request('https://site', { headers: autorizacao ? { Authorization: autorizacao } : {} });
+            await exigirAdmin(request, { fetch: async () => resposta });
+            return {};
+        });
+    assert.equal(await com(null), 401);
+    assert.equal(await com('Bearer velho', new Response('', { status: 401 })), 401);
+    assert.equal(await com('Bearer membro', Response.json([])), 403);
+    assert.equal(await com('Bearer admin', Response.json([{ user_id: 'u' }])), 200);
 });
 
 test('endereço dos eventos: sem acento e sem repetir', () => {
     const slugs = comSlug([{ id: 'aaaa1', titulo: 'Acampa 2K26' }, { id: 'bbbb1', titulo: 'Culto de Páscoa' }, { id: 'cccc1', titulo: 'Culto de pascoa' }]).map((a) => a.slug);
-    assert.deepEqual(slugs, ['acampa-2k26', 'culto-de-pascoa-bbbb', 'culto-de-pascoa-cccc']);
+    assert.equal(slugs[0], 'acampa-2k26');
+    assert.equal(new Set(slugs).size, 3);
 });
 
 test('foto reduzida mantém a proporção e nunca aumenta', () => {

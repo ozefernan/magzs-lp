@@ -1,5 +1,5 @@
 // Fotos da galeria do site (#/fotos), só para a liderança: criar evento, enviar e apagar fotos.
-// Quem barra os outros é o banco (RLS) e api/_lib/galeria.js; aqui é apenas a apresentação.
+// Tudo fica no Google Drive do MAG, uma pasta por evento. Quem barra os outros é api/_lib/galeria.js.
 import { abasAdmin } from './admin.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
 import { prepararFoto } from './imagem.js';
@@ -91,7 +91,8 @@ export async function telaGaleria(ctx, abrir = null) {
             <span class="tag">Administração</span>
             <h1 class="titulo">Fotos</h1>
             <p class="lead">O que você enviar aqui aparece para todo mundo na <a href="/galeria/">galeria do site</a> em até 1 minuto.
-            Publique só fotos de quem autorizou o uso da imagem. Para menores, a autorização é dos responsáveis.</p>
+            As fotos ficam no Google Drive do MAG, na pasta "Galeria do site MAG". Envie sempre por aqui: o que for colocado direto no Drive não aparece no site.</p>
+            <p class="lead">Publique só fotos de quem autorizou o uso da imagem. Para menores, a autorização é dos responsáveis.</p>
         </section>
         ${falha ? `<p class="e-aviso erro" role="alert">Não foi possível carregar os eventos: ${esc(falha)}</p>` : `
         <form class="card g-novo" id="novoEvento" novalidate>
@@ -123,7 +124,7 @@ export async function telaGaleria(ctx, abrir = null) {
         const botao = novo.querySelector('[type=submit]');
         carregandoBotao(botao, 'Criando…');
         try {
-            const id = await api.criarAlbum(dados);
+            const id = await api.criarEvento(dados);
             await recarregar(id);
             app.querySelector(`[data-album="${id}"]`)?.scrollIntoView({ block: 'center' });
         } catch (erro) {
@@ -147,7 +148,7 @@ export async function telaGaleria(ctx, abrir = null) {
             botao.disabled = true;
             botao.textContent = 'Apagando…';
             try {
-                await api.apagarFotos({ foto: botao.dataset.foto });
+                await api.apagarFoto(botao.dataset.foto);
                 await recarregar(id);
             } catch (erro) {
                 botao.disabled = false;
@@ -165,7 +166,7 @@ export async function telaGaleria(ctx, abrir = null) {
             const botao = form.querySelector('[type=submit]');
             carregandoBotao(botao, 'Salvando…');
             try {
-                await api.salvarAlbum(id, dados);
+                await api.salvarEvento(id, dados);
                 await recarregar(id);
             } catch (erro) {
                 pararBotao(botao);
@@ -180,7 +181,7 @@ export async function telaGaleria(ctx, abrir = null) {
             if (!confirmarNoBotao(apagarEvento, total ? `Apagar com ${contarFotos(total)}?` : 'Apagar mesmo?')) return;
             carregandoBotao(apagarEvento, 'Apagando…');
             try {
-                await api.apagarFotos({ album: id });
+                await api.apagarEvento(id);
                 await recarregar();
             } catch (erro) {
                 pararBotao(apagarEvento);
@@ -201,7 +202,7 @@ export async function telaGaleria(ctx, abrir = null) {
         for (const [i, arquivo] of arquivos.entries()) {
             mostrarEnvio();
             try {
-                await api.enviarFoto({ album, ordem: base + i, ...(await prepararFoto(arquivo)) });
+                await api.enviarFoto({ evento: album, ordem: base + i, ...(await prepararFoto(arquivo)) });
             } catch (erro) {
                 falhas.push(`${arquivo.name} (${mensagemErro(erro)})`);
             }
