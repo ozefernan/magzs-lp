@@ -35,6 +35,8 @@ const TEMPORADAS = [
 ];
 
 const DIA = 86400000;
+// Ano em que as temporadas começam. Antes disso, a tela mostra a T1 como "em breve".
+const ESTREIA = 2027;
 const BROTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 22V11"/><path d="M12 15c-4 0-6.5-2.5-7-6.5 4 0 6.5 2.5 7 6.5z"/><path d="M12 11c.4-4 3-6.6 7-7-.4 4-3 6.6-7 7z"/></svg>';
 const FLOCO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>';
 const SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 18a7 7 0 0 1 14 0"/><path d="M12 4v3M5.6 8.6l2 2M18.4 8.6l-2 2M2 18h20"/></svg>';
@@ -57,6 +59,8 @@ function temporadaDe(data) {
         if (Date.UTC(ano, porId.meses[1], 1) <= data.getTime()) meio.setUTCFullYear(ano + 1);
         return { t: porId, data: meio };
     }
+    // antes de 2027 começar, mostra a T1 de 2027 como "em breve"
+    if (data.getTime() < Date.UTC(ESTREIA, 0, 1)) return { t: TEMPORADAS[0], data: new Date(Date.UTC(ESTREIA, 0, 1)), emBreve: Date.UTC(ESTREIA, 0, 1) - data.getTime() };
     const mes = data.getUTCMonth() + 1;
     return { t: TEMPORADAS.find((t) => mes >= t.meses[0] && mes <= t.meses[1]), data };
 }
@@ -163,9 +167,11 @@ function desenharArvore(svg, p) {
 }
 
 export function initTemporada() {
-    const { t, data } = temporadaDe(hojeSP());
+    const { t, data, emBreve } = temporadaDe(hojeSP());
     if (!t) return;
     const pr = progresso(t, data);
+    if (emBreve) { pr.ano = 0; pr.temporada = 0; }
+    const diasPara = emBreve ? Math.ceil(emBreve / DIA) : 0;
     const raiz = document.documentElement;
     const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fino = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -179,7 +185,7 @@ export function initTemporada() {
     aba.setAttribute('aria-expanded', 'false');
     aba.setAttribute('style', vars);
     aba.setAttribute('aria-label', `Tempo de ${t.verbo}: ${t.t} ${pr.anoNum}`);
-    const roda = `TEMPO DE ${t.verbo.toUpperCase()} ✦ ${t.t} ✦ ${pr.anoNum} ✦ `;
+    const roda = emBreve ? `EM BREVE ✦ TEMPO DE ${t.verbo.toUpperCase()} ✦ ${pr.anoNum} ✦ ` : `TEMPO DE ${t.verbo.toUpperCase()} ✦ ${t.t} ✦ ${pr.anoNum} ✦ `;
     aba.innerHTML = `<span class="ta-roda"><svg class="ta-anel" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="taCirculo" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"/></defs><text><textPath href="#taCirculo" textLength="288" lengthAdjust="spacing">${roda}</textPath></text></svg></span><span class="ta-icone">${ICONE[t.id]}</span>`;
 
     const tela = document.createElement('div');
@@ -196,13 +202,13 @@ export function initTemporada() {
         <div class="tp-luzes" aria-hidden="true"><span class="tp-luz a"></span><span class="tp-luz b"></span><span class="tp-luz c"></span></div>
         <div class="tp-wrap">
             <div class="tp-texto">
-                <div class="tp-rot tp-anima"><b>${pr.anoNum}</b><i></i>Temporada ${t.t.slice(1)} · ${t.periodo}</div>
+                <div class="tp-rot tp-anima"><b>${emBreve ? 'Em breve' : pr.anoNum}</b><i></i>${emBreve ? `Temporada 1 de ${pr.anoNum} · começa em 1º de janeiro` : `Temporada ${t.t.slice(1)} · ${t.periodo}`}</div>
                 <h2 class="tp-titulo tp-anima" id="tpTitulo">Tempo de <span>${t.verbo}</span></h2>
                 <p class="tp-lead tp-anima">${t.texto}</p>
                 <dl class="tp-itens tp-anima">${t.itens.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
                 <blockquote class="tp-vers tp-anima">${t.versiculo[0]}<cite>${t.versiculo[1]}</cite></blockquote>
                 <div class="tp-prog tp-anima">
-                    <div class="tp-prog-topo"><span>Estação: ${t.estacao}</span><span>${Math.round(pr.temporada * 100)}% da temporada · ${pr.faltam === 1 ? 'falta 1 dia' : `faltam ${pr.faltam} dias`}</span></div>
+                    <div class="tp-prog-topo"><span>Estação: ${t.estacao}</span><span>${emBreve ? (diasPara === 1 ? 'Começa amanhã' : `Começa em ${diasPara} dias`) : `${Math.round(pr.temporada * 100)}% da temporada · ${pr.faltam === 1 ? 'falta 1 dia' : `faltam ${pr.faltam} dias`}`}</span></div>
                     <div class="tp-barra"><span class="tp-fill" style="width:${(pr.ano * 100).toFixed(1)}%"></span><span class="tp-hoje" style="left:${(pr.ano * 100).toFixed(1)}%"></span></div>
                     <div class="tp-segs">${marcos}</div>
                 </div>
