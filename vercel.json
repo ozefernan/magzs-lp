@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/acampa2k26", "destination": "https://acamp-mag-2026.vercel.app/acampa2k26" },
+    { "source": "/acampa2k26/", "destination": "https://acamp-mag-2026.vercel.app/acampa2k26" },
     { "source": "/acampa2k26/:path*", "destination": "https://acamp-mag-2026.vercel.app/acampa2k26/:path*" }
   ],
   "headers": [
