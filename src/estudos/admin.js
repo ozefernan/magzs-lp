@@ -49,7 +49,7 @@ const ABAS = [
 export const abasLiberadas = (acesso) => ABAS.filter(([, , funcionalidade]) => pode(acesso, funcionalidade));
 
 // tela de entrada da liderança: o que se faz em cada parte
-const OPCOES = {
+export const OPCOES = {
     integrantes: ['Ver integrantes', 'Cadastros, progresso nos estudos e aniversários da galera.', '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-1.500-5-4-5.700"/>'],
     feedbacks: ['Ler feedbacks', 'O que a galera achou do MAG Hub e o que quer ver mais.', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12z"/>'],
     fotos: ['Enviar fotos', 'Crie eventos e publique fotos na galeria do site.', '<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/>'],
@@ -57,12 +57,13 @@ const OPCOES = {
 };
 
 /** Liderança (#/lideranca): uma opção para cada tela que a pessoa pode abrir */
-export function telaLideranca({ app, estado }) {
+export function telaLideranca({ app, estado, abrirTutorial }) {
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">${PAPEIS[estado.acesso.papel]}</span>
             <h1 class="titulo">Lide<span class="o">rança</span></h1>
             <p class="lead">Escolha o que você quer fazer.</p>
+            <button class="btn borda pequeno l-tutorial" type="button">Como usar a liderança</button>
         </section>
         <div class="grade l-opcoes">
             ${abasLiberadas(estado.acesso).map(([href, nome, funcionalidade]) => {
@@ -76,6 +77,7 @@ export function telaLideranca({ app, estado }) {
             </a>`;
     }).join('')}
         </div>`;
+    app.querySelector('.l-tutorial').addEventListener('click', () => abrirTutorial('lideranca'));
 }
 
 /** Abas da liderança, só com o que a pessoa pode ver (com uma só, a barra do Hub já leva direto a ela) */

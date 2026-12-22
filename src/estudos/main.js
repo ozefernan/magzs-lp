@@ -756,7 +756,7 @@ const alertaErro = (erro, opcoes) => avisarErro(erro, { oque: 'Não foi possíve
 const ctx = {
     estado, app, esc, api, alternar, concluidos, voltar: voltarPara, alertaErro,
     diaDeHoje, dataDoDia, rotuloData, proximoPendente, leituras, ligarLembrete, carregandoBotao, pararBotao, setCarregando, atualizarConta, recarregarPerfil,
-    abrirApresentacao: () => apresentacao.abrir(estado),
+    abrirTutorial: (qual) => apresentacao.abrir(qual, estado),
 };
 
 const feedback = iniciarFeedback(ctx);
@@ -820,9 +820,10 @@ function anunciarTela() {
 
 const TITULO = document.title;
 
-/** Quem chega ao Início pela primeira vez vê as partes do Hub */
+/** Tutorial da primeira vez; sem permissão, o endereço da liderança mostra o Início */
 const apresentar = () => {
-    if (estado.usuario && !estado.falha && app.querySelector('.i-grade')) apresentacao.mostrarSeNova(estado);
+    if (!estado.usuario || estado.falha) return;
+    apresentacao.mostrarSeNova(app.querySelector('.i-grade') ? '' : slugDe(location.hash), estado);
 };
 
 /** Encostou no link (mouse, toque ou teclado): busca os dados da tela antes do clique */

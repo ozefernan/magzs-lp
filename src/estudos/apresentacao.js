@@ -1,45 +1,146 @@
-// Apresentação do primeiro acesso: uma janela curta que mostra as partes da barra.
-// Dá para rever em Minha conta.
-import { abasLiberadas } from './admin.js';
-import { SECOES } from './navegacao.js';
+// Tutoriais em janela: as partes do Hub no primeiro acesso e, para quem lidera, o que dá para
+// fazer em cada tela da liderança. Cada um aparece sozinho uma vez; dá para rever em Minha conta.
+import { FUNCIONALIDADES, PAPEIS, pode } from './acesso.js';
+import { abasLiberadas, OPCOES } from './admin.js';
+import { secaoDa, SECOES } from './navegacao.js';
 
-const PASSOS = [
-    ['inicio', 'Comece pelo Início', 'Aqui ficam a leitura de hoje, seus dias seguidos e o próximo MAG. Leu? Toque em “Marcar como lido”.'],
-    ['estudos', 'Tudo para estudar', 'Os planos de leitura, como o 365 Dias com Jesus, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.'],
-    ['devocionais', 'Seu tempo com Deus', 'Monte seu devocional com louvor, leitura e oração, e coloque no seu calendário.'],
-    ['lideranca', 'Para quem lidera', 'As telas que o seu perfil pode abrir, como a lista de integrantes, ficam reunidas aqui.'],
+const PARTES = [
+    { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui ficam a leitura de hoje, seus dias seguidos e o próximo MAG. Leu? Toque em “Marcar como lido”.' },
+    { id: 'estudos', titulo: 'Tudo para estudar', texto: 'Os planos de leitura, como o 365 Dias com Jesus, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.' },
+    { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Monte seu devocional com louvor, leitura e oração, e coloque no seu calendário.' },
+    { id: 'lideranca', titulo: 'Para quem lidera', texto: 'As telas que o seu perfil pode abrir, como a lista de integrantes, ficam reunidas aqui.' },
 ];
 
 /** Cada pessoa vê só as partes que aparecem na barra dela */
-export const passosDe = (acesso) => PASSOS.filter(([secao]) => secao !== 'lideranca' || abasLiberadas(acesso).length);
+export const passosDoHub = (acesso) => PARTES.filter(({ id }) => id !== 'lideranca' || abasLiberadas(acesso).length);
 
-const chave = (id) => `mag-apresentacao:${id}`;
+const emLista = (nomes) => nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
 
-/** Liga a janela; chamar uma vez. Retorna { abrir(estado), mostrarSeNova(estado) } */
+/** O que o perfil da pessoa permite */
+function boasVindas(acesso) {
+    const { papel, gcem } = acesso;
+    if (papel === 'master') {
+        return {
+            titulo: 'Você é Master',
+            texto: 'Você vê todas as telas e é a única pessoa que muda o acesso dos outros. Os outros perfis são:',
+            itens: ['Admin: vê tudo, menos a tela de Acessos.', 'Líder: vê só as telas que você liberar, como os integrantes do próprio GCEM.', 'Integrante: não vê a liderança, a não ser que você libere alguma tela.'],
+        };
+    }
+    const pedir = 'Precisa de algo além disso? Fale com o Master.';
+    if (papel === 'admin') {
+        return {
+            titulo: 'Você é Admin',
+            texto: 'Você vê todas as telas da liderança, com os integrantes de todos os GCEMs.',
+            itens: ['Só a tela de Acessos fica de fora. Quem muda o perfil das pessoas é o Master.', pedir],
+        };
+    }
+    const nomes = Object.keys(FUNCIONALIDADES)
+        .filter((f) => pode(acesso, f))
+        .map((f) => FUNCIONALIDADES[f] + (f === 'integrantes' && gcem ? ` do GCEM ${gcem}` : ''));
+    return {
+        titulo: papel === 'lider' ? `Você é ${PAPEIS.lider}` : 'Você ajuda a liderança',
+        texto: `O Master escolhe o que cada pessoa pode ver. Para você está liberado: ${emLista(nomes)}.`,
+        itens: [pedir],
+    };
+}
+
+const TELAS = {
+    integrantes: ({ papel, gcem }) => ({
+        titulo: 'Integrantes',
+        itens: [
+            `Toque em um nome ${gcem ? `do GCEM ${gcem} ` : ''}para ver o contato e o progresso nos estudos. As anotações da pessoa não aparecem.`,
+            'Ordene por “Mais tempo sem atividade” para saber com quem conversar.',
+            'Veja os próximos aniversários e leve todos para o seu calendário.',
+            papel === 'master'
+                ? 'Vincule a inscrição do acampamento à conta, depois de confirmar o e-mail com a pessoa.'
+                : 'Use os dados só para cuidar da galera, sem compartilhar fora da liderança.',
+        ],
+    }),
+    feedbacks: () => ({
+        titulo: 'Feedbacks',
+        itens: [
+            'Leia o que a galera envia pelo botão “Feedback”, com o nome de quem mandou.',
+            'Os mais novos vêm primeiro. Filtre por assunto para achar ideias ou problemas.',
+        ],
+    }),
+    fotos: () => ({
+        titulo: 'Fotos',
+        itens: [
+            'Crie o evento com nome e data. Depois, abra ele na lista e toque em “Enviar fotos”.',
+            'As fotos aparecem para todo mundo na galeria do site em até 1 minuto.',
+            'Publique só fotos de quem autorizou o uso da imagem. Para menores, quem autoriza são os responsáveis.',
+        ],
+    }),
+    acessos: () => ({
+        titulo: 'Acessos',
+        itens: [
+            'Busque a pessoa e escolha o perfil. Admin vê tudo, menos esta tela.',
+            'Para Líder ou Integrante, marque só as telas que a pessoa precisa.',
+            'Em “Vê integrantes de”, escolha um GCEM ou todos.',
+            'A mudança vale na próxima vez que a pessoa abrir o Hub.',
+        ],
+    }),
+};
+
+/** Boas-vindas do perfil e um passo para cada tela que a pessoa pode abrir */
+export const passosDaLideranca = (acesso) => [
+    { id: 'lideranca', ...boasVindas(acesso) },
+    ...abasLiberadas(acesso).map(([, , id]) => ({ id, ...TELAS[id](acesso) })),
+];
+
+const TUTORIAIS = {
+    hub: {
+        rotulo: 'Conheça o MAG Hub',
+        passos: passosDoHub,
+        chave: ({ usuario }) => `mag-apresentacao:${usuario.id}`,
+    },
+    lideranca: {
+        rotulo: 'Tutorial da liderança',
+        passos: passosDaLideranca,
+        // quem muda de perfil passa a ver outras telas: o tutorial aparece de novo
+        chave: ({ usuario, acesso }) => `mag-tutorial-lideranca:${usuario.id}:${acesso.papel}`,
+    },
+};
+
+const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? 'Acessos', OPCOES[id][2]]);
+
+/** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado), mostrarSeNova(slug, estado) } */
 export function iniciarApresentacao() {
     const janela = document.getElementById('janelaApresentacao');
     const arte = janela.querySelector('.n-arte');
-    const [rotulo, titulo, texto] = janela.querySelector('.n-texto').children;
+    const [rotulo, titulo, texto, itens] = janela.querySelector('.n-texto').children;
     const voltar = janela.querySelector('[data-voltar]');
     const avancar = janela.querySelector('[data-avancar]');
+    let tutorial = TUTORIAIS.hub;
     let passos = [];
     let atual = 0;
 
-    const icone = (secao, tamanho) =>
-        `<svg width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SECOES[secao].icone}</svg>`;
+    const icone = (id, tamanho) =>
+        `<svg width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${parteDe(id)[1]}</svg>`;
 
     function desenhar() {
-        const [secao, nome, frase] = passos[atual];
+        const passo = passos[atual];
+        // no tutorial da liderança, a barra são as telas liberadas
+        const partes = passos.filter(({ id }) => tutorial === TUTORIAIS.hub || id !== 'lideranca');
         arte.innerHTML = `
-            <span class="n-icone">${icone(secao, 76)}</span>
-            <span class="n-barra">${passos.map(([s]) => `
-                <span class="${s === secao ? 'ativo' : ''}">${icone(s, 20)}${SECOES[s].nome}</span>`).join('')}
-            </span>`;
-        rotulo.textContent = `Conheça o MAG Hub · ${atual + 1} de ${passos.length}`;
-        titulo.textContent = nome;
-        texto.textContent = frase;
+            <span class="n-icone">${icone(passo.id, 76)}</span>
+            ${partes.length > 1 ? `
+            <span class="n-barra">${partes.map(({ id }) => `
+                <span class="${id === passo.id ? 'ativo' : ''}">${icone(id, 20)}${parteDe(id)[0]}</span>`).join('')}
+            </span>` : ''}`;
+        rotulo.textContent = `${tutorial.rotulo} · ${atual + 1} de ${passos.length}`;
+        titulo.textContent = passo.titulo;
+        texto.textContent = passo.texto ?? '';
+        texto.hidden = !passo.texto;
+        itens.replaceChildren(...(passo.itens ?? []).map((frase) => {
+            const li = document.createElement('li');
+            li.textContent = frase;
+            return li;
+        }));
+        itens.hidden = !passo.itens;
         voltar.hidden = atual === 0;
         avancar.textContent = atual === passos.length - 1 ? 'Começar' : 'Próximo';
+        janela.scrollTop = 0;
     }
 
     const andar = (n) => {
@@ -52,26 +153,31 @@ export function iniciarApresentacao() {
     avancar.addEventListener('click', () => andar(1));
     janela.querySelector('[data-fechar]').addEventListener('click', () => janela.close());
 
-    function abrir({ acesso }) {
-        passos = passosDe(acesso);
+    function abrir(qual, { acesso }) {
+        tutorial = TUTORIAIS[qual];
+        passos = tutorial.passos(acesso);
         atual = 0;
+        janela.classList.toggle('n-detalhada', qual === 'lideranca');
         desenhar();
         janela.showModal();
     }
 
     return {
         abrir,
-        mostrarSeNova(estado) {
-            if (janela.open) return;
-            const minha = chave(estado.usuario.id);
+        /** Primeira vez no Início ou em qualquer tela da liderança: abre o tutorial dela */
+        mostrarSeNova(slug, estado) {
+            const secao = secaoDa(slug);
+            const qual = { inicio: 'hub', lideranca: 'lideranca' }[secao];
+            if (!qual || janela.open) return;
+            const chave = TUTORIAIS[qual].chave(estado);
             try {
-                if (localStorage.getItem(minha)) return;
-                // guarda ao abrir: fechar a página no meio também conta como vista
-                localStorage.setItem(minha, '1');
+                if (localStorage.getItem(chave)) return;
+                // guarda ao abrir: fechar a página no meio também conta como visto
+                localStorage.setItem(chave, '1');
             } catch {
-                return; // sem localStorage ela apareceria toda vez
+                return; // sem localStorage ele apareceria toda vez
             }
-            abrir(estado);
+            abrir(qual, estado);
         },
     };
 }
