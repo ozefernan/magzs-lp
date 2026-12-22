@@ -50,7 +50,7 @@ function linhaPessoa(p, esc) {
     const zap = (p.whatsapp || '').replace(/\D/g, '');
     const nasc = p.nascimento?.split('-').reverse().join('/');
     const dados = [
-        ['Célula', esc(p.celula)],
+        ['GCEM', esc(p.celula)],
         ['WhatsApp', zap && `<a href="https://wa.me/${zap.length > 11 ? zap : `55${zap}`}" target="_blank" rel="noopener">${esc(p.whatsapp)}</a>`],
         ['Instagram', p.instagram && `<a href="https://www.instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">@${esc(p.instagram)}</a>`],
         ['E-mail', esc(p.email)],
@@ -121,9 +121,9 @@ export async function telaAdmin(ctx) {
         ${pessoas.length ? `
         <div class="p-campos">
             <label class="e-campo"><span>Buscar</span><input id="busca" type="search" placeholder="Nome ou área"></label>
-            <label class="e-campo"><span>Célula</span>
+            <label class="e-campo"><span>GCEM</span>
                 <select id="celula">
-                    <option value="">Todas</option>
+                    <option value="">Todos</option>
                     ${celulas.map((c) => `<option>${esc(c)}</option>`).join('')}
                 </select>
             </label>

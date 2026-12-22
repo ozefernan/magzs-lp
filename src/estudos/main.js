@@ -331,7 +331,7 @@ function telaPainel() {
 
 // estudos que ainda vão chegar (aparecem no painel como "Em breve")
 const EM_BREVE = [
-    { rot: 'Série de estudos', titulo: 'Estudos das células', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
+    { rot: 'Série de estudos', titulo: 'Estudos dos GCEMs', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
     { rot: 'Devocional', titulo: 'Devocionais do MAG', texto: 'Textos curtos para os dias especiais, como o Acampamento.' },
 ];
 
@@ -754,7 +754,7 @@ function comoFunciona() {
             <div class="grade tiles">
                 <div class="tile"><span class="num">PASSO 1</span><b>Leia o trecho do dia</b><span>Cerca de 15 minutos com o método LOMA: leitura, observação, meditação e aplicação.</span></div>
                 <div class="tile"><span class="num">PASSO 2</span><b>Marque como lido</b><span>Seu progresso fica salvo na conta. Dá para adiantar ou colocar em dia o que ficou para trás.</span></div>
-                <div class="tile"><span class="num">PASSO 3</span><b>Compartilhe</b><span>Leve o que aprendeu para a sua célula e para o MAG. Com quem você pode compartilhar hoje?</span></div>
+                <div class="tile"><span class="num">PASSO 3</span><b>Compartilhe</b><span>Leve o que aprendeu para o seu GCEM e para o MAG. Com quem você pode compartilhar hoje?</span></div>
             </div>
         </section>`;
 }

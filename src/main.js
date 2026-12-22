@@ -20,7 +20,7 @@ const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').m
 
 // ============================================
 // Encontro: 1º e 3º sábado do mês, às 18h (horário de Brasília, UTC-3).
-// Nas semanas que intercalam (2ª e 4ª) acontecem as células.
+// Nas semanas que intercalam (2ª e 4ª) acontecem os GCEMs.
 // ============================================
 const ENCONTRO = { diaSemana: 6, semanas: [1, 3], hora: 18, minuto: 0, duracaoMin: 180 };
 // Férias: deixe vazio enquanto a data de volta não estiver definida (o card mostra "Em férias").
