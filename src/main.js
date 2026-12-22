@@ -14,7 +14,7 @@ import '@fontsource/silkscreen/latin-400.css';
 import '@fontsource/caveat/latin-700.css';
 import './styles/main.css';
 import './styles/galeria.css';
-import { buscarAlbuns, cardAlbum } from './galeria/comum.js';
+import { buscarAlbuns, contarFotos, dataPorExtenso, el, fotosDaPalavra } from './galeria/comum.js';
 import { initTemporada } from './temporada.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -523,23 +523,50 @@ function initPrecarga() {
 async function initGaleria() {
     const secao = document.getElementById('galeria');
     if (!secao) return;
+    // as animações da página recalculam a rolagem e cancelam o pulo do navegador até aqui
+    if (location.hash === '#galeria') document.fonts.ready.then(() => secao.scrollIntoView({ behavior: 'instant' }));
+    let albuns;
     try {
-        const albuns = await buscarAlbuns(true);
-        if (!albuns.length) return;
-        secao.querySelector('.g-lista').replaceChildren(...albuns.map(cardAlbum));
+        albuns = await buscarAlbuns(true);
     } catch {
-        return; // sem as fotos, a página segue normal
+        return; // sem resposta, fica o aviso
     }
-    await document.fonts.ready; // depois das animações da página, que recalculam a rolagem
-    secao.hidden = false;
-    document.querySelector('.nav .link[href="#galeria"]').hidden = false;
+    if (!albuns.length) return;
+
+    const eventos = el('ul', { class: 'mem-eventos' }, ...albuns.map(({ titulo, data, slug, total }) =>
+        el('li', {}, el('a', { href: `/galeria/#/${slug}` },
+            el('b', { class: 'grande' }, titulo),
+            el('small', {}, `${dataPorExtenso(data)} · `, el('i', {}, contarFotos(total)))))));
+    const todos = el('div', { class: 'acoes' }, el('a', { class: 'btn borda', href: '/galeria/' }, 'Ver todos os eventos'));
+    secao.querySelector('.mem-base').replaceChildren(eventos, todos);
     ScrollTrigger.refresh();
-    if (location.hash === '#galeria') secao.scrollIntoView({ behavior: 'instant' });
-    if (reduzirMovimento) return;
-    gsap.from(secao.querySelector('.wrap').children, {
-        y: 36, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: secao, start: 'top 80%', once: true },
-    });
+
+    // a palavra só se enche depois que as fotos carregaram, e só quando a seção está perto
+    const encher = async () => {
+        const partes = fotosDaPalavra(albuns);
+        const carregou = await Promise.all(partes.map(({ foto }) => {
+            const img = new Image();
+            img.src = foto;
+            return img.decode().then(() => true, () => false);
+        }));
+        if (carregou.includes(false)) return;
+        const cheia = el('span', { class: 'mem-cheia', 'aria-hidden': 'true' }, ...partes.map(({ letras, foto }) => {
+            const parte = el('span', {}, letras);
+            parte.style.backgroundImage = `url("${foto}")`;
+            return parte;
+        }));
+        secao.querySelector('.mem-palavra').append(cheia);
+        if (reduzirMovimento) return;
+        gsap.fromTo(cheia, { clipPath: 'inset(0 100% 0 0)' }, {
+            clipPath: 'inset(0 0% 0 0)', duration: 1.6, ease: 'power2.inOut', clearProps: 'clipPath',
+            scrollTrigger: { trigger: secao, start: 'top 60%', once: true },
+        });
+    };
+    new IntersectionObserver((vistos, o) => {
+        if (!vistos.some((v) => v.isIntersecting)) return;
+        o.disconnect();
+        encher();
+    }, { rootMargin: '600px' }).observe(secao);
 }
 
 // ============================================
