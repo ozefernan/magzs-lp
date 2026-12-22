@@ -721,7 +721,7 @@ async function alternar(estudo, item, concluido, render = () => telaEstudo(estud
 }
 
 function voltar() {
-    return '<a class="e-voltar" href="#/">← Meus estudos</a>';
+    return '<a class="e-voltar" href="#/"><i aria-hidden="true">←</i>Voltar para Meus estudos</a>';
 }
 
 function alertaErro(erro) {
@@ -755,7 +755,7 @@ async function iniciarAreaLogada() {
     nomeUsuario.textContent = (estado.usuario?.name || estado.usuario?.email || '').split(' ')[0];
     setCarregando();
     try {
-        Object.assign(estado, await api.carregarProgresso());
+        Object.assign(estado, await api.carregarProgresso(estado.usuario?.id));
     } catch (erro) {
         console.error(erro);
         alertaErro(erro);
