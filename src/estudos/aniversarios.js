@@ -1,11 +1,10 @@
-// Aniversariantes para a liderança: aviso em "Meus estudos" e lista em "Integrantes".
+// Aniversariantes para a liderança, na tela "Integrantes".
 // Só entra quem o banco já deixa a pessoa ver (aceite no cadastro e GCEM liberado).
 import { apontarCalendario, botoesCalendario } from './calendario.js';
 import { eventoAniversarios } from './aniversarios-evento.js';
 import { linkGoogle } from './lembrete-evento.js';
 
 const DIA_MS = 86400000;
-const DIAS_AVISO = 7;
 const DIAS_LISTA = 30;
 
 /** Aniversário no ano pedido; quem nasceu em 29/02 comemora em 28/02 nos anos comuns */
@@ -73,30 +72,3 @@ export function secaoAniversarios(pessoas, { esc, estado }) {
 
 export const ligarLembreteAniversarios = (raiz) =>
     apontarCalendario(raiz.querySelector('#aniversarios'), { ics: '/api/aniversarios', google: linkGoogle(eventoAniversarios()) });
-
-/** Lugar do aviso em "Meus estudos"; já nasce com altura para a página não pular */
-export const avisoAniversarios = () => `
-        <section class="card n-card" id="avisoAniversarios" aria-labelledby="tituloAviso">
-            <div class="n-topo">
-                <h2 class="grande" id="tituloAviso">Aniversários da semana</h2>
-                <a class="e-link-hoje" href="#/admin">Ver próximos</a>
-            </div>
-            <div data-corpo role="status"><p>Carregando…</p></div>
-        </section>`;
-
-/** Preenche o aviso quando os integrantes chegam */
-export async function preencherAviso({ app, esc, estado }, buscar) {
-    const corpo = app.querySelector('#avisoAniversarios [data-corpo]');
-    if (!corpo) return;
-    const { usuario } = estado;
-    try {
-        const { perfis } = await buscar();
-        // a pessoa pode ter saído da conta durante a espera
-        if (estado.usuario !== usuario) return;
-        const semana = proximosAniversarios(outros(perfis, usuario), DIAS_AVISO - 1);
-        corpo.innerHTML = semana.length ? lista(semana, esc) : `<p>Ninguém faz aniversário nos próximos ${DIAS_AVISO} dias.</p>`;
-    } catch (erro) {
-        console.error(erro);
-        corpo.innerHTML = '<p>Não foi possível carregar os aniversários agora.</p>';
-    }
-}

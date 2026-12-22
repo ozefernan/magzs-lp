@@ -13,7 +13,6 @@ import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './per
 import { pode, SEM_ACESSO } from './acesso.js';
 import { telaAcessos, buscarAcessos } from './acessos.js';
 import { telaAdmin, abasAdmin, buscarIntegrantes } from './admin.js';
-import { avisoAniversarios, preencherAviso } from './aniversarios.js';
 import { iniciarFeedback, telaFeedbacks, buscarFeedbacks } from './feedback.js';
 import { telaGaleria, buscarGaleria } from './galeria.js';
 import { limparMemoria } from './memoria.js';
@@ -314,7 +313,6 @@ function telaPainel() {
             <p class="lead">${saudacao(ativo)}</p>
         </section>
         ${estado.perfilCarregado ? convitePerfil(estado.perfil) : ''}
-        ${pode(estado.acesso, 'integrantes') ? avisoAniversarios() : ''}
         ${ativo ? resumoHoje(ativo) + cardSequencia(ativo) : ''}
         ${cardDevocional()}
         <section class="e-bloco">
@@ -332,7 +330,6 @@ function telaPainel() {
         })
     );
     ligarLembrete(ativo);
-    preencherAviso(ctx, () => buscarIntegrantes(api));
 }
 
 // estudos que ainda vão chegar (aparecem no painel como "Em breve")
