@@ -421,6 +421,8 @@ body.estudos { min-height: 100vh; }
 /* ---------- Feedback ---------- */
 .f-botao { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 40; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .8); }
 .f-botao[hidden] { display: none; }
+/* no celular fica só o ícone, para não cobrir o conteúdo */
+@media (max-width: 760px) { .f-botao { width: 52px; padding: 0; } .f-botao span { display: none; } }
 .estudos:has(.f-botao:not([hidden])) .e-rodape { padding-bottom: 96px; }
 .f-janela { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--linha); border-radius: 22px; background: var(--bg2); color: #fff; }
 .f-janela::backdrop { background: rgba(9, 9, 11, .75); }
