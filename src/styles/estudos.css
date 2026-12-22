@@ -62,6 +62,10 @@ body.estudos { min-height: 100vh; }
 @media (prefers-reduced-motion: reduce) { .e-roda { animation-duration: 1.6s; } }
 @media (max-width: 760px) { .e-form { justify-self: stretch; max-width: none; } }
 
+/* despedida ao sair */
+.e-tchau { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 60vh; text-align: center; }
+.e-tchau .titulo { font-size: clamp(40px, 9vw, 96px); overflow-wrap: anywhere; }
+
 /* painel */
 .e-estudo { color: #fff; text-decoration: none; transition: border-color .2s ease, translate .2s ease; }
 .e-estudo:hover { color: #fff; border-color: color-mix(in srgb, var(--luz-1) 70%, transparent); translate: 0 -2px; }
