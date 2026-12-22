@@ -4,9 +4,9 @@
 
 import { mascarar, mascaraTelefone, mascaraData, mascaraInstagram, dataParaIso, isoParaData } from './mascaras.js';
 
-// mesmas células (GCEMs) das inscrições do ACAMP 2K26
+// mesmos GCEMs (células) das inscrições do ACAMP 2K26
 export const CELULAS = ['Asaph', 'Betel', 'MAG', 'Rhema', 'Teens', 'UFC'];
-const CELULA_OPCOES = [...CELULAS, 'Outra', 'Ainda não participo'];
+const CELULA_OPCOES = [...CELULAS, 'Outro', 'Ainda não participo'];
 export const AREAS = ['Louvor', 'Mídia', 'Recepção', 'Teatro', 'Missões'];
 export const TEMPOS_CG = ['Estou visitando', 'Menos de 1 ano', '1 a 3 anos', '3 a 5 anos', 'Mais de 5 anos', 'Desde criança'];
 
@@ -20,7 +20,7 @@ export function idade(nascimento, hoje = new Date()) {
 
 // o que precisa estar preenchido para o cadastro contar como completo; áreas,
 // Instagram e escola/profissão podem não se aplicar
-const ESSENCIAIS = { nome: 'nome', nascimento: 'data de nascimento', whatsapp: 'WhatsApp', celula: 'célula', tempo_cg: 'tempo de CG' };
+const ESSENCIAIS = { nome: 'nome', nascimento: 'data de nascimento', whatsapp: 'WhatsApp', celula: 'GCEM', tempo_cg: 'tempo de CG' };
 
 /** Nomes dos dados essenciais que ainda faltam no cadastro */
 export const faltando = (perfil) => Object.keys(ESSENCIAIS).filter((c) => !perfil?.[c]).map((c) => ESSENCIAIS[c]);
@@ -138,7 +138,7 @@ export function telaPerfil(ctx) {
                 </div>
                 <div class="card" role="group" aria-labelledby="tituloMag">
                     <h2 class="grande" id="tituloMag">Você no MAG</h2>
-                    ${lista('celula', 'Célula', CELULA_OPCOES)}
+                    ${lista('celula', 'GCEM', CELULA_OPCOES)}
                     ${lista('tempo_cg', 'Tempo de Comunidade da Graça', TEMPOS_CG)}
                     <div class="e-campo" role="group" aria-label="Áreas em que você serve">
                         <span>Áreas em que você serve</span>
