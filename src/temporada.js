@@ -180,9 +180,9 @@ export function initTemporada() {
     const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fino = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    // Prévia (?temporada=...): o site inteiro também veste as cores da temporada.
-    // Sem o parâmetro, o site segue na base violeta.
-    if (t.site && new URLSearchParams(location.search).has('temporada')) {
+    // O site inteiro veste as cores da temporada vigente (ou da pedida em ?temporada).
+    // T1 e o "em breve" usam a base violeta.
+    if (t.site && !emBreve) {
         for (const [nome, cor] of Object.entries(t.site)) raiz.style.setProperty(`--${nome}`, cor);
     }
     const vars = `--t-l1:${t.cores.l1};--t-l2:${t.cores.l2};--t-l3:${t.cores.l3};--t-destaque:${t.cores.destaque};--t-folha:${t.cores.folha}`;
