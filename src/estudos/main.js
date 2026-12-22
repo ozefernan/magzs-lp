@@ -10,7 +10,7 @@ import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno, precarregarCaderno } from './caderno.js';
 import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
-import { pode, SEM_ACESSO } from './acesso.js';
+import { PAPEIS, pode, SEM_ACESSO } from './acesso.js';
 import { telaAcessos, buscarAcessos } from './acessos.js';
 import { telaAdmin, abasAdmin, buscarIntegrantes } from './admin.js';
 import { iniciarFeedback, telaFeedbacks, buscarFeedbacks } from './feedback.js';
@@ -24,6 +24,7 @@ import { cardDevocional, telaDevocional } from './devocional.js';
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
 const linkConta = document.getElementById('linkConta');
+const seloPerfil = document.getElementById('seloPerfil');
 const botaoFeedback = document.getElementById('botaoFeedback');
 
 const estado = {
@@ -873,12 +874,16 @@ function precarregar(e) {
 }
 for (const evento of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(evento, precarregar, { passive: true });
 
-/** Ponto no "Minha conta" do topo enquanto o cadastro estiver incompleto */
+/** "Minha conta" do topo: selo com o perfil da liderança e ponto enquanto o cadastro estiver incompleto */
 function atualizarConta() {
     limparMemoria(); // a lista da liderança pode ter mudado com este cadastro
     const incompleto = estado.perfilCarregado && faltando(estado.perfil).length > 0;
     linkConta.classList.toggle('pendente', incompleto);
-    linkConta.setAttribute('aria-label', incompleto ? 'Minha conta (cadastro incompleto)' : 'Minha conta');
+    const { papel } = estado.acesso;
+    seloPerfil.hidden = papel === 'integrante';
+    seloPerfil.textContent = PAPEIS[papel];
+    const detalhes = [!seloPerfil.hidden && `perfil ${PAPEIS[papel]}`, incompleto && 'cadastro incompleto'].filter(Boolean).join(', ');
+    linkConta.setAttribute('aria-label', detalhes ? `Minha conta (${detalhes})` : 'Minha conta');
 }
 
 async function iniciarAreaLogada() {
