@@ -457,6 +457,7 @@ function initMenu() {
         botao.setAttribute('aria-expanded', String(aberto));
         botao.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
         document.body.classList.toggle('travado', aberto);
+        if (aberto) precarregarEstudos();
         if (aberto && !reduzirMovimento) gsap.from('.nav .link', { y: 40, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'expo.out', clearProps: 'all' });
     };
     botao.addEventListener('click', () => definir(!nav.classList.contains('aberto')));
@@ -474,6 +475,36 @@ function initNavAtiva() {
         });
     }, { rootMargin: '-45% 0px -50% 0px' });
     secoes.forEach((s) => obs.observe(s));
+}
+
+// ============================================
+// Estudos: baixa a página antes do clique nos navegadores sem speculation rules (iPhone, Firefox)
+// ============================================
+let estudosPedido = false;
+async function precarregarEstudos() {
+    if (estudosPedido || HTMLScriptElement.supports?.('speculationrules')) return;
+    estudosPedido = true;
+    try {
+        const html = await (await fetch('/estudos/')).text();
+        const pagina = new DOMParser().parseFromString(html, 'text/html');
+        pagina.querySelectorAll('script[type="module"][src], link[rel="modulepreload"], link[rel="stylesheet"]').forEach((el) => {
+            const link = document.createElement('link');
+            const estilo = el.rel === 'stylesheet';
+            link.rel = estilo ? 'preload' : 'modulepreload';
+            if (estilo) link.as = 'style';
+            link.crossOrigin = '';
+            link.href = el.getAttribute('src') || el.getAttribute('href');
+            document.head.append(link);
+        });
+    } catch {
+        // é só um adiantamento: sem ele, a página carrega normalmente no clique
+    }
+}
+
+function initPrecarga() {
+    document.querySelectorAll('a[href^="/estudos/"]').forEach((a) =>
+        ['pointerenter', 'touchstart', 'focus'].forEach((e) => a.addEventListener(e, precarregarEstudos, { passive: true, once: true }))
+    );
 }
 
 // ============================================
@@ -509,5 +540,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initMenu();
     initNavAtiva();
     initContagem();
+    initPrecarga();
     initEaster();
 });

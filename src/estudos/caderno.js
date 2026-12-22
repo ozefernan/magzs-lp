@@ -2,6 +2,8 @@
 // Seções com texto bíblico, tópicos e frases; as marcáveis contam no progresso
 // e as perguntas/anotações ficam salvas na conta (estudos.anotacoes).
 
+import { buscarComMemoria, esquecer } from './memoria.js';
+
 let ctx;
 const salvando = new Map(); // campo -> timeout
 const falhas = new Set(); // slugs cujas anotações não carregaram
@@ -133,14 +135,23 @@ export async function telaCaderno(estudo, c) {
     if (!ctx.estado.anotacoes[estudo.slug]) await carregar(estudo.slug);
 }
 
+const buscarNotas = (slug, { api, estado }) =>
+    buscarComMemoria(`notas:${slug}`, () => api.carregarAnotacoes(estado.usuario.id, slug));
+
+/** Busca as anotações quando a pessoa encosta no link do caderno */
+export function precarregarCaderno(slug, c) {
+    if (!c.estado.anotacoes[slug]) buscarNotas(slug, c).catch(() => {});
+}
+
 async function carregar(slug) {
-    const { estado, api } = ctx;
+    const { estado } = ctx;
     const anotacoes = estado.anotacoes;
     falhas.delete(slug);
     atualizarCampos(slug);
     let notas;
     try {
-        notas = await api.carregarAnotacoes(estado.usuario.id, slug);
+        notas = await buscarNotas(slug, ctx);
+        esquecer(`notas:${slug}`); // daqui em diante vale o que está em estado.anotacoes
     } catch (erro) {
         console.error(erro);
     }
