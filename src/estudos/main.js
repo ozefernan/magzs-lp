@@ -16,6 +16,7 @@ import { limparMemoria } from './memoria.js';
 import { deslizar, iniciarRolagem, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
 import { calcularSequencia, semanaDe, MAX_RECUPERAR } from './sequencia.js';
 import { botaoLembrete, iniciarLembrete } from './lembrete.js';
+import { cardDevocional, telaDevocional } from './devocional.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
@@ -306,6 +307,7 @@ function telaPainel() {
         </section>
         ${estado.perfilCarregado ? convitePerfil(estado.perfil) : ''}
         ${ativo ? resumoHoje(ativo) + cardSequencia(ativo) : ''}
+        ${cardDevocional()}
         <section class="e-bloco">
             <h2 class="e-secao-titulo">Seus estudos</h2>
             <div class="grade e-estudos">
@@ -811,7 +813,7 @@ function alertaErro(erro) {
     setTimeout(() => aviso.remove(), 5000);
 }
 
-// o que o caderno, o perfil e o admin usam daqui (evita dependência circular de estado)
+// o que o caderno, o devocional, o perfil e o admin usam daqui (evita dependência circular de estado)
 const ctx = {
     estado, app, esc, api, alternar, concluidos, voltar, alertaErro,
     mensagemErro, carregandoBotao, pararBotao, setCarregando, atualizarConta,
@@ -831,9 +833,10 @@ function desenharTela() {
     const estudo = slug && buscarEstudo(slug);
     document.body.dataset.temporada = estudo?.temporada || '';
     if (!estudo?.temporada) delete document.body.dataset.temporada;
-    // no cadastro e na administração o botão só atrapalharia
-    botaoFeedback.hidden = ['perfil', 'admin', 'feedbacks'].includes(slug);
+    // no cadastro, na agenda e na administração o botão só atrapalharia
+    botaoFeedback.hidden = ['perfil', 'devocional', 'admin', 'feedbacks'].includes(slug);
     if (slug === 'perfil') telaPerfil(ctx);
+    else if (slug === 'devocional') return telaDevocional(ctx);
     else if (slug === 'admin' && estado.admin) return telaAdmin(ctx);
     else if (slug === 'feedbacks' && estado.admin) return telaFeedbacks(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
