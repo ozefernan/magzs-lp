@@ -89,9 +89,10 @@ body.estudos { min-height: 100vh; }
 .e-passos b { color: #fff; }
 .e-passos small { font-family: var(--rotulo); font-size: 11px; letter-spacing: .08em; color: var(--fraco); }
 .e-letra { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--luz-1) 18%, transparent); border: 1px solid color-mix(in srgb, var(--luz-1) 50%, transparent); font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 18px; color: #fff; }
-.e-discipulado { border-top: 1px solid var(--linha2); padding-top: 12px; color: var(--sub); }
-.e-discipulado summary { cursor: pointer; font-weight: 600; color: #fff; }
-.e-discipulado ol { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.e-discipulado { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--linha2); padding-top: 16px; margin-top: 4px; }
+.e-discipulado ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.e-discipulado li { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--luz-1) 8%, transparent); border: 1px solid var(--linha2); color: var(--sub); line-height: 1.45; font-size: 15px; }
+.e-discipulado b { color: #fff; }
 
 /* lista de dias por mês */
 .e-dias { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
@@ -141,7 +142,6 @@ body.estudos { min-height: 100vh; }
 .e-esqueleto div i { height: 260px; border-radius: 20px; }
 @keyframes e-pulsa { to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .e-esqueleto i { animation: none; } }
-.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* troca de tela (src/estudos/transicao.js): a antiga some rápido e a nova entra do lado
    para onde a pessoa foi. O topo e o botão de feedback ficam parados. Os nomes só existem
@@ -463,3 +463,29 @@ body.estudos { min-height: 100vh; }
 .f-quem { font-size: 14px; color: var(--fraco); }
 .f-quem b { color: var(--sub); }
 @media (max-width: 560px) { .a-abas a { font-size: 14px; padding: 0 6px; } }
+
+/* "Como funciona": passos com a mesma altura */
+.estudos .grade.tiles { align-items: stretch; }
+
+/* sequência de dias e lembrete */
+.e-so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.e-seq { gap: 16px; }
+.e-seq b { color: #fff; }
+.e-seq-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.e-seq .e-seq-num { display: flex; align-items: baseline; gap: 10px; margin: 0; color: #fff; font-weight: 600; font-size: 18px; line-height: 1; }
+.e-seq-num strong { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 52px; line-height: .9; letter-spacing: -.03em; color: var(--acento); }
+.e-seq-semana { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; }
+.e-seq-semana li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--rotulo); font-size: 11px; color: var(--fraco); }
+.e-seq-semana i { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--linha); background: rgba(9, 9, 11, .6); }
+.e-seq-semana .perdido i { border-style: dashed; border-color: var(--fraco); }
+.e-seq-semana .hoje { color: #fff; }
+.e-seq-semana .hoje i { border-color: var(--luz-1); box-shadow: 0 0 0 2px color-mix(in srgb, var(--luz-1) 35%, transparent); }
+.e-seq-semana .lido i { background: var(--acento); border-color: var(--acento); }
+.e-seq-semana .lido i::after { content: ""; position: absolute; left: 7px; top: 7px; width: 10px; height: 5px; border-left: 2.5px solid var(--bg); border-bottom: 2.5px solid var(--bg); transform: rotate(-45deg); }
+.e-pos-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.l-corpo { color: var(--sub); line-height: 1.5; }
+.l-corpo .f-topo { color: #fff; }
+.l-corpo input[type=time] { appearance: none; -webkit-appearance: none; width: 100%; min-height: 54px; color-scheme: dark; }
+.l-corpo input[type=time]::-webkit-date-and-time-value { text-align: left; }
+.l-corpo .btn[aria-disabled] { opacity: .5; pointer-events: none; }
+@media (max-width: 560px) { .e-seq .btn, .e-pos-barra .btn { width: 100%; } .e-seq-semana { width: 100%; justify-content: space-between; } }
