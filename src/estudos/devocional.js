@@ -3,6 +3,7 @@
 import {
     agendaPadrao, buscaDaAgenda, eventoDevocional, horarios, lerAgenda, MAX_MOMENTOS, MAX_NOME, MINUTOS, problemaDaAgenda, totalMinutos,
 } from './devocional-evento.js';
+import { apontarCalendario, botoesCalendario, ehApple } from './calendario.js';
 import { linkGoogle } from './lembrete-evento.js';
 
 const SLUG = 'devocional';
@@ -97,9 +98,6 @@ function salvar(ctx, agenda, avisar) {
 
 function desenhar(ctx, agenda) {
     const { app, esc, voltar } = ctx;
-    const ehApple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
-    const apple = `<a class="btn ${ehApple ? '' : 'borda'} cheio" id="devocionalApple">Calendário do iPhone ou Mac</a>`;
-    const google = `<a class="btn ${ehApple ? 'borda' : ''} cheio" id="devocionalGoogle" target="_blank" rel="noopener">Google Agenda</a>`;
 
     app.innerHTML = `
         ${voltar()}
@@ -136,9 +134,9 @@ function desenhar(ctx, agenda) {
                     </div>
                 </div>
                 <p class="d-resumo" role="status"></p>
-                ${ehApple ? apple + google : google + apple}
+                <div class="k-botoes">${botoesCalendario()}</div>
                 <p class="e-situacao" id="devocionalSalvo" role="status"></p>
-                <p class="f-nota">Os momentos vão na descrição do evento. No Google Agenda, confira a repetição e o aviso antes de salvar.</p>
+                <p class="f-nota">Os momentos vão na descrição do evento.${ehApple() ? '' : ' No Google Agenda, confira a repetição e o aviso antes de salvar.'}</p>
                 <p class="f-nota">Mudou a agenda? Apague o evento antigo no calendário e adicione de novo.</p>
             </section>
         </div>`;
@@ -146,7 +144,6 @@ function desenhar(ctx, agenda) {
     const lista = app.querySelector('.d-lista');
     const resumo = app.querySelector('.d-resumo');
     const salvo = app.querySelector('#devocionalSalvo');
-    const links = { apple: app.querySelector('#devocionalApple'), google: app.querySelector('#devocionalGoogle') };
     const avisar = (texto) => { salvo.textContent = texto; };
 
     const desenharLista = () => {
@@ -177,13 +174,7 @@ function desenhar(ctx, agenda) {
         const problema = problemaDaAgenda(agenda);
         resumo.innerHTML = problema ? esc(problema) : `<b>${total}</b> a partir das <b>${agenda.hora}</b>, ${quando(agenda.dias)}.`;
         const ev = eventoDevocional(agenda);
-        for (const a of Object.values(links)) {
-            a.toggleAttribute('aria-disabled', !ev);
-            if (!ev) a.removeAttribute('href');
-        }
-        if (!ev) return;
-        links.apple.href = `/api/devocional?${buscaDaAgenda(agenda)}`;
-        links.google.href = linkGoogle(ev);
+        apontarCalendario(app, ev && { ics: `/api/devocional?${buscaDaAgenda(agenda)}`, google: linkGoogle(ev) });
     };
     const mudou = () => {
         atualizar();

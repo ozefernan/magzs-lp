@@ -1,8 +1,8 @@
 // Janela "Me lembrar todo dia": a pessoa escolhe a hora e adiciona ao calendário dela.
+import { apontarCalendario, botoesCalendario, ehApple } from './calendario.js';
 import { eventoLembrete, linkGoogle } from './lembrete-evento.js';
 
 const HORA_PADRAO = '07:00';
-const ehApple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
 
 /** Botão que abre a janela; some quando o plano já acabou */
 export const botaoLembrete = (estudo, classe = '') =>
@@ -17,25 +17,17 @@ export const botaoLembrete = (estudo, classe = '') =>
 export function iniciarLembrete() {
     const janela = document.getElementById('janelaLembrete');
     const hora = janela.querySelector('input');
-    const apple = janela.querySelector('#lembreteApple');
-    const google = janela.querySelector('#lembreteGoogle');
     let estudo = null;
 
-    // o calendário do próprio aparelho vem primeiro
-    const [principal, outro] = ehApple ? [apple, google] : [google, apple];
-    principal.classList.remove('borda');
-    principal.after(outro);
+    janela.querySelector('#lembreteBotoes').innerHTML = botoesCalendario();
+    janela.querySelector('#notaGoogle').hidden = ehApple();
 
     const atualizar = () => {
         const ev = eventoLembrete(estudo, hora.value);
-        for (const a of [apple, google]) a.toggleAttribute('aria-disabled', !ev);
-        if (!ev) {
-            apple.removeAttribute('href');
-            google.removeAttribute('href');
-            return;
-        }
-        apple.href = `/api/lembrete?${new URLSearchParams({ estudo: estudo.slug, hora: hora.value })}`;
-        google.href = linkGoogle(ev);
+        apontarCalendario(janela, ev && {
+            ics: `/api/lembrete?${new URLSearchParams({ estudo: estudo.slug, hora: hora.value })}`,
+            google: linkGoogle(ev),
+        });
     };
 
     hora.addEventListener('input', atualizar);
