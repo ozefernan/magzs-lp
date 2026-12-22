@@ -12,6 +12,8 @@ import { telaCaderno, cardCaderno } from './caderno.js';
 import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
 import { telaAdmin, abasAdmin } from './admin.js';
 import { iniciarFeedback, telaFeedbacks } from './feedback.js';
+import { calcularSequencia, semanaDe, MAX_RECUPERAR } from './sequencia.js';
+import { botaoLembrete, iniciarLembrete } from './lembrete.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
@@ -96,19 +98,8 @@ function diaDeHoje(estudo) {
     return Math.min(n, total);
 }
 
-/** Dias seguidos lidos até hoje (ou até ontem, se hoje ainda não leu) */
-function sequencia(estudo) {
-    const feitos = concluidos(estudo.slug);
-    let n = diaDeHoje(estudo);
-    if (n < 1) return 0;
-    if (!feitos.has(String(n))) n -= 1;
-    let total = 0;
-    while (n >= 1 && feitos.has(String(n))) {
-        total += 1;
-        n -= 1;
-    }
-    return total;
-}
+const sequencia = (estudo) => calcularSequencia(concluidos(estudo.slug), diaDeHoje(estudo));
+const contarDias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
 function proximoPendente(estudo) {
     const feitos = concluidos(estudo.slug);
@@ -305,7 +296,7 @@ function telaPainel() {
             <p class="lead">${saudacao(ativo)}</p>
         </section>
         ${estado.perfilCarregado ? convitePerfil(estado.perfil) : ''}
-        ${ativo ? resumoHoje(ativo) : ''}
+        ${ativo ? resumoHoje(ativo) + cardSequencia(ativo) : ''}
         <section class="e-bloco">
             <h2 class="e-secao-titulo">Seus estudos</h2>
             <div class="grade e-estudos">
@@ -320,6 +311,7 @@ function telaPainel() {
             await alternar(ativo, el.dataset.marcar, true, telaPainel);
         })
     );
+    ligarLembrete(ativo);
 }
 
 // estudos que ainda vão chegar (aparecem no painel como "Em breve")
@@ -358,7 +350,6 @@ function resumoHoje(estudo) {
     const leuHoje = !naoComecou && feitos.has(String(hoje));
     const destaque = naoComecou || leuHoje ? proximoPendente(estudo) : estudo.dias[hoje - 1];
     const data = destaque && dataDoDia(estudo, destaque.dia);
-    const seq = sequencia(estudo);
     const pct = percentual(estudo);
     const atrasados = hoje ? estudo.dias.filter((d) => d.dia < hoje && !feitos.has(String(d.dia))).length : 0;
     let rotulo = 'Leitura de hoje';
@@ -389,14 +380,66 @@ function resumoHoje(estudo) {
                 </div>
                 <div class="e-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
                 <div class="e-numeros dois">
-                    <div class="hora"><small class="l">Sequência</small><strong>${seq} ${seq === 1 ? 'dia' : 'dias'}</strong></div>
+                    <div class="hora"><small class="l">${naoComecou ? 'Começa em' : 'Hoje'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : `Dia ${hoje}`}</strong></div>
                     <div class="hora"><small>Lidos</small><strong>${feitos.size}/${total}</strong></div>
-                    <div class="hora"><small>${naoComecou ? 'Começa em' : 'Atrasados'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : atrasados}</strong></div>
+                    <div class="hora"><small>Atrasados</small><strong>${atrasados}</strong></div>
                     <div class="hora"><small>Faltam</small><strong>${total - feitos.size}</strong></div>
                 </div>
                 ${estudo.versiculo ? `<p class="e-mini-versiculo">“${esc(estudo.versiculo.texto)}” <b>${esc(estudo.versiculo.referencia)}</b></p>` : ''}
             </div>
         </section>`;
+}
+
+/** Sequência de dias, a semana em bolinhas e um convite leve para recuperar o que faltou */
+function cardSequencia(estudo) {
+    const hoje = diaDeHoje(estudo);
+    const feitos = concluidos(estudo.slug);
+    const seq = sequencia(estudo);
+    const semana = semanaDe(hoje)
+        .filter((n) => n <= totalItens(estudo))
+        .map((n) => {
+            const lido = feitos.has(String(n));
+            const data = dataDoDia(estudo, n);
+            const cls = [lido && 'lido', n === hoje && 'hoje', !lido && n < hoje && 'perdido'].filter(Boolean).join(' ');
+            const situacao = lido ? 'lido' : n < hoje ? 'não lido' : n === hoje ? 'hoje, ainda não lido' : 'ainda não chegou';
+            return `
+                    <li class="${cls}">
+                        <span aria-hidden="true">${data ? SEMANA[data.getDay()] : n}</span><i aria-hidden="true"></i>
+                        <span class="e-so-leitor">Dia ${n}: ${situacao}</span>
+                    </li>`;
+        })
+        .join('');
+    const recuperar = seq.faltam.length > 0 && seq.faltam.length <= MAX_RECUPERAR ? estudo.dias[seq.faltam[0] - 1] : null;
+    return `
+        <section class="card e-seq" aria-label="Sua sequência">
+            <div class="e-seq-topo">
+                <p class="e-seq-num"><strong>${seq.dias}</strong> <span>${seq.dias === 1 ? 'dia seguido' : 'dias seguidos'}</span></p>
+                <ul class="e-seq-semana">${semana}
+                </ul>
+            </div>
+            <p>${textoSequencia(estudo, hoje, seq, recuperar)}</p>
+            <div class="acoes">
+                ${recuperar ? `<button class="btn" type="button" data-marcar="${recuperar.dia}">Já li ${leituras(recuperar)}</button>` : ''}
+                ${botaoLembrete(estudo)}
+            </div>
+        </section>`;
+}
+
+function textoSequencia(estudo, hoje, seq, recuperar) {
+    if (hoje === 0) return `Sua sequência começa em ${rotuloData(paraData(estudo.inicio))}. Deixe o lembrete pronto para não esquecer.`;
+    const n = seq.faltam.length;
+    if (recuperar) {
+        const falta = n === 1 ? 'Ficou 1 leitura para trás' : `Ficaram ${n} leituras para trás`;
+        const ganho = seq.antes ? `voltar a ${contarDias(seq.recuperada)} seguidos` : 'ficar em dia';
+        return `${falta}. ${n === 1 ? 'Leia' : 'Comece por'} <b>${leituras(recuperar)}</b> (dia ${recuperar.dia}) para ${ganho}.`;
+    }
+    if (n) return 'Sem peso: siga pela leitura de hoje. As que ficaram para trás continuam no calendário do plano.';
+    if (seq.leuHoje) return 'Leitura de hoje feita. Amanhã tem mais!';
+    return seq.dias ? `Leia hoje para chegar a ${contarDias(seq.dias + 1)} seguidos.` : 'Leia hoje para começar sua sequência.';
+}
+
+function ligarLembrete(estudo) {
+    app.querySelectorAll('[data-lembrete]').forEach((el) => el.addEventListener('click', () => lembrete.abrir(estudo)));
 }
 
 function cardEstudo(estudo) {
@@ -462,7 +505,7 @@ function telaEstudo(estudo) {
     const feitos = concluidos(estudo.slug);
     const pct = percentual(estudo);
     const atrasados = hoje ? estudo.dias.filter((d) => d.dia < hoje && !feitos.has(String(d.dia))).length : 0;
-    const seq = sequencia(estudo);
+    const seq = sequencia(estudo).dias;
     const naoComecou = hoje === 0;
     const destaque = naoComecou
         ? proximoPendente(estudo)
@@ -490,11 +533,14 @@ function telaEstudo(estudo) {
         <section class="e-numeros" aria-label="Resumo">
             <div class="hora"><small class="l">${naoComecou ? 'Começa em' : 'Hoje'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : `Dia ${hoje}`}</strong></div>
             <div class="hora"><small>Lidos</small><strong>${feitos.size}</strong></div>
-            <div class="hora"><small>Sequência</small><strong>${seq} ${seq === 1 ? 'dia' : 'dias'}</strong></div>
+            <div class="hora"><small>Sequência</small><strong>${contarDias(seq)}</strong></div>
             <div class="hora"><small>Atrasados</small><strong>${atrasados}</strong></div>
         </section>
         <div class="e-barra larga" role="progressbar" aria-label="Progresso do plano" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
-        <p class="e-situacao">${pct}% do plano concluído</p>
+        <div class="e-pos-barra">
+            <p class="e-situacao">${pct}% do plano concluído</p>
+            ${botaoLembrete(estudo, 'pequeno')}
+        </div>
 
         ${estudo.inicio ? '' : `<div class="e-colunas">
             ${destaque ? `
@@ -533,6 +579,7 @@ function telaEstudo(estudo) {
     app.querySelectorAll('[data-marcar]').forEach((el) =>
         el.addEventListener('click', () => alternar(estudo, el.dataset.marcar, true))
     );
+    ligarLembrete(estudo);
     app.querySelectorAll('.e-dia-linha input[type=checkbox]').forEach((el) =>
         el.addEventListener('change', () => alternar(estudo, el.value, el.checked))
     );
@@ -760,6 +807,7 @@ const ctx = {
 };
 
 const feedback = iniciarFeedback(ctx);
+const lembrete = iniciarLembrete();
 
 // ---------- Roteamento ----------
 
@@ -813,6 +861,7 @@ document.getElementById('botaoSair').addEventListener('click', async () => {
     delete document.body.dataset.temporada;
     botaoFeedback.hidden = true;
     feedback.limpar();
+    lembrete.fechar();
     history.replaceState(null, '', '/estudos/');
     telaLogin();
 });
