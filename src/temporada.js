@@ -14,6 +14,8 @@ const TEMPORADAS = [
     {
         id: 'semear', t: 'T1', meses: [1, 6], estacao: 'Plantio', verbo: 'semear', periodo: 'Janeiro a junho',
         cores: { l1: '#8b3dff', l2: '#4b1fd1', l3: '#c27bff', destaque: '#d4ff3d', folha: '#d4ff3d' },
+        // cores do site inteiro nessa temporada (null = base violeta)
+        site: null,
         texto: 'O começo do ano é tempo de plantar. Volta às aulas, gente nova chegando e um monte de sementes pra cuidar: amizades, constância nos encontros e tempo com Deus.',
         itens: [['Foco', 'Chegar junto, receber quem é novo e firmar o compromisso com o MAG.'], ['Na prática', 'Encontros no 1º e 3º sábado, GCEM nas semanas do meio.']],
         versiculo: ['“Semeie a sua semente pela manhã, e à tarde não descanse as mãos.”', 'Eclesiastes 11:6'],
@@ -21,6 +23,7 @@ const TEMPORADAS = [
     {
         id: 'inverno', t: 'T2', meses: [7, 7], estacao: 'Inverno', verbo: 'esperar', periodo: 'Julho',
         cores: { l1: '#3d8bff', l2: '#1f3fd1', l3: '#9fdcff', destaque: '#a9d8ff', folha: '#a9d8ff' },
+        site: { 'luz-1': '#3d8bff', 'luz-2': '#1f3fd1', 'luz-3': '#9fdcff', destaque: '#a9d8ff', botao: '#3d8bff', 'no-botao': '#ffffff', foco: '#a9d8ff', acento: '#e8f6ff', 'fundo-hub': '#06142e' },
         texto: 'Julho é pausa. Férias, frio e tempo pra ficar perto: intensivos, missões e a fogueira com a galera. A raiz cresce quando ninguém está vendo.',
         itens: [['Foco', 'Descansar, se aprofundar e servir nas férias.'], ['Na prática', 'Programações especiais de férias, avisadas no Instagram.']],
         versiculo: ['“Aquele que habita no abrigo do Altíssimo descansará à sombra do Todo-poderoso.”', 'Salmos 91:1'],
@@ -28,6 +31,7 @@ const TEMPORADAS = [
     {
         id: 'colher', t: 'T3', meses: [8, 12], estacao: 'Colheita', verbo: 'colher', periodo: 'Agosto a dezembro',
         cores: { l1: '#ff7a1a', l2: '#c9361a', l3: '#ffc45c', destaque: '#ffc07a', folha: '#ffb35c' },
+        site: { 'luz-1': '#ff7a1a', 'luz-2': '#c9361a', 'luz-3': '#ffc45c', destaque: '#ffc07a', botao: '#ff7a1a', 'no-botao': '#09090b', foco: '#ffc45c', acento: '#ffe08a', 'fundo-hub': '#2a0f06' },
         texto: 'O fim do ano é tempo de ver o fruto do que foi plantado. Tudo caminha para o Acamp, onde a gente celebra a colheita juntos.',
         itens: [['Foco', 'Dar fruto, levar alguém junto e se preparar pro Acamp.'], ['Na prática', 'Rumo ao Acamp do MAG, em dezembro.']],
         versiculo: ['“Não nos cansemos de fazer o bem, pois no tempo próprio colheremos, se não desanimarmos.”', 'Gálatas 6:9'],
@@ -176,6 +180,11 @@ export function initTemporada() {
     const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fino = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+    // O site inteiro veste as cores da temporada vigente (ou da pedida em ?temporada).
+    // T1 e o "em breve" usam a base violeta.
+    if (t.site && !emBreve) {
+        for (const [nome, cor] of Object.entries(t.site)) raiz.style.setProperty(`--${nome}`, cor);
+    }
     const vars = `--t-l1:${t.cores.l1};--t-l2:${t.cores.l2};--t-l3:${t.cores.l3};--t-destaque:${t.cores.destaque};--t-folha:${t.cores.folha}`;
 
     const aba = document.createElement('button');
