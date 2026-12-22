@@ -10,7 +10,7 @@ import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno } from './caderno.js';
 import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
-import { telaAdmin, cardAdmin } from './admin.js';
+import { telaAdmin, abasAdmin } from './admin.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
@@ -296,6 +296,7 @@ function telaPainel() {
     const primeiroNome = (estado.usuario?.name || '').split(' ')[0];
     const ativo = estudos.find((e) => e.tipo === 'plano-leitura' && totalItens(e) > 0);
     app.innerHTML = `
+        ${estado.admin ? abasAdmin('Meus estudos') : ''}
         <section class="e-topo-pagina col">
             <span class="tag">Meus estudos</span>
             <h1 class="titulo">Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}</h1>
@@ -312,7 +313,6 @@ function telaPainel() {
                 ${EM_BREVE.map(cardEmBreve).join('')}
             </div>
         </section>
-        ${estado.admin ? cardAdmin() : ''}
         <section class="e-bloco">
             <h2 class="e-secao-titulo">Como funciona</h2>
             <div class="grade tiles">
