@@ -704,13 +704,9 @@ html:has(.estudos) { scroll-padding-top: 96px; }
   .i-caderno .e-capa img { height: 118px; }
   .i-mag { min-height: 210px; }
   .i-mag::before { font-size: 72px; }
-  /* a sequência e o versículo viram um card só, no violeta */
-  .i-seq { padding: 24px 24px 20px; border: 0; background: var(--luz-1); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .i-seq:has(+ .i-versiculo) { margin-bottom: -15px; border-radius: 20px 20px 0 0; }
-  .i-seq + .i-versiculo { padding: 20px 24px 24px; border-radius: 0 0 20px 20px; }
-  .i-seq + .i-versiculo::before { content: ""; display: block; height: 1px; margin-bottom: 20px; background: rgba(255, 255, 255, .28); }
-  .i-seq p, .i-seq .e-seq-semana li { color: #fff; }
-  .i-seq .btn { background: #fff; border-color: #fff; color: var(--bg); }
-  .i-seq .e-seq-semana li:not(.lido) i { background: rgba(9, 9, 11, .28); border-color: rgba(255, 255, 255, .5); }
-  .i-seq .e-seq-semana .hoje i { border-color: #fff; box-shadow: none; }
+  /* a leitura do dia e a sequência viram um card só */
+  .i-leitura:has(+ .i-seq) { border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: none; }
+  .i-leitura + .i-seq { margin-top: -15px; padding: 0 22px 22px; border-color: color-mix(in srgb, var(--luz-1) 70%, transparent); border-top: 0; border-radius: 0 0 20px 20px; box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--luz-1) 60%, transparent); }
+  .i-leitura + .i-seq::before { content: ""; height: 1px; background: var(--linha); }
+  .i-versiculo { padding: 24px; }
 }

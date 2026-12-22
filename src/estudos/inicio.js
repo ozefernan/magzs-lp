@@ -24,13 +24,13 @@ export function telaInicio(estudos, ctx) {
         ${estado.perfilCarregado ? convitePerfil(estado.perfil) : ''}
         <div class="i-grade">
             ${plano ? leitura(plano, ctx) + sequencia(plano, ctx) : ''}
+            ${caderno ? cartaoCaderno(caderno, ctx) : ''}
+            ${cartaoMag()}
             ${plano?.versiculo ? `
             <blockquote class="e-versiculo i-versiculo">
                 <p>“${esc(plano.versiculo.texto)}”</p>
                 <cite>${esc(plano.versiculo.referencia)}</cite>
             </blockquote>` : ''}
-            ${caderno ? cartaoCaderno(caderno, ctx) : ''}
-            ${cartaoMag()}
         </div>`;
     app.querySelectorAll('[data-marcar]').forEach((el) =>
         el.addEventListener('click', () => alternar(plano, el.dataset.marcar, true, () => telaInicio(estudos, ctx)))
