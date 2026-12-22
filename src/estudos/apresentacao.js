@@ -6,7 +6,7 @@ import { SECOES } from './navegacao.js';
 const PASSOS = [
     ['inicio', 'Comece pelo Início', 'Aqui ficam a leitura de hoje, seus dias seguidos e o próximo MAG. Leu? Toque em “Marcar como lido”.'],
     ['estudos', 'Tudo para estudar', 'Os planos de leitura, como o 365 Dias com Jesus, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.'],
-    ['estudos', 'Seu tempo com Deus', 'Em Estudos você também monta seu devocional com louvor, leitura e oração, e coloque no seu calendário.'],
+    ['devocionais', 'Seu tempo com Deus', 'Monte seu devocional com louvor, leitura e oração, e coloque no seu calendário.'],
     ['lideranca', 'Para quem lidera', 'As telas que o seu perfil pode abrir, como a lista de integrantes, ficam reunidas aqui.'],
 ];
 
@@ -32,7 +32,7 @@ export function iniciarApresentacao() {
         const [secao, nome, frase] = passos[atual];
         arte.innerHTML = `
             <span class="n-icone">${icone(secao, 76)}</span>
-            <span class="n-barra">${[...new Set(passos.map(([s]) => s))].map((s) => `
+            <span class="n-barra">${passos.map(([s]) => `
                 <span class="${s === secao ? 'ativo' : ''}">${icone(s, 20)}${SECOES[s].nome}</span>`).join('')}
             </span>`;
         rotulo.textContent = `Conheça o MAG Hub · ${atual + 1} de ${passos.length}`;

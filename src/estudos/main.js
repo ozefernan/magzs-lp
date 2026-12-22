@@ -24,7 +24,7 @@ import { botaoLembrete, iniciarLembrete } from './lembrete.js';
 import { telaDevocional } from './devocional.js';
 import { telaInicio } from './inicio.js';
 import { iniciarApresentacao } from './apresentacao.js';
-import { apagarNavegacao, atualizarNavegacao, ordemDaTela, voltarPara } from './navegacao.js';
+import { apagarNavegacao, atualizarNavegacao, ordemDaTela, SECOES, voltarPara } from './navegacao.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
@@ -323,43 +323,63 @@ function telaNovaSenha(token) {
 
 // ---------- Telas: área logada ----------
 
-// o que ainda vai chegar em Estudos
-const EM_BREVE = [
+// o que ainda vai chegar em cada tela
+const ESTUDOS_EM_BREVE = [
     { rot: 'Cursos', titulo: 'Cursos do MAG', texto: 'Aulas em sequência, para fazer no seu ritmo.' },
     { rot: 'Série de estudos', titulo: 'Estudos dos GCEMs', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
-    { rot: 'Textos', titulo: 'Devocionais do MAG', texto: 'Textos curtos para os dias especiais, como o Acampamento.' },
+];
+const DEVOCIONAL_EM_BREVE = [
+    { titulo: 'Palavra do dia', texto: 'Um versículo para começar bem.', icone: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>' },
+    { titulo: 'Vídeos', texto: 'Mensagens curtas para assistir.', icone: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>' },
+    { titulo: 'Palavras rápidas', texto: 'Uma reflexão em poucos minutos.', icone: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12zM9 10h8M9 14h5"/>' },
+    { titulo: 'Desafios', texto: 'Para viver a Palavra na prática.', icone: '<path d="M5 22V3h13l-3 5 3 5H5"/>' },
 ];
 
-/** Tudo o que é para estudar: o que se faz todo dia (planos e devocional), os cadernos e o que vem por aí */
+/** Tudo o que é para estudar: planos de leitura, cadernos e o que vem por aí */
 function telaEstudos() {
-    const cadernos = estudos.filter((e) => e.tipo === 'caderno');
-    const planos = estudos.filter((e) => e.tipo !== 'caderno');
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Estudos</span>
             <h1 class="titulo">Meus <span class="o">estudos</span></h1>
-            <p class="lead">Seu plano de leitura, seu devocional e os cadernos do MAG.</p>
+            <p class="lead">Planos de leitura e cadernos do MAG.</p>
         </section>
         <div class="grade e-estudos">
-            ${planos.map(cardEstudo).join('')}
-            ${cardDevocional()}
-            ${cadernos.map((e) => cardCaderno(e, ctx)).join('')}
+            ${estudos.map((e) => (e.tipo === 'caderno' ? cardCaderno(e, ctx) : cardEstudo(e))).join('')}
         </div>
-        <div class="grade e-embreve">${EM_BREVE.map(cardEmBreve).join('')}</div>`;
+        <div class="grade e-embreve">${ESTUDOS_EM_BREVE.map(cardEmBreve).join('')}</div>`;
 }
 
-function cardDevocional() {
-    return `
-        <a class="card e-estudo" href="#/devocional">
-            <div class="e-capa e-capa-plano" aria-hidden="true">
-                <svg class="e-capa-icone" width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/></svg>
+/** O tempo com Deus de cada dia: a agenda e, em breve, os conteúdos do MAG */
+function telaDevocionais() {
+    app.innerHTML = `
+        <section class="e-topo-pagina col">
+            <span class="tag">Devocional</span>
+            <h1 class="titulo">Seu <span class="o">devocional</span></h1>
+            <p class="lead">Monte seu tempo com Deus. Logo chegam vídeos, palavras e desafios do MAG.</p>
+        </section>
+        <a class="card destaque e-estudo dv-agenda" href="#/devocional">
+            <span class="e-capa e-capa-plano" aria-hidden="true">
+                <svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${SECOES.devocionais.icone}</svg>
                 <span class="e-capa-txt">tempo com<br><b>Deus</b></span>
-            </div>
-            <span class="rot">Devocional</span>
-            <h2 class="grande">Meu devocional</h2>
-            <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
-            <span class="mais">Montar agenda →</span>
-        </a>`;
+            </span>
+            <span class="dv-agenda-txt">
+                <span class="rot">Agenda</span>
+                <h2 class="grande">Monte seu devocional</h2>
+                <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
+                <span class="mais">Montar agenda →</span>
+            </span>
+        </a>
+        <section class="dv-embreve" aria-labelledby="tituloEmBreve">
+            <h2 class="e-secao-titulo" id="tituloEmBreve">Em breve por aqui</h2>
+            <ul>
+                ${DEVOCIONAL_EM_BREVE.map((e) => `
+                <li class="card tracejado">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${e.icone}</svg>
+                    <h3 class="grande">${esc(e.titulo)}</h3>
+                    <p>${esc(e.texto)}</p>
+                </li>`).join('')}
+            </ul>
+        </section>`;
 }
 
 function cardEmBreve(e) {
@@ -775,7 +795,8 @@ function desenharTela() {
     else if (telaLideranca(slug)) return telaLideranca(slug).tela(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
-    else if (['estudos', 'devocionais'].includes(slug)) telaEstudos(); // devocionais: endereço antigo
+    else if (slug === 'estudos') telaEstudos();
+    else if (slug === 'devocionais') telaDevocionais();
     else if (slug === 'lideranca' && abasLiberadas(estado.acesso).length) telaOpcoes(ctx);
     else telaInicio(estudos, ctx);
 }

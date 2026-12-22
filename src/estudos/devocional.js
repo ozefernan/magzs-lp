@@ -39,7 +39,7 @@ export async function telaDevocional(ctx) {
     const { app, estado, api, voltar, setCarregando } = ctx;
     const { anotacoes, usuario } = estado;
     if (!anotacoes[SLUG]) {
-        setCarregando(voltar('estudos'));
+        setCarregando(voltar('devocionais'));
         let notas;
         try {
             notas = await api.carregarAnotacoes(usuario.id, SLUG);
@@ -53,7 +53,7 @@ export async function telaDevocional(ctx) {
         if (location.hash !== `#/${SLUG}`) return;
         if (!anotacoes[SLUG]) {
             // não abre com a agenda padrão: mexer nela salvaria por cima da que está na conta
-            app.innerHTML = `${voltar('estudos')}
+            app.innerHTML = `${voltar('devocionais')}
                 <p class="e-aviso erro" role="alert">Não foi possível carregar sua agenda.</p>
                 <div class="acoes"><button class="btn" type="button" id="recarregar">Tentar de novo</button></div>`;
             app.querySelector('#recarregar').addEventListener('click', () => telaDevocional(ctx));
@@ -95,7 +95,7 @@ function desenhar(ctx, agenda) {
     const { app, esc, voltar } = ctx;
 
     app.innerHTML = `
-        ${voltar('estudos')}
+        ${voltar('devocionais')}
         <section class="e-topo-pagina col">
             <span class="tag">Agenda</span>
             <h1 class="titulo">Meu <span class="o">devocional</span></h1>

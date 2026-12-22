@@ -379,7 +379,6 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 .e-capa-num { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 92px; line-height: .8; letter-spacing: -.04em; color: #fff; }
 .e-capa-txt { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 18px; line-height: 1.05; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
 .e-capa-txt b { color: var(--acento); }
-.e-capa-icone { flex: none; color: #fff; }
 .e-capa-ano { position: absolute; right: 16px; bottom: 12px; font-family: var(--rotulo); font-size: 11px; letter-spacing: .14em; color: rgba(255, 255, 255, .8); }
 .e-capa-arte { display: grid; place-items: center; background: radial-gradient(90% 120% at 80% 10%, color-mix(in srgb, var(--luz-1) 70%, transparent), transparent 60%), radial-gradient(80% 120% at 10% 100%, color-mix(in srgb, var(--luz-2) 55%, transparent), transparent 60%), #120d0b; }
 .e-capa-arte img { height: 132px; width: auto; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .5)); }
@@ -738,3 +737,24 @@ h1[tabindex="-1"]:focus { outline: none; }
   .n-barra > span { font-size: 10px; }
   .i-leitura .acoes { flex-wrap: wrap; }
 }
+
+/* ---------- Devocional ---------- */
+.dv-agenda { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+.dv-agenda .e-capa { height: auto; min-height: 220px; margin: 0; padding: 0 28px; border-radius: 0; color: #fff; }
+.dv-agenda .e-capa svg { flex: none; }
+.dv-agenda-txt { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 28px; }
+.dv-embreve { margin-top: 40px; }
+.dv-embreve ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 18px 0 0; padding: 0; list-style: none; }
+.dv-embreve .card { gap: 8px; padding: 20px; }
+.dv-embreve svg { color: var(--destaque); }
+.dv-embreve .grande { margin: 4px 0 0; font-size: 18px; }
+.dv-embreve p { font-size: 15px; line-height: 1.4; }
+@media (max-width: 960px) { .dv-embreve ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@media (max-width: 700px) {
+  .dv-agenda { display: flex; flex-direction: column; }
+  .dv-agenda .e-capa { width: 100%; min-height: 130px; }
+  .dv-agenda-txt { padding: 22px; }
+  .dv-embreve { margin-top: 30px; }
+  .dv-embreve .card { padding: 16px; }
+}
+@media (max-width: 380px) { .dv-embreve .grande { font-size: 16px; } }
