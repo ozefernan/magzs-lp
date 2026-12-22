@@ -889,8 +889,23 @@ async function iniciarAreaLogada() {
     trocarTela(desenharTela, { y: rolagemInicial() });
 }
 
+/** Despedida rápida entre o "Sair" e o login */
+function telaDespedida(nome) {
+    caixaUsuario.hidden = true;
+    app.innerHTML = `
+        <section class="e-tchau" role="status">
+            <span class="tag">Até a próxima</span>
+            <h1 class="titulo">Volte logo${nome ? `, <span class="o">${esc(nome)}</span>` : ''}!</h1>
+            <p class="lead">Seu progresso fica salvo na sua conta.</p>
+        </section>`;
+}
+
+const DESPEDIDA_MS = 1600;
+
 document.getElementById('botaoSair').addEventListener('click', async () => {
-    await api.sair().catch(() => {});
+    const nome = (estado.usuario?.name || '').split(' ')[0];
+    // a saída acontece enquanto a despedida está na tela
+    const saida = Promise.all([api.sair().catch(() => {}), new Promise((r) => setTimeout(r, DESPEDIDA_MS))]);
     Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, admin: false, perfilCarregado: false });
     delete document.body.dataset.temporada;
     botaoFeedback.hidden = true;
@@ -898,7 +913,10 @@ document.getElementById('botaoSair').addEventListener('click', async () => {
     lembrete.fechar();
     limparMemoria();
     history.replaceState(history.state, '', '/estudos/');
-    trocarTela(telaLogin);
+    trocarTela(() => telaDespedida(nome));
+    await saida;
+    // se a pessoa usou o voltar do navegador durante a despedida, o login já está na tela
+    if (app.querySelector('.e-tchau')) trocarTela(telaLogin);
 });
 
 iniciarRolagem();
