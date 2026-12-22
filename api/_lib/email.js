@@ -13,10 +13,10 @@ const COR = {
   texto: '#111114',
   sub: '#4a4a55',
   fraco: '#7a7a85',
-  violeta: '#8b3dff',
-  lilas: '#6d28d9',
-  rotulo: '#7c3aed',
-  codigoFundo: '#f1eaff',
+  violeta: '#5a3be0',
+  lilas: '#5a3be0',
+  rotulo: '#5a3be0',
+  codigoFundo: '#eeeaff',
 }
 
 const TITULO = "font-family:'Arial Black',Arial,Helvetica,sans-serif"
