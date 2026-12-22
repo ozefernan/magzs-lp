@@ -113,10 +113,13 @@ function initTitulos() {
 /** Entrada do site: as luzes acendem, o título sobe, o resto chega e o topo aparece por último. */
 function initEntrada() {
     const raiz = document.documentElement;
+    const modo = raiz.dataset.abertura; // completa, curta ou nenhuma (decidido no <head> do index.html)
+    if (modo === 'nenhuma') { document.getElementById('abertura')?.remove(); return; }
+    const curta = modo === 'curta';
     const titulo = document.querySelector('.hero .titulo');
     const linhas = titulo ? SplitText.create(titulo, { type: 'lines', mask: 'lines', linesClass: 'linha-txt' }).lines : [];
     const cortina = document.getElementById('abertura');
-    const comAbertura = cortina && !location.hash; // roda em todo carregamento (F5 também), menos ao abrir direto numa seção
+    const comAbertura = cortina && !location.hash; // não roda ao abrir direto numa seção
     gsap.set(linhas, { yPercent: 110 });
     gsap.set('.entra', { opacity: 0, y: 24 });
     gsap.set(['.topo .wrap', '.faixa'], { opacity: 0 });
@@ -131,7 +134,8 @@ function initEntrada() {
         .to(linhas, { yPercent: 0, duration: 1.3, stagger: 0.14, ease: 'expo.out' }, 0.25)
         .to('.entra', { opacity: 1, y: 0, duration: 1.1, stagger: 0.12 }, 0.7)
         .to('.mag-fundo', { opacity: 1, yPercent: 0, duration: 2.4, ease: 'expo.out' }, 0.5)
-        .to('.faixa', { opacity: 1, duration: 1 }, 1.2);
+        .to('.faixa', { opacity: 1, duration: 1 }, 1.2)
+        .timeScale(curta ? 1.7 : 1.25);
 
     if (!comAbertura) {
         site.to('.topo .wrap', { opacity: 1, y: 0, duration: 1.1, ease: 'power2.out', clearProps: 'transform,opacity' }, 1.05)
@@ -140,25 +144,35 @@ function initEntrada() {
         return;
     }
 
-    // Abertura (em todo carregamento): logo no meio, "zona sul" trocando de fonte, logo voa pro topo
+    // Abertura: logo no meio com a luz da temporada, "zona sul" trocando de fonte, logo voa pro topo.
+    // A curta pula a troca de fontes.
     const logo = cortina.querySelector('.logo');
     const zs = cortina.querySelector('.zs');
-    const zsTxt = zs.querySelector('.zs-txt');
+    const luz = cortina.querySelector('.abertura-luz');
+    const voo = curta ? 0.65 : 0.85;
     const alvo = document.querySelector('.topo .logo');
     ajustarZS(zs, ZS_FONTES[0]);
     gsap.set(alvo, { opacity: 0 });
     const tl = gsap.timeline();
-    // 1) o "mag" aparece com calma e fica um tempo parado no meio
-    tl.from(logo, { opacity: 0, scale: 0.94, y: 12, filter: 'blur(8px)', duration: 1.1, ease: 'power3.out', transformOrigin: '50% 50%', clearProps: 'filter' });
-    // espera as fontes do "zona sul" (carregam enquanto o logo aparece)
-    tl.add(() => { tl.pause(); carregarFontesZS().then(() => tl.resume()); }, 1.6);
-    // 2) o "zona sul" passa pelas fontes e volta pra original
-    [...ZS_FONTES.slice(1), ZS_FONTES[0]].forEach((f, k) => {
-        tl.to(zs, { scaleY: 0.15, duration: 0.08, ease: 'power2.in' }, 1.65 + k * 0.26)
-            .add(() => ajustarZS(zs, f))
-            .to(zs, { scaleY: 1, duration: 0.14, ease: 'back.out(3)' });
-    });
+    // 1) o "mag" e a luz aparecem no meio
+    tl.from(logo, { opacity: 0, scale: 0.94, y: 12, filter: 'blur(8px)', duration: curta ? 0.35 : 0.7, ease: 'power3.out', transformOrigin: '50% 50%', clearProps: 'filter' });
+    tl.fromTo(luz, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: curta ? 0.4 : 1.4, ease: 'power2.out' }, 0);
+    if (!curta) {
+        // espera as fontes do "zona sul" (carregam enquanto o logo aparece); se demorarem, segue sem a troca
+        tl.add(() => {
+            tl.pause();
+            Promise.race([carregarFontesZS().then(() => true), new Promise((r) => setTimeout(r, 900))])
+                .then((ok) => (ok ? tl.resume() : tl.play('voo')));
+        }, 0.75);
+        // 2) o "zona sul" passa pelas fontes e volta pra original
+        [...ZS_FONTES.slice(1), ZS_FONTES[0]].forEach((f, k) => {
+            tl.to(zs, { scaleY: 0.15, duration: 0.06, ease: 'power2.in' }, 0.8 + k * 0.18)
+                .add(() => ajustarZS(zs, f))
+                .to(zs, { scaleY: 1, duration: 0.11, ease: 'back.out(3)' });
+        });
+    }
     // 3) segura o logo completo e voa pro topo
+    tl.addLabel('voo', curta ? '+=0.05' : '+=0.3');
     tl.add(() => {
         // FLIP: do meio da tela até o lugar do logo no topo
         const de = logo.getBoundingClientRect();
@@ -168,14 +182,15 @@ function initEntrada() {
             x: `+=${para.left - de.left}`,
             y: `+=${para.top - de.top}`,
             scale: para.height / de.height,
-            duration: 1.1,
+            duration: voo,
             ease: 'expo.inOut',
         });
-        gsap.to(cortina, { backgroundColor: 'rgba(9, 9, 11, 0)', duration: 1.1, ease: 'power2.inOut' });
+        gsap.to(cortina, { backgroundColor: 'rgba(9, 9, 11, 0)', duration: voo, ease: 'power2.inOut' });
+        gsap.to(luz, { opacity: 0, scale: 1.25, duration: voo, ease: 'power2.inOut', overwrite: true });
         site.play(0);
-        gsap.to('.topo .wrap', { opacity: 1, duration: 0.6, delay: 0.75, ease: 'power2.out', clearProps: 'transform,opacity' });
-        gsap.delayedCall(1.12, () => { gsap.set(alvo, { opacity: 1 }); cortina.remove(); });
-    }, '+=0.7');
+        gsap.to('.topo .wrap', { opacity: 1, duration: 0.5, delay: voo * 0.68, ease: 'power2.out', clearProps: 'transform,opacity' });
+        gsap.delayedCall(voo + 0.02, () => { gsap.set(alvo, { opacity: 1 }); cortina.remove(); });
+    }, 'voo');
 }
 
 function initReveal() {
@@ -392,7 +407,7 @@ function initZonaSul() {
                 .to(zs, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.35)' })
                 .fromTo(zs, { rotation: gsap.utils.random(-7, 7) }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1, 0.3)' }, '<');
         };
-        gsap.delayedCall(abertura ? 4.5 : 2, function loop() { trocar(); gsap.delayedCall(2.2, loop); });
+        gsap.delayedCall(abertura ? 3.5 : 2, function loop() { trocar(); gsap.delayedCall(2.2, loop); });
         window.addEventListener('resize', () => aplicar(ZS_FONTES[i]));
     });
 }

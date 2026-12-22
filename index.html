@@ -12,10 +12,25 @@
         // F5 sempre volta pro topo (o navegador costuma lembrar onde estava)
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         if (!location.hash) window.scrollTo(0, 0);
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.documentElement.classList.add('intro');
-            setTimeout(function () { document.documentElement.classList.remove('intro'); }, 9000);
-        }
+        // Abertura: completa na primeira vez, curta no F5 (ou chegando de outra página do site)
+        // e nenhuma quando a pessoa volta para a página inicial no meio da navegação.
+        (function (raiz) {
+            var modo = 'completa';
+            try {
+                var tipo = (performance.getEntriesByType('navigation')[0] || {}).type;
+                var forcada = /[?&]temporada=/.test(location.search);
+                if (sessionStorage.getItem('mag-abertura')) modo = tipo === 'reload' || forcada ? 'curta' : 'nenhuma';
+                else if (document.referrer.indexOf(location.origin + '/') === 0) modo = 'curta';
+                sessionStorage.setItem('mag-abertura', '1');
+                // sem abertura, a página já nasce com as cores da temporada (guardadas por src/temporada.js)
+                var cores = modo === 'nenhuma' && JSON.parse(sessionStorage.getItem('mag-cores') || 'null');
+                for (var nome in cores || {}) raiz.style.setProperty('--' + nome, cores[nome]);
+            } catch (e) { /* sem armazenamento: abertura completa */ }
+            raiz.dataset.abertura = modo;
+            if (modo === 'nenhuma' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            raiz.classList.add('intro');
+            setTimeout(function () { raiz.classList.remove('intro'); }, 9000);
+        })(document.documentElement);
     </script>
 
     <!-- Prévia do link (WhatsApp, Instagram...) -->
@@ -46,6 +61,7 @@
 
     <!-- Abertura: o logo aparece no meio, o "zona sul" troca de fonte e o logo voa pro topo -->
     <div class="abertura" id="abertura" aria-hidden="true">
+        <span class="abertura-luz"></span>
         <span class="logo logo-abertura">
             <img src="/assets/img/logo/mag.svg" alt="" width="891" height="506">
             <span class="zs"><img class="zs-orig" src="/assets/img/logo/zona-sul.svg" alt=""><span class="zs-txt">ZONA SUL</span></span>
