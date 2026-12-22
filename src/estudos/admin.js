@@ -2,6 +2,7 @@
 // e só para quem está em estudos.admins; aqui é apenas a apresentação.
 import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
+import { buscarComMemoria } from './memoria.js';
 
 const DIA_MS = 86400000;
 const comConteudo = estudos.filter((e) => totalItens(e) > 0);
@@ -81,12 +82,14 @@ function linhaPessoa(p, esc) {
         </details>`;
 }
 
+export const buscarIntegrantes = (api) => buscarComMemoria('integrantes', api.carregarIntegrantes);
+
 export async function telaAdmin(ctx) {
     const { app, esc, api, mensagemErro, setCarregando } = ctx;
     setCarregando();
     let pessoas;
     try {
-        const { perfis, resumo } = await api.carregarIntegrantes();
+        const { perfis, resumo } = await buscarIntegrantes(api);
         pessoas = juntar(perfis, resumo);
     } catch (erro) {
         if (location.hash !== '#/admin') return;

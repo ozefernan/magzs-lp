@@ -1,6 +1,7 @@
 // Feedback sobre a área de estudos: botão flutuante com formulário para todos
 // e a lista (#/feedbacks) só para admins. No banco, cada pessoa só envia; só admins leem.
 import { abasAdmin } from './admin.js';
+import { buscarComMemoria, esquecer } from './memoria.js';
 
 const TIPOS = {
     sugestao: 'O que quero ver mais',
@@ -57,6 +58,7 @@ export function iniciarFeedback(ctx) {
         carregandoBotao(botao, 'Enviando…');
         try {
             await api.enviarFeedback({ nome, tipo: form.elements.tipo.value, texto });
+            esquecer('feedbacks');
             // a pessoa pode ter saído da conta durante o envio
             if (estado.usuario !== usuario) return;
             form.reset();
@@ -83,13 +85,15 @@ function cardFeedback(f, esc) {
         </article>`;
 }
 
+export const buscarFeedbacks = (api) => buscarComMemoria('feedbacks', api.carregarFeedbacks);
+
 export async function telaFeedbacks(ctx) {
     const { app, esc, api, mensagemErro, setCarregando } = ctx;
     setCarregando();
     let lista = [];
     let falha = '';
     try {
-        lista = await api.carregarFeedbacks();
+        lista = await buscarFeedbacks(api);
     } catch (erro) {
         falha = mensagemErro(erro);
     }

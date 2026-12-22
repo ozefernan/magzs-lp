@@ -274,6 +274,13 @@ main { counter-reset: secao; }
 .easter[hidden] { display: none; }
 .easter-box { max-width: 420px; text-align: center; align-items: center; }
 
+/* ida e volta entre o site e os Estudos: uma tela se dissolve na outra */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .faixa-trilho, .gigante-trilho, .luz { animation: none; }

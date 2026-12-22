@@ -8,10 +8,12 @@ import '../styles/estudos.css';
 import * as api from './api.js';
 import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
-import { telaCaderno, cardCaderno } from './caderno.js';
+import { telaCaderno, cardCaderno, precarregarCaderno } from './caderno.js';
 import { telaPerfil, convitePerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
-import { telaAdmin, abasAdmin } from './admin.js';
-import { iniciarFeedback, telaFeedbacks } from './feedback.js';
+import { telaAdmin, abasAdmin, buscarIntegrantes } from './admin.js';
+import { iniciarFeedback, telaFeedbacks, buscarFeedbacks } from './feedback.js';
+import { limparMemoria } from './memoria.js';
+import { deslizar, iniciarRolagem, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
 
 const app = document.getElementById('app');
 const caixaUsuario = document.getElementById('usuario');
@@ -137,8 +139,14 @@ window.addEventListener('pageshow', (e) => {
     if (e.persisted) document.querySelectorAll('[aria-busy="true"]').forEach(pararBotao);
 });
 
+/** Esqueleto no formato das telas: o conteúdo chega no lugar, sem a página pular */
 function setCarregando() {
-    app.innerHTML = '<div class="e-carregando"><span></span></div>';
+    app.innerHTML = `
+        <div class="e-esqueleto" role="status">
+            <span class="so-leitor">Carregando…</span>
+            <i class="esq-tag"></i><i class="esq-titulo"></i><i class="esq-texto"></i>
+            <div><i></i><i></i></div>
+        </div>`;
 }
 
 // ---------- Telas: autenticação ----------
@@ -201,7 +209,7 @@ function telaLogin(modo = 'entrar', aviso = '') {
     app.querySelectorAll('[data-modo]').forEach((a) =>
         a.addEventListener('click', (e) => {
             e.preventDefault();
-            telaLogin(a.dataset.modo);
+            trocarTela(() => telaLogin(a.dataset.modo));
         })
     );
 
@@ -543,12 +551,15 @@ function telaEstudo(estudo) {
             redesenharCal(estudo);
         })
     );
+    const meses = [...app.querySelectorAll('.e-cal-chip')].map((el) => el.dataset.mes);
     app.querySelectorAll('[data-mes]').forEach((el) =>
         el.addEventListener('click', () => {
+            const lado = meses.indexOf(el.dataset.mes) - meses.indexOf(cal.mes);
             cal.mes = el.dataset.mes;
             const primeiro = estudo.dias.find((d) => chaveMes(dataDoDia(estudo, d.dia)) === cal.mes);
             if (primeiro && chaveMes(dataDoDia(estudo, cal.sel)) !== cal.mes) cal.sel = primeiro.dia;
             redesenharCal(estudo);
+            if (lado) deslizar(app.querySelector('.e-cal-grade'), Math.sign(lado));
         })
     );
     app.querySelectorAll('[data-alternar]').forEach((el) =>
@@ -567,9 +578,7 @@ const SEMANA_LONGA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta
 const chaveMes = (d) => `${d.getFullYear()}-${d.getMonth()}`;
 
 function redesenharCal(estudo) {
-    const y = window.scrollY;
-    telaEstudo(estudo);
-    window.scrollTo({ top: y });
+    redesenharNoLugar(app, () => telaEstudo(estudo));
 }
 
 function calendario(estudo, hoje, destaque, rotuloDestaque) {
@@ -718,10 +727,9 @@ async function alternar(estudo, item, concluido, render = () => telaEstudo(estud
     const conjunto = (estado.progresso[estudo.slug] ??= new Set());
     const chave = String(item);
     const anterior = conjunto.has(chave);
+    const tela = location.hash;
     concluido ? conjunto.add(chave) : conjunto.delete(chave);
-    const y = window.scrollY;
-    render();
-    window.scrollTo({ top: y });
+    redesenharNoLugar(app, render);
     try {
         if (!estado.inscricoes[estudo.slug]) {
             estado.inscricoes[estudo.slug] = await api.iniciarEstudo(estudo.slug);
@@ -729,8 +737,8 @@ async function alternar(estudo, item, concluido, render = () => telaEstudo(estud
         await api.marcarItem(estudo.slug, chave, concluido);
     } catch (erro) {
         anterior ? conjunto.add(chave) : conjunto.delete(chave);
-        render();
-        window.scrollTo({ top: y });
+        // a pessoa pode já ter ido para outra tela
+        if (location.hash === tela) redesenharNoLugar(app, render);
         alertaErro(erro);
     }
 }
@@ -758,48 +766,68 @@ const feedback = iniciarFeedback(ctx);
 
 // ---------- Roteamento ----------
 
-function rotear() {
+const slugDe = (hash) => hash.replace(/^#\/?/, '');
+
+/** Desenha a tela do endereço atual; devolve uma promessa quando ela espera o servidor */
+function desenharTela() {
     if (!estado.usuario) return telaLogin();
-    const slug = location.hash.replace(/^#\/?/, '');
+    const slug = slugDe(location.hash);
     const estudo = slug && buscarEstudo(slug);
-    window.scrollTo({ top: 0 });
     document.body.dataset.temporada = estudo?.temporada || '';
     if (!estudo?.temporada) delete document.body.dataset.temporada;
     // no cadastro e na administração o botão só atrapalharia
     botaoFeedback.hidden = ['perfil', 'admin', 'feedbacks'].includes(slug);
     if (slug === 'perfil') telaPerfil(ctx);
-    else if (slug === 'admin' && estado.admin) telaAdmin(ctx);
-    else if (slug === 'feedbacks' && estado.admin) telaFeedbacks(ctx);
+    else if (slug === 'admin' && estado.admin) return telaAdmin(ctx);
+    else if (slug === 'feedbacks' && estado.admin) return telaFeedbacks(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
     else telaPainel();
 }
 
+/** Encostou no link (mouse, toque ou teclado): busca os dados da tela antes do clique */
+function precarregar(e) {
+    const link = e.target.closest?.('a[href^="#/"]');
+    if (!link || !estado.usuario) return;
+    const slug = slugDe(link.getAttribute('href'));
+    if (link.getAttribute('href') === location.hash) return;
+    if (slug === 'admin' && estado.admin) buscarIntegrantes(api).catch(() => {});
+    else if (slug === 'feedbacks' && estado.admin) buscarFeedbacks(api).catch(() => {});
+    else if (buscarEstudo(slug)?.tipo === 'caderno') precarregarCaderno(slug, ctx);
+}
+for (const evento of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(evento, precarregar, { passive: true });
+
 /** Ponto no "Minha conta" do topo enquanto o cadastro estiver incompleto */
 function atualizarConta() {
+    limparMemoria(); // a lista da liderança pode ter mudado com este cadastro
     const incompleto = estado.perfilCarregado && faltando(estado.perfil).length > 0;
     linkConta.classList.toggle('pendente', incompleto);
     linkConta.setAttribute('aria-label', incompleto ? 'Minha conta (cadastro incompleto)' : 'Minha conta');
 }
 
 async function iniciarAreaLogada() {
+    const usuario = estado.usuario;
+    if (!usuario) return trocarTela(telaLogin);
     caixaUsuario.hidden = false;
     setCarregando();
-    try {
-        Object.assign(estado, await api.carregarProgresso(estado.usuario?.id));
-    } catch (erro) {
-        console.error(erro);
-        alertaErro(erro);
+    const [progresso, perfil] = await Promise.allSettled([
+        api.carregarProgresso(usuario.id),
+        api.carregarPerfil(usuario.id),
+    ]);
+    // a pessoa saiu da conta durante a espera
+    if (estado.usuario !== usuario) return;
+    if (progresso.status === 'fulfilled') {
+        Object.assign(estado, progresso.value);
+    } else {
+        console.error(progresso.reason);
+        alertaErro(progresso.reason);
     }
-    try {
-        Object.assign(estado, await api.carregarPerfil(estado.usuario.id), { perfilCarregado: true });
-    } catch (erro) {
-        // sem o cadastro a pessoa ainda consegue usar os estudos
-        console.error(erro);
-    }
+    // sem o cadastro a pessoa ainda consegue usar os estudos
+    if (perfil.status === 'fulfilled') Object.assign(estado, perfil.value, { perfilCarregado: true });
+    else console.error(perfil.reason);
     atualizarConta();
-    if (mostrarPrimeiroPasso(estado)) history.replaceState(null, '', '#/perfil');
-    rotear();
+    if (mostrarPrimeiroPasso(estado)) history.replaceState(history.state, '', '#/perfil');
+    trocarTela(desenharTela, { y: rolagemInicial() });
 }
 
 document.getElementById('botaoSair').addEventListener('click', async () => {
@@ -808,16 +836,18 @@ document.getElementById('botaoSair').addEventListener('click', async () => {
     delete document.body.dataset.temporada;
     botaoFeedback.hidden = true;
     feedback.limpar();
-    history.replaceState(null, '', '/estudos/');
-    telaLogin();
+    limparMemoria();
+    history.replaceState(history.state, '', '/estudos/');
+    trocarTela(telaLogin);
 });
 
-window.addEventListener('hashchange', rotear);
+iniciarRolagem();
+window.addEventListener('hashchange', () => trocarTela(desenharTela, novaEntrada()));
 
 (async function iniciar() {
     const token = new URLSearchParams(location.search).get('token');
     if (token) return telaNovaSenha(token);
     estado.usuario = await api.sessaoAtual();
     if (estado.usuario) await iniciarAreaLogada();
-    else telaLogin();
+    else trocarTela(telaLogin);
 })();

@@ -33,6 +33,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" content="https://www.magzs.com.br/assets/img/og-banner.jpg">
 
+    <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2" crossorigin>
+    <!-- prepara os Estudos quando a pessoa vai clicar no link (onde não há suporte, src/main.js cuida) -->
+    <script type="speculationrules">{ "prerender": [{ "where": { "href_matches": "/estudos/" }, "eagerness": "moderate" }] }</script>
     <link rel="icon" type="image/png" href="/assets/icons/favicon-64.png">
     <link rel="icon" type="image/png" sizes="512x512" href="/assets/icons/icon-512.png">
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">

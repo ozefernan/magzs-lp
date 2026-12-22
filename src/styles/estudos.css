@@ -129,6 +129,32 @@ body.estudos { min-height: 100vh; }
 /* estados */
 .e-carregando { display: flex; justify-content: center; padding: 120px 0; }
 .e-carregando span { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--linha); border-top-color: var(--destaque); animation: e-gira .8s linear infinite; }
+/* só aparece se a espera passar de um instante, para não piscar */
+.e-carregando, .e-esqueleto { animation: e-surge .25s ease .15s both; }
+@keyframes e-surge { from { opacity: 0; } }
+.e-esqueleto { display: flex; flex-direction: column; gap: 20px; }
+.e-esqueleto i { display: block; border-radius: 14px; background: rgba(255, 255, 255, .06); animation: e-pulsa 1.4s ease-in-out infinite alternate; }
+.e-esqueleto .esq-tag { width: 9rem; height: 14px; }
+.e-esqueleto .esq-titulo { width: min(100%, 26rem); height: clamp(36px, 7vw, 72px); }
+.e-esqueleto .esq-texto { width: min(100%, 34rem); height: 22px; }
+.e-esqueleto div { display: grid; gap: 16px; margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.e-esqueleto div i { height: 260px; border-radius: 20px; }
+@keyframes e-pulsa { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .e-esqueleto i { animation: none; } }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* troca de tela (src/estudos/transicao.js): a antiga some rápido e a nova entra do lado
+   para onde a pessoa foi. O topo e o botão de feedback ficam parados. Os nomes só existem
+   durante a troca porque desligam o vidro (backdrop-filter) do topo. */
+[data-troca] .e-topo { view-transition-name: topo; }
+[data-troca] .f-botao { view-transition-name: feedback; }
+[data-troca]::view-transition-old(root) { animation: e-sai .1s ease-in both; }
+[data-troca]::view-transition-new(root) { animation: e-entra .22s cubic-bezier(.2, .7, .2, 1) .06s both; }
+[data-troca="ida"] { --de: 24px; }
+[data-troca="volta"] { --de: -24px; }
+@keyframes e-sai { to { opacity: 0; } }
+@keyframes e-entra { from { opacity: 0; transform: translateX(var(--de, 0)); } }
+
 @keyframes e-gira { to { transform: rotate(360deg); } }
 .e-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--bg2); border: 1px solid rgba(255, 80, 80, .45); color: #fff; font-size: 15px; }
 
