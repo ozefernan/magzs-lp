@@ -467,8 +467,7 @@ function initMenu() {
 
 function initNavAtiva() {
     const links = [...document.querySelectorAll('.nav .link[href^="#"]')];
-    // #estudos não tem link no menu, mas entra aqui para apagar o anterior ao chegar nela
-    const secoes = [...links.map((l) => document.querySelector(l.getAttribute('href'))), document.getElementById('estudos')].filter(Boolean);
+    const secoes = links.map((l) => document.querySelector(l.getAttribute('href'))).filter(Boolean);
     const obs = new IntersectionObserver((entradas) => {
         entradas.forEach((e) => {
             if (!e.isIntersecting) return;
