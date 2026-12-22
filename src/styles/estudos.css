@@ -215,8 +215,6 @@ body.estudos { min-height: 100vh; }
 .c-card:hover { border-color: color-mix(in srgb, var(--luz-1) 70%, transparent); }
 .c-card .e-sub { color: var(--destaque) !important; }
 
-.c-hero .col { gap: 18px; }
-.c-arte { width: min(100%, 460px); height: auto; margin: 4px 0 -8px -10px; filter: drop-shadow(0 24px 50px color-mix(in srgb, var(--luz-2) 35%, transparent)); }
 .c-lema { font-family: "Anton", var(--display); font-size: clamp(22px, 3.4vw, 30px); letter-spacing: .01em; text-transform: uppercase; color: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
 .c-lema i { font-style: normal; font-size: .6em; color: var(--fraco); }
 .c-titulo { margin: 0; font-family: "Anton", var(--display); font-weight: 400; text-transform: uppercase; line-height: .98; font-size: clamp(44px, 8vw, 92px); letter-spacing: .005em; }
@@ -298,3 +296,27 @@ body.estudos { min-height: 100vh; }
 .e-capa-ano { position: absolute; right: 16px; bottom: 12px; font-family: var(--rotulo); font-size: 11px; letter-spacing: .14em; color: rgba(255, 255, 255, .8); }
 .e-capa-arte { display: grid; place-items: center; background: radial-gradient(90% 120% at 80% 10%, color-mix(in srgb, var(--luz-1) 70%, transparent), transparent 60%), radial-gradient(80% 120% at 10% 100%, color-mix(in srgb, var(--luz-2) 55%, transparent), transparent 60%), #120d0b; }
 .e-capa-arte img { height: 132px; width: auto; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .5)); }
+
+/* painel: progresso agrupado num card */
+.e-hub-lado.card { gap: 14px; justify-content: center; }
+.e-hub-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.e-hub-pct { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 28px; letter-spacing: -.02em; color: var(--acento); }
+.e-hub-lado .e-mini-versiculo { padding-top: 12px; border-top: 1px solid var(--linha2); }
+
+/* plano: método embaixo do calendário */
+.e-colunas.um { grid-template-columns: 1fr; }
+.e-link-hoje { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--destaque); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.e-link-hoje:hover { color: #fff; }
+
+/* caderno: cabeçalho em grade (arte | título) e ficha embaixo */
+.c-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "arte txt" "ficha ficha"; align-items: center; gap: 28px 48px; }
+.c-hero-arte { grid-area: arte; display: grid; place-items: center; }
+.c-arte { width: 100%; max-width: 440px; height: auto; filter: drop-shadow(0 24px 50px color-mix(in srgb, var(--luz-2) 35%, transparent)); }
+.c-hero-txt { grid-area: txt; gap: 18px; }
+.c-hero-ficha { grid-area: ficha; display: flex; flex-direction: column; gap: 14px; }
+.c-hero .ficha { margin: 0; }
+@media (max-width: 860px) {
+  .c-hero { grid-template-columns: 1fr; grid-template-areas: "arte" "txt" "ficha"; gap: 20px; }
+  .c-hero-txt { order: 0; }
+  .c-arte { max-width: 300px; }
+}
