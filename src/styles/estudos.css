@@ -212,7 +212,6 @@ body.estudos { min-height: 100vh; }
    Visual do caderno do acamp: Anton nos títulos, Silkscreen nos números,
    texto bíblico em caixa com filete laranja.
    ============================================ */
-.c-card .c-card-arte { width: 150px; height: auto; margin: -4px 0 4px -6px; }
 .c-card:hover { border-color: color-mix(in srgb, var(--luz-1) 70%, transparent); }
 .c-card .e-sub { color: var(--destaque) !important; }
 
@@ -248,7 +247,7 @@ body.estudos { min-height: 100vh; }
 .c-tema { margin-top: 6px; font-style: italic; color: var(--sub); font-size: 17px; }
 .c-secao.lida .c-num { color: var(--acento); }
 
-.c-corpo { display: flex; flex-direction: column; gap: 18px; max-width: 46rem; }
+.c-corpo { display: flex; flex-direction: column; gap: 18px; }
 .c-texto { margin: 0; padding: 20px 22px; border-radius: 0 14px 14px 0; background: rgba(255, 255, 255, .045); border-left: 3px solid var(--luz-1); }
 .c-texto figcaption { font-family: "Anton", var(--display); text-transform: uppercase; font-size: 18px; letter-spacing: .02em; margin-bottom: 10px; color: #fff; }
 .c-texto figcaption span { color: var(--destaque); }
@@ -266,7 +265,8 @@ body.estudos { min-height: 100vh; }
 .c-frase p { font-family: "Anton", var(--display); text-transform: uppercase; font-size: clamp(20px, 3vw, 28px); line-height: 1.15; letter-spacing: .01em; color: #fff; }
 .c-frase cite { display: block; margin-top: 10px; font-style: normal; font-family: var(--rotulo); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); }
 .c-frase .c-frase-extra { margin-top: 10px; font-family: var(--corpo); text-transform: none; font-size: 15px; color: var(--sub); }
-.c-topicos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.c-topicos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 980px) { .c-topicos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .c-topicos li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--linha); background: rgba(21, 21, 23, .5); font-weight: 600; line-height: 1.3; }
 .c-topicos span { font-family: "Silkscreen", var(--rotulo); font-size: 13px; color: var(--destaque); }
 @media (max-width: 560px) { .c-topicos { grid-template-columns: 1fr; } }
@@ -282,3 +282,19 @@ body.estudos { min-height: 100vh; }
 .c-campo textarea:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--luz-1) 30%, transparent); }
 .c-status { min-height: 1em; font-family: var(--rotulo); font-size: 11px; letter-spacing: .08em; color: var(--fraco); }
 .c-card .grande { font-family: "Anton", var(--display); font-weight: 400; font-stretch: normal; text-transform: uppercase; letter-spacing: .01em; }
+
+/* cards dos estudos: mesma altura, capa do mesmo tamanho, "Em breve" numa linha menor */
+.e-estudos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: stretch; }
+.e-estudos .e-estudo .mais { margin-top: auto; padding-top: 4px; }
+.e-embreve { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.e-embreve .e-estudo { padding: 18px 22px; gap: 8px; }
+.e-embreve .grande { font-size: 20px; }
+.e-capa { position: relative; height: 150px; margin: -8px -8px 6px; border-radius: 14px; overflow: hidden; }
+.e-capa-plano { display: flex; align-items: center; gap: 14px; padding: 0 22px; background: radial-gradient(120% 140% at 85% 10%, var(--luz-1), var(--luz-2) 55%, #1a0b44); }
+.e-capa-plano::after { content: ""; position: absolute; inset: 0; background-image: var(--grao); opacity: .22; mix-blend-mode: overlay; }
+.e-capa-num { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 92px; line-height: .8; letter-spacing: -.04em; color: #fff; }
+.e-capa-txt { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 18px; line-height: 1.05; text-transform: uppercase; color: rgba(255, 255, 255, .85); }
+.e-capa-txt b { color: var(--acento); }
+.e-capa-ano { position: absolute; right: 16px; bottom: 12px; font-family: var(--rotulo); font-size: 11px; letter-spacing: .14em; color: rgba(255, 255, 255, .8); }
+.e-capa-arte { display: grid; place-items: center; background: radial-gradient(90% 120% at 80% 10%, color-mix(in srgb, var(--luz-1) 70%, transparent), transparent 60%), radial-gradient(80% 120% at 10% 100%, color-mix(in srgb, var(--luz-2) 55%, transparent), transparent 60%), #120d0b; }
+.e-capa-arte img { height: 132px; width: auto; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .5)); }

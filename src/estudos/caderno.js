@@ -93,7 +93,7 @@ export function cardCaderno(estudo, c) {
     const pct = total ? Math.round((feitos / total) * 100) : 0;
     return `
         <a class="card e-estudo c-card" data-temporada="${esc(estudo.temporada || '')}" href="#/${esc(estudo.slug)}">
-            ${estudo.arte ? `<img class="c-card-arte" src="${esc(estudo.arte)}" alt="" width="900" height="707" loading="lazy">` : ''}
+            ${estudo.arte ? `<div class="e-capa e-capa-arte" aria-hidden="true"><img src="${esc(estudo.arte)}" alt="" width="900" height="707" loading="lazy"></div>` : ''}
             <span class="rot">${esc(estudo.subtitulo)} · ${total} ministrações</span>
             <h3 class="grande">${esc(estudo.titulo)}</h3>
             <p class="e-sub">${esc(estudo.lema)}</p>
