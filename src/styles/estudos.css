@@ -776,6 +776,26 @@ h1[tabindex="-1"]:focus { outline: none; }
   .i-leitura .acoes { flex-wrap: wrap; }
 }
 
+/* no computador: deitado, com as partes em lista ao lado do texto */
+@media (min-width: 961px) {
+  .n-janela { width: min(880px, calc(100vw - 64px)); border-radius: 28px; }
+  .n-janela[open] { display: grid; grid-template-columns: 320px minmax(0, 1fr); }
+  .n-arte, .n-detalhada .n-arte { height: auto; justify-content: space-between; align-items: flex-start; gap: 32px; padding: 40px 24px 24px; }
+  .n-icone, .n-detalhada .n-icone { padding-left: 16px; }
+  .n-icone:only-child, .n-detalhada .n-icone:only-child { margin: auto; padding: 0; }
+  .n-icone svg, .n-detalhada .n-icone svg { width: 84px; height: 84px; }
+  .n-barra { flex-direction: column; gap: 2px; padding: 8px; border-radius: 26px; background: rgba(9, 9, 11, .5); }
+  .n-barra > span { flex: none; flex-direction: row; gap: 12px; min-height: 46px; padding: 0 16px; color: #fff; font-size: 15px; }
+  .n-janela .f-corpo { padding: 44px 40px 32px; gap: 28px; }
+  .n-texto, .n-detalhada .n-texto { flex: 1; min-height: 312px; gap: 16px; }
+  .n-texto .rot { padding-right: 40px; }
+  .n-texto .grande { font-size: 32px; }
+  .n-texto p { font-size: 18px; }
+  .n-texto ul { gap: 14px; font-size: 16px; }
+  .n-botoes { position: static; justify-content: flex-end; margin: 0; padding: 0; }
+  .n-botoes .btn { flex: none; min-width: 132px; }
+}
+
 /* ---------- Devocional ---------- */
 .dv-agenda { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
 .dv-agenda .e-capa { height: auto; min-height: 220px; margin: 0; padding: 0 28px; border-radius: 0; color: #fff; }
