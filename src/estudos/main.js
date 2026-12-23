@@ -18,7 +18,7 @@ import { abasLiberadas, telaAdmin, telaLideranca as telaOpcoes, buscarIntegrante
 import { iniciarFeedback, telaFeedbacks, buscarFeedbacks } from './feedback.js';
 import { telaGaleria, buscarGaleria } from './galeria.js';
 import { limparMemoria } from './memoria.js';
-import { deslizar, fimDaTroca, iniciarBarra, iniciarRolagem, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
+import { deslizar, fimDaTroca, iniciarBarra, iniciarRolagem, iniciarToques, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
 import { calcularSequencia } from './sequencia.js';
 import { botaoLembrete, iniciarLembrete } from './lembrete.js';
 import { telaDevocional } from './devocional.js';
@@ -959,6 +959,7 @@ document.getElementById('botaoSair').addEventListener('click', async () => {
 
 iniciarRolagem();
 iniciarBarra();
+iniciarToques();
 let ordemAtual = ordemDaTela(slugDe(location.hash));
 window.addEventListener('hashchange', () => {
     const entrada = novaEntrada();
