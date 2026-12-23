@@ -29,3 +29,9 @@ test('tutorial da liderança: só o master lê sobre vincular contas', () => {
     assert.match(texto('master'), /Vincule/);
     assert.doesNotMatch(texto('admin'), /Vincule/);
 });
+
+test('tutorial da liderança: quem não é master não lê "Master"', () => {
+    for (const acesso of [com('admin'), com('lider', ['integrantes'], 'Teens'), com('integrante', ['fotos'])]) {
+        assert.doesNotMatch(JSON.stringify(passosDaLideranca(acesso)), /master/i);
+    }
+});
