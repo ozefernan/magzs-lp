@@ -434,8 +434,9 @@ function initTopo() {
     const ind = nav?.querySelector('.nav-ind');
     if (!ind || !window.matchMedia('(min-width: 861px)').matches) return;
     const mover = (link) => {
-        if (!link) return gsap.to(ind, { opacity: 0, duration: 0.25 });
-        gsap.to(ind, { x: link.offsetLeft, width: link.offsetWidth, opacity: 1, duration: reduzirMovimento ? 0 : 0.45, ease: 'expo.out' });
+        // overwrite: sem ele, num passar rápido o "mostrar" termina depois do "apagar" e o destaque fica preso
+        if (!link) return gsap.to(ind, { opacity: 0, duration: 0.25, overwrite: true });
+        gsap.to(ind, { x: link.offsetLeft, width: link.offsetWidth, opacity: 1, duration: reduzirMovimento ? 0 : 0.45, ease: 'expo.out', overwrite: true });
     };
     nav.querySelectorAll('.link').forEach((l) => l.addEventListener('pointerenter', () => mover(l)));
     nav.addEventListener('pointerleave', () => mover(nav.querySelector('.link.ativo')));
