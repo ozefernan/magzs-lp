@@ -37,7 +37,7 @@ function formulario(p, esc) {
             </div>
             ${p.email_confirmado ? '' : '<p class="e-situacao">O e-mail desta conta não foi confirmado. Confira com a pessoa se a conta é dela antes de liberar.</p>'}
             <p class="e-aviso erro" role="alert" hidden></p>
-            <p class="e-aviso ok" role="status" hidden>Acesso de ${esc(p.nome)} salvo. Vale na próxima vez que a pessoa abrir os estudos.</p>
+            <p class="e-aviso ok" role="status" hidden>Acesso de ${esc(p.nome)} salvo. Vale na próxima vez que a pessoa abrir o MAG Hub.</p>
             <div class="acoes"><button class="btn" type="submit">Salvar acesso</button></div>
         </form>`;
 }
@@ -128,7 +128,7 @@ export async function telaAcessos(ctx) {
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
             ${tituloComAjuda('Acessos', 'lideranca', 'acessos')}
-            <p class="lead">Escolha o perfil de cada pessoa ou libere só o que ela precisa. O Admin vê tudo, menos esta
+            <p class="lead">Escolha o perfil de cada pessoa ou libere só aquilo de que ela precisa. O Admin vê tudo, menos esta
             tela. O Líder e o Integrante veem apenas as funcionalidades marcadas.</p>
         </section>
         ${falha ? falha : `

@@ -66,7 +66,7 @@ const TELAS = {
     fotos: () => ({
         titulo: 'Fotos',
         itens: [
-            'Crie o evento com nome e data. Depois, abra ele na lista e toque em “Enviar fotos”.',
+            'Crie o evento com nome e data. Depois, abra o evento na lista e toque em “Enviar fotos”.',
             'As fotos aparecem para todo mundo na galeria do site em até 1 minuto.',
             'Publique só fotos de quem autorizou o uso da imagem. Para menores, quem autoriza são os responsáveis.',
         ],
@@ -75,7 +75,7 @@ const TELAS = {
         titulo: 'Acessos',
         itens: [
             'Busque a pessoa e escolha o perfil. Admin vê tudo, menos esta tela.',
-            'Para Líder ou Integrante, marque só as telas que a pessoa precisa.',
+            'Para Líder ou Integrante, marque só as telas de que a pessoa precisa.',
             'Em “Vê integrantes de”, escolha um GCEM ou todos.',
             'A mudança vale na próxima vez que a pessoa abrir o Hub.',
         ],

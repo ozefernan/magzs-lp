@@ -183,7 +183,7 @@ export async function telaGaleria(ctx, abrir = null) {
         apagarEvento.addEventListener('click', async () => {
             if (envio?.album === id) return mostrarErro('Espere o envio das fotos terminar.');
             const total = bloco.querySelectorAll('[data-foto]').length;
-            if (!confirmarNoBotao(apagarEvento, total ? `Apagar com ${contarFotos(total)}?` : 'Apagar mesmo?')) return;
+            if (!confirmarNoBotao(apagarEvento, total ? `Apagar o evento e ${total === 1 ? 'a foto' : `as ${total} fotos`}?` : 'Apagar mesmo?')) return;
             carregandoBotao(apagarEvento, 'Apagando…');
             try {
                 await api.apagarEvento(id);

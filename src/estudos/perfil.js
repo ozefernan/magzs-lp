@@ -26,6 +26,7 @@ const ESSENCIAIS = { nome: 'nome', nascimento: 'data de nascimento', whatsapp: '
 export const faltando = (perfil) => Object.keys(ESSENCIAIS).filter((c) => !perfil?.[c]).map((c) => ESSENCIAIS[c]);
 
 const emLista = (itens) => itens.join(', ').replace(/, ([^,]*)$/, ' e $1');
+const textoFalta = (falta) => `${falta.length === 1 ? 'Falta' : 'Faltam'} ${emLista(falta)}.`;
 
 // "Fazer depois" vale para o passo do primeiro acesso; o aviso no painel continua
 const chaveDepois = (id) => `mag-cadastro-depois:${id}`;
@@ -45,7 +46,7 @@ export function convitePerfil(perfil) {
         <section class="card p-convite">
             <div class="col">
                 <h2 class="grande">Complete seu cadastro</h2>
-                <p>${perfil ? `Falta ${emLista(falta)}.` : 'Conte um pouco sobre você para a liderança do MAG te conhecer melhor. Leva um minuto.'}</p>
+                <p>${perfil ? textoFalta(falta) : 'Conte um pouco sobre você para a liderança do MAG te conhecer melhor. Leva um minuto.'}</p>
             </div>
             <a class="btn" href="#/perfil">Completar cadastro</a>
         </section>`;
@@ -192,7 +193,7 @@ export function telaPerfil(ctx) {
     const avisoFalta = () => {
         const el = app.querySelector('#faltaPerfil');
         const falta = faltando(estado.perfil);
-        if (el) el.textContent = falta.length ? `Falta ${emLista(falta)}.` : 'Cadastro completo.';
+        if (el) el.textContent = falta.length ? textoFalta(falta) : 'Cadastro completo.';
     };
     avisoFalta();
     app.querySelector('#depois')?.addEventListener('click', () => {
