@@ -122,6 +122,10 @@ const guardarNoAparelho = (chave, valor) => {
     }
 };
 
+// os textos falam em tocar; com mouse, vira clicar
+const comMouse = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const adaptar = (frase = '') => (comMouse() ? frase.replaceAll('Toque em', 'Clique em').replaceAll('toque em', 'clique em') : frase);
+
 const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? 'Acessos', OPCOES[id][2]]);
 
 /** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado, passo), mostrarSeNova(tela, estado, pronta) } */
@@ -151,11 +155,11 @@ export function iniciarApresentacao(api) {
             </span>` : ''}`;
         rotulo.textContent = `${tutorial.rotulo} · ${atual + 1} de ${passos.length}`;
         titulo.textContent = passo.titulo;
-        texto.textContent = passo.texto ?? '';
+        texto.textContent = adaptar(passo.texto);
         texto.hidden = !passo.texto;
         itens.replaceChildren(...(passo.itens ?? []).map((frase) => {
             const li = document.createElement('li');
-            li.textContent = frase;
+            li.textContent = adaptar(frase);
             return li;
         }));
         itens.hidden = !passo.itens;
