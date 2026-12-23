@@ -188,6 +188,15 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 [data-parte="abas"]::view-transition-group(aba-roxa) { border-radius: 999px; background: var(--luz-1); animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 [data-parte="abas"]::view-transition-image-pair(aba-roxa) { display: none; }
 
+/* entre as partes do Hub: a bolinha roxa desliza até a escolhida, por baixo dos nomes */
+[data-troca] .h-nav i { view-transition-name: parte-roxa; }
+[data-troca] .h-nav a:nth-child(1) span { view-transition-name: parte-1; }
+[data-troca] .h-nav a:nth-child(2) span { view-transition-name: parte-2; }
+[data-troca] .h-nav a:nth-child(3) span { view-transition-name: parte-3; }
+[data-troca] .h-nav a:nth-child(4) span { view-transition-name: parte-4; }
+[data-troca]::view-transition-group(parte-roxa) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+[data-troca]::view-transition-old(parte-roxa), [data-troca]::view-transition-new(parte-roxa) { height: 100%; }
+
 /* no login: título e fundo parados, só o card muda de conteúdo e de altura */
 [data-parte="cartao"] .e-form { view-transition-name: cartao; }
 [data-parte="cartao"]::view-transition-old(conteudo) { display: none; }
@@ -633,26 +642,40 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 
 /* ---------- Navegação do Hub (src/estudos/navegacao.js) ---------- */
 .h-nav:empty { display: none; }
-.h-nav a { display: flex; align-items: center; color: var(--sub); font-weight: 600; text-decoration: none; }
+.h-nav a { position: relative; display: flex; align-items: center; color: var(--sub); font-weight: 600; text-decoration: none; }
 .h-nav a:hover { color: #fff; }
+.h-nav i { position: absolute; inset: 0; border-radius: inherit; background: var(--luz-1); }
+.h-nav span { position: relative; }
 .h-nav a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .h-topo { display: flex; gap: 2px; margin-right: auto; }
 .h-topo a { min-height: 44px; padding: 0 15px; border-radius: 999px; font-size: 15px; }
-.h-topo a[aria-current] { background: var(--luz-1); color: var(--no-botao); }
+.h-topo a[aria-current] { color: var(--no-botao); }
 .h-topo svg { display: none; }
 .h-barra { display: none; }
 .e-area:has(+ .h-topo:not(:empty)) { margin-right: 0; }
 @media (max-width: 960px) {
   .h-topo { display: none; }
   .e-area:has(+ .h-topo:not(:empty)) { margin-right: auto; }
-  .h-barra:not(:empty) { position: fixed; inset: auto 0 0; z-index: 45; display: flex; gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #0e0e11; border-top: 1px solid var(--linha); }
-  .h-barra a { flex: 1; min-width: 0; min-height: 54px; flex-direction: column; justify-content: center; gap: 4px; border-radius: 14px; font-size: 12px; color: var(--fraco); }
-  .h-barra a[aria-current] { color: #fff; background: color-mix(in srgb, var(--luz-1) 26%, transparent); }
-  .h-barra a[aria-current] svg { color: var(--destaque); }
-  html:has(.h-barra:not(:empty)) { scroll-padding-bottom: 90px; }
-  .estudos:has(.h-barra:not(:empty)) .e-rodape { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
-  .estudos:has(.h-barra:not(:empty)) .f-botao { bottom: calc(86px + env(safe-area-inset-bottom)); }
-  .estudos:has(.h-barra:not(:empty)):has(.f-botao:not([hidden])) .e-rodape { padding-bottom: calc(154px + env(safe-area-inset-bottom)); }
+  /* cápsula solta da borda; sai e volta com a rolagem (iniciarBarra, em transicao.js). O vidro fica só nela, que é pequena: em áreas grandes ele engasga no celular */
+  .estudos { --barra-base: max(14px, calc(env(safe-area-inset-bottom) - 6px)); }
+  html { --vidro-barra: blur(14px) saturate(1.7) brightness(.8); }
+  .h-barra:not(:empty) { position: fixed; inset: auto 12px var(--barra-base); z-index: 45; display: flex; gap: 2px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 6px; border-radius: 999px; background: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .02)), rgba(20, 20, 26, .42); -webkit-backdrop-filter: var(--vidro-barra); backdrop-filter: var(--vidro-barra); border: 1px solid rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 14px 36px -10px rgba(0, 0, 0, .7); transition: transform .35s cubic-bezier(.2, .7, .2, 1), opacity .25s ease; }
+  .h-barra a { width: 86px; min-width: 0; min-height: 54px; justify-content: center; border-radius: 999px; font-size: 12px; }
+  .h-barra span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .h-barra a { color: #fff; }
+  .h-barra a[aria-current] { color: var(--no-botao); }
+  /* na troca de tela o nome desliga o vidro da barra: quem desfoca é o grupo */
+  [data-troca]::view-transition-group(barra) { border-radius: 999px; -webkit-backdrop-filter: var(--vidro-barra); backdrop-filter: var(--vidro-barra); }
+  .f-botao { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  /* com o foco do teclado nela, a barra fica */
+  .barra-fora .h-barra:not(:has(:focus-visible)) { transform: translateY(calc(100% + var(--barra-base) + 12px)); opacity: 0; pointer-events: none; }
+  .barra-fora .h-barra:not(:empty):not(:has(:focus-visible)) ~ .f-botao { transform: translateY(80px); }
+  html:has(.h-barra:not(:empty)) { scroll-padding-bottom: 100px; }
+  .estudos:has(.h-barra:not(:empty)) .e-rodape { padding-bottom: calc(92px + var(--barra-base)); }
+  .estudos:has(.h-barra:not(:empty)) .f-botao { bottom: calc(80px + var(--barra-base)); }
+  .estudos:has(.h-barra:not(:empty)):has(.f-botao:not([hidden])) .e-rodape { padding-bottom: calc(150px + var(--barra-base)); }
+  @media (prefers-reduced-transparency: reduce) { .h-barra:not(:empty) { background: #17171b; } }
+  @media (prefers-reduced-motion: reduce) { .h-barra:not(:empty), .f-botao { transition: none; } }
 }
 
 /* tela de entrada da liderança */
@@ -720,8 +743,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 .n-arte { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; height: 228px; padding: 38px 16px 16px; color: #fff; background: radial-gradient(120% 140% at 85% 10%, var(--luz-1), var(--luz-2) 55%, #1a0b44); }
 .n-arte::after { content: ""; position: absolute; inset: 0; background-image: var(--grao); opacity: .22; mix-blend-mode: overlay; pointer-events: none; }
 .n-icone { color: var(--acento); }
-.n-barra { display: flex; gap: 4px; width: 100%; padding: 6px; border-radius: 18px; background: #0e0e11; }
-.n-barra > span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 13px; color: var(--fraco); font-size: 12px; font-weight: 600; }
+.n-barra { display: flex; gap: 4px; width: 100%; padding: 6px; border-radius: 999px; background: #0e0e11; }
+.n-barra > span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 999px; color: var(--fraco); font-size: 12px; font-weight: 600; }
 .n-barra .ativo { background: var(--luz-1); color: var(--no-botao); }
 .n-texto { display: flex; flex-direction: column; gap: 10px; min-height: 196px; }
 .n-texto .rot { font-family: var(--rotulo); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--acento); }
