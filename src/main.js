@@ -531,27 +531,53 @@ async function initGaleria() {
     secao.querySelector('.mem-base').replaceChildren(eventos, todos);
     ScrollTrigger.refresh();
 
-    // as fotos passam devagar por dentro das letras; só carregam quando a seção está perto
-    const encher = async () => {
-        const palavra = secao.querySelector('.mem-palavra');
+    // As fotos do evento mais novo passam devagar por dentro das letras. Com o mouse (ou o Tab) em outro
+    // evento, entram as fotos dele; ao sair da lista, volta o mais novo.
+    const palavra = secao.querySelector('.mem-palavra');
+    const fitas = [];
+    const itens = [...eventos.children];
+    let atual = 0;
+    const mostrar = (i) => {
+        atual = i;
+        // se a fita ainda não carregou, a anterior continua até ela chegar
+        if (fitas[i]) fitas.forEach((f, n) => f?.classList.toggle('ativa', n === i));
+        itens.forEach((li, n) => li.classList.toggle('ativo', n === i));
+    };
+    const carregar = async (i) => {
+        const { previas, capa } = albuns[i];
         let fita;
         try {
-            fita = await fitaDeFotos(albuns, palavra.offsetHeight);
+            fita = await fitaDeFotos(previas ?? [capa], palavra.offsetHeight);
         } catch {
             return;
         }
-        const cheia = el('span', { class: 'mem-fita', 'aria-hidden': 'true' }, 'Memórias');
+        const camada = el('span', { class: 'mem-fita', 'aria-hidden': 'true' }, 'Memórias');
         // em "em", para acompanhar a palavra quando a janela muda de tamanho
         const largura = fita.largura / parseFloat(getComputedStyle(palavra).fontSize);
-        cheia.style.setProperty('--fita', `${largura}em`);
-        cheia.style.setProperty('--tempo', `${(largura * 6).toFixed(1)}s`);
-        cheia.style.backgroundImage = `url("${fita.url}")`;
-        palavra.append(cheia);
-        // fora da tela, a fita para
-        new IntersectionObserver(([v]) => cheia.classList.toggle('correndo', v.isIntersecting)).observe(palavra);
-        if (reduzirMovimento) return;
-        gsap.fromTo(cheia, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' });
+        camada.style.setProperty('--fita', `${largura}em`);
+        camada.style.setProperty('--tempo', `${(largura * 6).toFixed(1)}s`);
+        camada.style.backgroundImage = `url("${fita.url}")`;
+        palavra.append(camada);
+        camada.getBoundingClientRect(); // para a entrada também ter transição
+        fitas[i] = camada;
+        if (i === atual) mostrar(i);
     };
+    const encher = async () => {
+        await carregar(0);
+        mostrar(atual);
+        // no celular não há mouse para trocar de evento, então as outras fotos nem são baixadas
+        if (!matchMedia('(hover: hover)').matches) return;
+        eventos.addEventListener('pointerover', (e) => {
+            const i = itens.indexOf(e.target.closest('li'));
+            if (i >= 0 && i !== atual) mostrar(i);
+        });
+        eventos.addEventListener('pointerleave', () => mostrar(0));
+        eventos.addEventListener('focusin', (e) => mostrar(itens.indexOf(e.target.closest('li'))));
+        eventos.addEventListener('focusout', () => mostrar(0));
+        for (let i = 1; i < albuns.length; i++) await carregar(i);
+    };
+    // fora da tela, as fitas param
+    new IntersectionObserver(([v]) => palavra.classList.toggle('correndo', v.isIntersecting)).observe(palavra);
     new IntersectionObserver((vistos, o) => {
         if (!vistos.some((v) => v.isIntersecting)) return;
         o.disconnect();

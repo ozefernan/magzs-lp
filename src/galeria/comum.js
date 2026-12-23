@@ -11,9 +11,9 @@ const exemplo = (id, titulo, data, slug, fotos) => ({
     fotos: fotos.map((n) => ({ id: `${id}${n}`, src: `/exemplo/${n}.jpg`, mini: `/exemplo/${n}.jpg`, largura: TAMANHOS[n][0], altura: TAMANHOS[n][1] })),
 });
 const EXEMPLOS = [
-    exemplo('a', 'Acampa 2K26', '2026-12-04', 'acampa-2k26', [7, 1, 6, 4]),
-    exemplo('b', 'Noite de louvor', '2026-10-17', 'noite-de-louvor', [0, 3, 5]),
-    exemplo('c', 'Culto da família', '2026-08-15', 'culto-da-familia', [2, 5, 1]),
+    exemplo('a', 'Acampa 2K26', '2026-12-04', 'acampa-2k26', [1, 6, 4, 2]),
+    exemplo('b', 'Noite de louvor', '2026-10-17', 'noite-de-louvor', [0, 7, 3, 5]),
+    exemplo('c', 'Culto da família', '2026-08-15', 'culto-da-familia', [5, 3]),
 ];
 
 export async function buscarAlbuns(resumo = false) {
@@ -43,16 +43,9 @@ export function cardAlbum({ titulo, data, slug, capa, total }) {
             el('small', {}, `${dataPorExtenso(data)} · ${contarFotos(total)}`)));
 }
 
-/** Fotos para a palavra da página inicial: uma de cada evento por vez, do mais novo para o mais antigo */
-export function fotosDaPalavra(albuns) {
-    const previas = albuns.map((a) => a.previas ?? [a.capa]);
-    const maior = Math.max(...previas.map((p) => p.length));
-    return Array.from({ length: maior }, (_, i) => previas.map((p) => p[i])).flat().filter(Boolean);
-}
-
-/** Fita com todas as fotos lado a lado, para correr dentro da palavra. `altura` em pixels da tela. */
-export async function fitaDeFotos(albuns, altura) {
-    const fotos = await Promise.all(fotosDaPalavra(albuns).map(async (src) => {
+/** Fita com as fotos de um evento lado a lado, para correr dentro da palavra. `altura` em pixels da tela. */
+export async function fitaDeFotos(enderecos, altura) {
+    const fotos = await Promise.all(enderecos.map(async (src) => {
         const img = new Image();
         img.src = src;
         await img.decode();
