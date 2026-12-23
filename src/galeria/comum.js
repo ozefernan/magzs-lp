@@ -4,21 +4,10 @@
 // O vercel.json repassa /acampa2k26 para lá.
 export const GALERIA = '/acampa2k26/api/galeria';
 
-// SÓ PARA A PRÉVIA: eventos e desenhos de exemplo no lugar da galeria de verdade. Não levar para a main.
-const TAMANHOS = [[1200, 800], [1200, 800], [800, 1000], [1000, 1000], [1000, 1250], [1200, 800], [1200, 800], [800, 1000]];
-const exemplo = (id, titulo, data, slug, fotos) => ({
-    id, titulo, data, slug,
-    fotos: fotos.map((n) => ({ id: `${id}${n}`, src: `/exemplo/${n}.jpg`, mini: `/exemplo/${n}.jpg`, largura: TAMANHOS[n][0], altura: TAMANHOS[n][1] })),
-});
-const EXEMPLOS = [
-    exemplo('a', 'Acampa 2K26', '2026-12-04', 'acampa-2k26', [1, 6, 4, 2]),
-    exemplo('b', 'Noite de louvor', '2026-10-17', 'noite-de-louvor', [0, 7, 3, 5]),
-    exemplo('c', 'Culto da família', '2026-08-15', 'culto-da-familia', [5, 3]),
-];
-
 export async function buscarAlbuns(resumo = false) {
-    if (!resumo) return EXEMPLOS;
-    return EXEMPLOS.map(({ fotos, ...e }) => ({ ...e, capa: fotos[0].mini, previas: fotos.map((f) => f.mini), total: fotos.length }));
+    const r = await fetch(`${GALERIA}${resumo ? '?resumo' : ''}`);
+    if (!r.ok) throw new Error(`galeria ${r.status}`);
+    return (await r.json()).albuns;
 }
 
 /** "2026-12-04" vira "4 de dezembro de 2026" */
