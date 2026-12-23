@@ -14,7 +14,7 @@ import '@fontsource/silkscreen/latin-400.css';
 import '@fontsource/caveat/latin-700.css';
 import './styles/main.css';
 import './styles/galeria.css';
-import { buscarAlbuns, contarFotos, dataPorExtenso, el, fotosDaPalavra } from './galeria/comum.js';
+import { buscarAlbuns, contarFotos, dataPorExtenso, el, fitaDeFotos } from './galeria/comum.js';
 import { initTemporada } from './temporada.js';
 import { proximoEncontro, RETORNO } from './encontro.js';
 
@@ -531,26 +531,26 @@ async function initGaleria() {
     secao.querySelector('.mem-base').replaceChildren(eventos, todos);
     ScrollTrigger.refresh();
 
-    // a palavra só se enche depois que as fotos carregaram, e só quando a seção está perto
+    // as fotos passam devagar por dentro das letras; só carregam quando a seção está perto
     const encher = async () => {
-        const partes = fotosDaPalavra(albuns);
-        const carregou = await Promise.all(partes.map(({ foto }) => {
-            const img = new Image();
-            img.src = foto;
-            return img.decode().then(() => true, () => false);
-        }));
-        if (carregou.includes(false)) return;
-        const cheia = el('span', { class: 'mem-cheia', 'aria-hidden': 'true' }, ...partes.map(({ letras, foto }) => {
-            const parte = el('span', {}, letras);
-            parte.style.backgroundImage = `url("${foto}")`;
-            return parte;
-        }));
-        secao.querySelector('.mem-palavra').append(cheia);
+        const palavra = secao.querySelector('.mem-palavra');
+        let fita;
+        try {
+            fita = await fitaDeFotos(albuns, palavra.offsetHeight);
+        } catch {
+            return;
+        }
+        const cheia = el('span', { class: 'mem-fita', 'aria-hidden': 'true' }, 'Memórias');
+        // em "em", para acompanhar a palavra quando a janela muda de tamanho
+        const largura = fita.largura / parseFloat(getComputedStyle(palavra).fontSize);
+        cheia.style.setProperty('--fita', `${largura}em`);
+        cheia.style.setProperty('--tempo', `${(largura * 6).toFixed(1)}s`);
+        cheia.style.backgroundImage = `url("${fita.url}")`;
+        palavra.append(cheia);
+        // fora da tela, a fita para
+        new IntersectionObserver(([v]) => cheia.classList.toggle('correndo', v.isIntersecting)).observe(palavra);
         if (reduzirMovimento) return;
-        gsap.fromTo(cheia, { clipPath: 'inset(0 100% 0 0)' }, {
-            clipPath: 'inset(0 0% 0 0)', duration: 1.6, ease: 'power2.inOut', clearProps: 'clipPath',
-            scrollTrigger: { trigger: secao, start: 'top 60%', once: true },
-        });
+        gsap.fromTo(cheia, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.out' });
     };
     new IntersectionObserver((vistos, o) => {
         if (!vistos.some((v) => v.isIntersecting)) return;

@@ -8,9 +8,7 @@ test('foto reduzida mantém a proporção e nunca aumenta', () => {
     assert.deepEqual(caber(800, 600, 1600), { largura: 800, altura: 600 });
 });
 
-test('palavra da página inicial divide as letras conforme as fotos', () => {
-    const letras = (...previas) => fotosDaPalavra(previas.map((p) => ({ previas: p }))).map((p) => p.letras + p.foto);
-    assert.deepEqual(letras(['a']), ['Memóriasa']);
-    assert.deepEqual(letras(['a', 'b', 'c'], ['x']), ['Mea', 'móx', 'rib', 'asc']);
-    assert.deepEqual(fotosDaPalavra([{ capa: 'a' }, { capa: 'b' }]).map((p) => p.foto), ['a', 'b']);
+test('palavra da página inicial alterna as fotos dos eventos', () => {
+    assert.deepEqual(fotosDaPalavra([{ previas: ['a', 'b', 'c'] }, { previas: ['x'] }]), ['a', 'x', 'b', 'c']);
+    assert.deepEqual(fotosDaPalavra([{ capa: 'a' }, { capa: 'b' }]), ['a', 'b']);
 });

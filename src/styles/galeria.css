@@ -30,8 +30,10 @@
 .mem-palavra { position: relative; width: max-content; margin: 18px auto 26px; font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: min(14.4vw, 270px); line-height: 1.2; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; font-kerning: none; color: var(--bg); user-select: none; }
 /* o preenchimento por cima do contorno esconde as linhas internas das letras */
 .mem-palavra > span { display: block; -webkit-text-stroke: 3px var(--luz-1); paint-order: stroke fill; }
-.mem-palavra > .mem-cheia { position: absolute; inset: 0; display: flex; color: transparent; -webkit-text-stroke: 0; }
-.mem-cheia span { background: var(--luz-1) center / cover no-repeat; -webkit-background-clip: text; background-clip: text; }
+.mem-palavra > .mem-fita { position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 0; background: 0 0 / var(--fita) 100% repeat-x; -webkit-background-clip: text; background-clip: text; animation: mem-fita var(--tempo) linear infinite paused; }
+.mem-palavra > .correndo { animation-play-state: running; }
+@keyframes mem-fita { to { background-position-x: calc(-1 * var(--fita)); } }
+@media (prefers-reduced-motion: reduce) { .mem-palavra > .mem-fita { animation: none; } }
 .mem-base { display: flex; flex-direction: column; gap: 32px; }
 .mem-aviso { padding-top: 26px; border-top: 1px solid var(--linha); font-size: clamp(22px, 3vw, 34px); text-transform: uppercase; }
 .mem-eventos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 28px; }
