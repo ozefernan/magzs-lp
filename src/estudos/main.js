@@ -472,7 +472,7 @@ function telaEstudo(estudo) {
     let rotuloDestaque = 'Leitura de hoje';
     if (naoComecou) rotuloDestaque = destaque?.dia === 1 ? 'Primeira leitura' : 'Próxima leitura';
     else if (destaque && destaque.dia < hoje) rotuloDestaque = 'Continue daqui';
-    else if (destaque && destaque.dia > hoje) rotuloDestaque = 'Hoje já foi. Quer adiantar?';
+    else if (destaque && destaque.dia > hoje) rotuloDestaque = 'Leitura de hoje feita. Quer adiantar?';
     const dataDestaque = destaque && dataDoDia(estudo, destaque.dia);
 
     app.innerHTML = `

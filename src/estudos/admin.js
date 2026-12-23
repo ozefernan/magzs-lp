@@ -26,12 +26,12 @@ export function juntar(perfis, resumo) {
     return [...pessoas.values()];
 }
 
-/** "Ativo hoje", "Ativo ontem", "Ativo há N dias", contando pelos dias do calendário local */
+/** "Última atividade hoje", "ontem" ou "há N dias", contando pelos dias do calendário local */
 export function quando(iso, agora = new Date()) {
     if (!iso) return 'Sem atividade';
     const meiaNoite = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
     const dias = Math.max(0, Math.round((meiaNoite(agora) - meiaNoite(new Date(iso))) / DIA_MS));
-    return `Ativo ${dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`}`;
+    return `Última atividade ${dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`}`;
 }
 
 const ORDENS = {
@@ -201,7 +201,7 @@ export async function telaAdmin(ctx) {
                 </select>
             </label>
         </div>
-        ${paraConfirmar ? `<p class="e-aviso v-aviso">${paraConfirmar === 1 ? 'Uma pessoa sem conta tem' : `${paraConfirmar} pessoas sem conta têm`} uma conta parecida. <button type="button" class="e-link-hoje" id="verParecidas">Conferir</button></p>` : ''}
+        ${paraConfirmar ? `<p class="e-aviso v-aviso">${paraConfirmar === 1 ? 'Encontramos uma conta que pode ser de alguém da lista.' : `Encontramos contas que podem ser de ${paraConfirmar} pessoas da lista.`} <button type="button" class="e-link-hoje" id="verParecidas">Conferir</button></p>` : ''}
         <section class="a-lista" id="lista" aria-label="Integrantes" aria-live="polite"></section>` : `
         <div class="card tracejado e-vazio">
             <h2 class="grande">Ninguém por aqui ainda</h2>

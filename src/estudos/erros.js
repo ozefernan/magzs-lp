@@ -12,7 +12,7 @@ const DADOS = {
     user_not_found: 'E-mail ou senha incorretos.',
     user_already_exists: 'Já existe uma conta com esse e-mail. Tente entrar.',
     email_exists: 'Já existe uma conta com esse e-mail. Tente entrar.',
-    weak_password: 'A senha não serve. Use pelo menos 8 caracteres.',
+    weak_password: 'Escolha uma senha mais forte, com pelo menos 8 caracteres.',
     email_address_invalid: 'E-mail inválido.',
     email_not_confirmed: 'Confirme seu e-mail antes de entrar. Procure a mensagem do MAG na sua caixa de entrada.',
 };

@@ -156,16 +156,18 @@ export function montarEmail(evento) {
     return { subject: `${codigo} é o seu código • MAG Hub`, html, text }
   }
 
+  // junto do texto, "Vale por 1 hora" pareceria falar do acesso à conta
+  const valeLink = vale.replace('Vale', 'Este link vale')
   const url = String(event_data.link_url || '')
   const html = layout({
     rotulo: t.rotulo,
     titulo: t.titulo,
     saudacao,
-    texto: `${t.texto}${vale ? ' ' + vale : ''}`,
+    texto: `${t.texto}${valeLink ? ' ' + valeLink : ''}`,
     miolo: botao(url, t.botao),
     rodape: t.rodape,
     preheader: t.texto,
   })
-  const text = `${saudacao}\n\n${t.texto} ${vale}\n\n${t.botao}: ${url}\n\n${t.rodape}\n\nMAG Zona Sul · magzs.com.br`
+  const text = `${saudacao}\n\n${t.texto} ${valeLink}\n\n${t.botao}: ${url}\n\n${t.rodape}\n\nMAG Zona Sul · magzs.com.br`
   return { subject: t.assunto, html, text }
 }

@@ -84,7 +84,7 @@ function leitura(plano, ctx) {
     const data = destaque && dataDoDia(plano, destaque.dia);
     let rotulo = 'Leitura de hoje';
     if (hoje === 0) rotulo = destaque?.dia === 1 ? 'Primeira leitura' : 'Próxima leitura';
-    else if (leuHoje) rotulo = 'Hoje já foi. Próxima';
+    else if (leuHoje) rotulo = 'Próxima leitura';
 
     const faltam = hoje === 0 ? faltamDias(plano, ctx) : 0;
     const [antes, numero, depois] = !destaque
@@ -156,9 +156,9 @@ function textoSequencia(seq, recuperar, leituras) {
     if (recuperar) {
         const falta = n === 1 ? 'Ficou 1 leitura para trás' : `Ficaram ${n} leituras para trás`;
         const ganho = seq.antes ? `voltar a ${contarDias(seq.recuperada)} seguidos` : 'ficar em dia';
-        return `${falta}. ${n === 1 ? 'Leia' : 'Comece por'} <b>${leituras(recuperar)}</b> (dia ${recuperar.dia}) para ${ganho}.`;
+        return `${falta}. ${n === 1 ? 'Leia' : `Leia ${n === 2 ? 'as duas' : 'todas'}, começando por`} <b>${leituras(recuperar)}</b> (dia ${recuperar.dia})${n === 1 ? '' : ','} para ${ganho}.`;
     }
-    if (n) return 'Sem peso: siga pela leitura de hoje. As que ficaram para trás continuam no calendário do plano.';
+    if (n) return 'Tudo bem! Siga pela leitura de hoje. As que ficaram para trás continuam no calendário do plano.';
     if (seq.leuHoje) return 'Leitura de hoje feita. Amanhã tem mais!';
     return seq.dias ? `Leia hoje para chegar a ${contarDias(seq.dias + 1)} seguidos.` : 'Leia hoje para começar sua sequência.';
 }
