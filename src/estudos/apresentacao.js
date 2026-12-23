@@ -5,7 +5,7 @@ import { abasLiberadas, OPCOES } from './admin.js';
 import { secaoDa, SECOES } from './navegacao.js';
 
 const PARTES = [
-    { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui ficam a leitura de hoje, seus dias seguidos e o próximo MAG. Leu? Toque em “Marcar como lido”.' },
+    { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui você encontra a leitura de hoje, seus dias seguidos e o próximo MAG. Leu? Toque em “Marcar como lido”.' },
     { id: 'estudos', titulo: 'Tudo para estudar', texto: 'Os planos de leitura, como o 365 Dias com Jesus, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.' },
     { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Monte seu devocional com louvor, leitura e oração, e coloque no seu calendário.' },
     { id: 'lideranca', titulo: 'Para quem lidera', texto: 'As telas que o seu perfil pode abrir, como a lista de integrantes, ficam reunidas aqui.' },
