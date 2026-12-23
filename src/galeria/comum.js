@@ -32,12 +32,26 @@ export function cardAlbum({ titulo, data, slug, capa, total }) {
             el('small', {}, `${dataPorExtenso(data)} · ${contarFotos(total)}`)));
 }
 
-const PALAVRA = [['Memórias'], ['Memó', 'rias'], ['Mem', 'óri', 'as'], ['Me', 'mó', 'ri', 'as']];
-
-/** Até 4 fotos para encher a palavra: uma de cada evento por vez, do mais novo para o mais antigo */
-export function fotosDaPalavra(albuns) {
-    const previas = albuns.map((a) => a.previas ?? [a.capa]);
-    const maior = Math.max(...previas.map((p) => p.length));
-    const fotos = Array.from({ length: maior }, (_, i) => previas.map((p) => p[i])).flat().filter(Boolean).slice(0, 4);
-    return PALAVRA[fotos.length - 1].map((letras, i) => ({ letras, foto: fotos[i] }));
+/** Fita com as fotos de um evento lado a lado, para correr dentro da palavra. `altura` em pixels da tela. */
+export async function fitaDeFotos(enderecos, altura) {
+    const fotos = await Promise.all(enderecos.map(async (src) => {
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        return img;
+    }));
+    const escala = Math.min(devicePixelRatio, 1.5);
+    const h = Math.round(altura * escala);
+    const w = Math.round(h * 1.5); // cada foto vira um quadro 3 por 2
+    const tela = document.createElement('canvas');
+    tela.width = w * fotos.length;
+    tela.height = h;
+    const c = tela.getContext('2d');
+    fotos.forEach((f, i) => {
+        const z = Math.max(w / f.naturalWidth, h / f.naturalHeight);
+        const [lw, lh] = [w / z, h / z];
+        c.drawImage(f, (f.naturalWidth - lw) / 2, (f.naturalHeight - lh) / 2, lw, lh, i * w, 0, w, h);
+    });
+    const blob = await new Promise((ok) => tela.toBlob(ok, 'image/jpeg', 0.85));
+    return { url: URL.createObjectURL(blob), largura: tela.width / escala };
 }
