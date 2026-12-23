@@ -26,12 +26,13 @@ function boasVindas(acesso) {
             itens: ['Admin: vê tudo, menos a tela de Acessos.', 'Líder: vê só as telas que você liberar, como os integrantes do próprio GCEM.', 'Integrante: não vê a liderança, a não ser que você libere alguma tela.'],
         };
     }
-    const pedir = 'Precisa de algo além disso? Fale com o Master.';
+    // "Master" é um nome só de quem tem esse perfil; para os outros, é o suporte
+    const pedir = 'Precisa de algo além disso? Fale com o suporte.';
     if (papel === 'admin') {
         return {
             titulo: 'Você é Admin',
             texto: 'Você vê todas as telas da liderança, com os integrantes de todos os GCEMs.',
-            itens: ['Só a tela de Acessos fica de fora. Quem muda o perfil das pessoas é o Master.', pedir],
+            itens: ['Só a tela de Acessos fica de fora. Quem muda o perfil das pessoas é o suporte.', pedir],
         };
     }
     const nomes = Object.keys(FUNCIONALIDADES)
@@ -39,7 +40,7 @@ function boasVindas(acesso) {
         .map((f) => FUNCIONALIDADES[f] + (f === 'integrantes' && gcem ? ` do GCEM ${gcem}` : ''));
     return {
         titulo: papel === 'lider' ? `Você é ${PAPEIS.lider}` : 'Você ajuda a liderança',
-        texto: `O Master escolhe o que cada pessoa pode ver. Para você está liberado: ${emLista(nomes)}.`,
+        texto: `Você tem acesso a: ${emLista(nomes)}.`,
         itens: [pedir],
     };
 }
