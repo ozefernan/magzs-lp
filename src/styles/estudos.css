@@ -195,6 +195,9 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 [data-troca] .h-nav a:nth-child(3) span { view-transition-name: parte-3; }
 [data-troca] .h-nav a:nth-child(4) span { view-transition-name: parte-4; }
 [data-troca]::view-transition-group(parte-roxa) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+/* os nomes ficam parados e inteiros: sem isso cada um apaga e acende durante a troca */
+[data-troca]::view-transition-old(parte-1), [data-troca]::view-transition-old(parte-2), [data-troca]::view-transition-old(parte-3), [data-troca]::view-transition-old(parte-4) { display: none; }
+[data-troca]::view-transition-new(parte-1), [data-troca]::view-transition-new(parte-2), [data-troca]::view-transition-new(parte-3), [data-troca]::view-transition-new(parte-4) { animation: none; }
 [data-troca]::view-transition-old(parte-roxa), [data-troca]::view-transition-new(parte-roxa) { height: 100%; }
 
 /* no login: título e fundo parados, só o card muda de conteúdo e de altura */
@@ -645,9 +648,9 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 .h-nav a { position: relative; display: flex; align-items: center; color: var(--sub); font-weight: 600; text-decoration: none; }
 .h-nav a:hover { color: #fff; }
 .h-nav i { position: absolute; inset: 0; border-radius: inherit; background: var(--luz-1); }
-.h-nav span { position: relative; }
+.h-nav span { position: relative; z-index: 1; }
 .h-nav a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
-.h-topo { display: flex; gap: 2px; margin-right: auto; }
+.h-topo { isolation: isolate; display: flex; gap: 2px; margin-right: auto; }
 .h-topo a { min-height: 44px; padding: 0 15px; border-radius: 999px; font-size: 15px; }
 .h-topo a[aria-current] { color: var(--no-botao); }
 .h-topo svg { display: none; }
