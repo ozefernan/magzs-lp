@@ -645,14 +645,20 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 @media (max-width: 960px) {
   .h-topo { display: none; }
   .e-area:has(+ .h-topo:not(:empty)) { margin-right: auto; }
-  .h-barra:not(:empty) { position: fixed; inset: auto 0 0; z-index: 45; display: flex; gap: 4px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #0e0e11; border-top: 1px solid var(--linha); }
-  .h-barra a { flex: 1; min-width: 0; min-height: 54px; flex-direction: column; justify-content: center; gap: 4px; border-radius: 14px; font-size: 12px; color: var(--fraco); }
-  .h-barra a[aria-current] { color: #fff; background: color-mix(in srgb, var(--luz-1) 26%, transparent); }
-  .h-barra a[aria-current] svg { color: var(--destaque); }
-  html:has(.h-barra:not(:empty)) { scroll-padding-bottom: 90px; }
-  .estudos:has(.h-barra:not(:empty)) .e-rodape { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
-  .estudos:has(.h-barra:not(:empty)) .f-botao { bottom: calc(86px + env(safe-area-inset-bottom)); }
-  .estudos:has(.h-barra:not(:empty)):has(.f-botao:not([hidden])) .e-rodape { padding-bottom: calc(154px + env(safe-area-inset-bottom)); }
+  /* cápsula solta da borda; sai e volta com a rolagem (iniciarBarra, em transicao.js). Sem vidro: ele engasga no celular */
+  .estudos { --barra-base: max(14px, calc(env(safe-area-inset-bottom) - 6px)); }
+  .h-barra:not(:empty) { position: fixed; inset: auto 12px var(--barra-base); z-index: 45; display: flex; gap: 2px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 6px; border-radius: 999px; background: #17171b; border: 1px solid var(--linha); box-shadow: 0 14px 36px -10px rgba(0, 0, 0, .85); transition: transform .35s cubic-bezier(.2, .7, .2, 1), opacity .25s ease; }
+  .h-barra a { width: 86px; min-width: 0; min-height: 54px; flex-direction: column; justify-content: center; gap: 3px; border-radius: 999px; font-size: 12px; }
+  .h-barra a[aria-current] { color: var(--no-botao); background: var(--luz-1); }
+  .f-botao { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  /* com o foco do teclado nela, a barra fica */
+  .barra-fora .h-barra:not(:has(:focus-visible)) { transform: translateY(calc(100% + var(--barra-base) + 12px)); opacity: 0; pointer-events: none; }
+  .barra-fora .h-barra:not(:empty):not(:has(:focus-visible)) ~ .f-botao { transform: translateY(80px); }
+  html:has(.h-barra:not(:empty)) { scroll-padding-bottom: 100px; }
+  .estudos:has(.h-barra:not(:empty)) .e-rodape { padding-bottom: calc(92px + var(--barra-base)); }
+  .estudos:has(.h-barra:not(:empty)) .f-botao { bottom: calc(80px + var(--barra-base)); }
+  .estudos:has(.h-barra:not(:empty)):has(.f-botao:not([hidden])) .e-rodape { padding-bottom: calc(150px + var(--barra-base)); }
+  @media (prefers-reduced-motion: reduce) { .h-barra:not(:empty), .f-botao { transition: none; } }
 }
 
 /* tela de entrada da liderança */
@@ -720,8 +726,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 .n-arte { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; height: 228px; padding: 38px 16px 16px; color: #fff; background: radial-gradient(120% 140% at 85% 10%, var(--luz-1), var(--luz-2) 55%, #1a0b44); }
 .n-arte::after { content: ""; position: absolute; inset: 0; background-image: var(--grao); opacity: .22; mix-blend-mode: overlay; pointer-events: none; }
 .n-icone { color: var(--acento); }
-.n-barra { display: flex; gap: 4px; width: 100%; padding: 6px; border-radius: 18px; background: #0e0e11; }
-.n-barra > span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 13px; color: var(--fraco); font-size: 12px; font-weight: 600; }
+.n-barra { display: flex; gap: 4px; width: 100%; padding: 6px; border-radius: 999px; background: #0e0e11; }
+.n-barra > span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 999px; color: var(--fraco); font-size: 12px; font-weight: 600; }
 .n-barra .ativo { background: var(--luz-1); color: var(--no-botao); }
 .n-texto { display: flex; flex-direction: column; gap: 10px; min-height: 196px; }
 .n-texto .rot { font-family: var(--rotulo); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--acento); }

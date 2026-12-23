@@ -14,6 +14,7 @@ const CHAVE = 'mag-rolagem';
 let posicoes = {};
 let atual = 0;
 let navegadorAnimou = false;
+let ultimaRolagem = 0;
 let transicaoAtual = null;
 
 function salvarPosicao() {
@@ -62,7 +63,34 @@ export function novaEntrada() {
 export const rolagemInicial = () => posicoes[atual] ?? 0;
 
 // 'instant': o site usa scroll-behavior smooth, que faria a tela nova deslizar até o lugar
-export const rolarPara = (y) => window.scrollTo({ top: y, behavior: 'instant' });
+export function rolarPara(y) {
+    window.scrollTo({ top: y, behavior: 'instant' });
+    ultimaRolagem = window.scrollY;
+}
+
+/**
+ * No celular a barra sai quando a pessoa rola para baixo e volta quando ela sobe um pouco,
+ * chega ao começo ou ao fim da página, ou troca de tela. A rolagem feita por rolarPara não conta.
+ */
+export function iniciarBarra() {
+    const raiz = document.documentElement;
+    let andou = 0; // quanto rolou sem mudar de sentido
+    const mostrar = (sim) => raiz.classList.toggle('barra-fora', !sim);
+    window.addEventListener('scroll', () => {
+        const fim = raiz.scrollHeight - window.innerHeight;
+        const y = Math.min(Math.max(0, window.scrollY), fim); // o iPhone passa do limite e volta
+        const passo = y - ultimaRolagem;
+        ultimaRolagem = y;
+        if (!passo) return;
+        andou = Math.sign(passo) === Math.sign(andou) ? andou + passo : passo;
+        if (y < 40 || fim - y < 40 || andou < -24) mostrar(true);
+        else if (andou > 24) mostrar(false);
+    }, { passive: true });
+    window.addEventListener('hashchange', () => {
+        andou = 0;
+        mostrar(true);
+    });
+}
 
 // ---------- Troca de tela ----------
 
