@@ -188,6 +188,15 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 [data-parte="abas"]::view-transition-group(aba-roxa) { border-radius: 999px; background: var(--luz-1); animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 [data-parte="abas"]::view-transition-image-pair(aba-roxa) { display: none; }
 
+/* entre as partes do Hub: a bolinha roxa desliza até a escolhida, por baixo dos nomes */
+[data-troca] .h-nav i { view-transition-name: parte-roxa; }
+[data-troca] .h-nav a:nth-child(1) span { view-transition-name: parte-1; }
+[data-troca] .h-nav a:nth-child(2) span { view-transition-name: parte-2; }
+[data-troca] .h-nav a:nth-child(3) span { view-transition-name: parte-3; }
+[data-troca] .h-nav a:nth-child(4) span { view-transition-name: parte-4; }
+[data-troca]::view-transition-group(parte-roxa) { animation-duration: .35s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+[data-troca]::view-transition-old(parte-roxa), [data-troca]::view-transition-new(parte-roxa) { height: 100%; }
+
 /* no login: título e fundo parados, só o card muda de conteúdo e de altura */
 [data-parte="cartao"] .e-form { view-transition-name: cartao; }
 [data-parte="cartao"]::view-transition-old(conteudo) { display: none; }
@@ -633,12 +642,14 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 
 /* ---------- Navegação do Hub (src/estudos/navegacao.js) ---------- */
 .h-nav:empty { display: none; }
-.h-nav a { display: flex; align-items: center; color: var(--sub); font-weight: 600; text-decoration: none; }
+.h-nav a { position: relative; display: flex; align-items: center; color: var(--sub); font-weight: 600; text-decoration: none; }
 .h-nav a:hover { color: #fff; }
+.h-nav i { position: absolute; inset: 0; border-radius: inherit; background: var(--luz-1); }
+.h-nav span { position: relative; }
 .h-nav a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .h-topo { display: flex; gap: 2px; margin-right: auto; }
 .h-topo a { min-height: 44px; padding: 0 15px; border-radius: 999px; font-size: 15px; }
-.h-topo a[aria-current] { background: var(--luz-1); color: var(--no-botao); }
+.h-topo a[aria-current] { color: var(--no-botao); }
 .h-topo svg { display: none; }
 .h-barra { display: none; }
 .e-area:has(+ .h-topo:not(:empty)) { margin-right: 0; }
@@ -648,8 +659,9 @@ html:has(.estudos) { scroll-padding-top: 96px; }
   /* cápsula solta da borda; sai e volta com a rolagem (iniciarBarra, em transicao.js). Sem vidro: ele engasga no celular */
   .estudos { --barra-base: max(14px, calc(env(safe-area-inset-bottom) - 6px)); }
   .h-barra:not(:empty) { position: fixed; inset: auto 12px var(--barra-base); z-index: 45; display: flex; gap: 2px; width: fit-content; max-width: calc(100% - 24px); margin-inline: auto; padding: 6px; border-radius: 999px; background: #17171b; border: 1px solid var(--linha); box-shadow: 0 14px 36px -10px rgba(0, 0, 0, .85); transition: transform .35s cubic-bezier(.2, .7, .2, 1), opacity .25s ease; }
-  .h-barra a { width: 86px; min-width: 0; min-height: 54px; flex-direction: column; justify-content: center; gap: 3px; border-radius: 999px; font-size: 12px; }
-  .h-barra a[aria-current] { color: var(--no-botao); background: var(--luz-1); }
+  .h-barra a { width: 86px; min-width: 0; min-height: 54px; justify-content: center; border-radius: 999px; font-size: 12px; }
+  .h-barra span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .h-barra a[aria-current] { color: var(--no-botao); }
   .f-botao { transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
   /* com o foco do teclado nela, a barra fica */
   .barra-fora .h-barra:not(:has(:focus-visible)) { transform: translateY(calc(100% + var(--barra-base) + 12px)); opacity: 0; pointer-events: none; }
