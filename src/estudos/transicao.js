@@ -16,6 +16,7 @@ let atual = 0;
 let navegadorAnimou = false;
 let ultimaRolagem = 0;
 let transicaoAtual = null;
+let animandoDesde = Infinity;
 
 function salvarPosicao() {
     posicoes[atual] = window.scrollY;
@@ -124,7 +125,10 @@ export function trocarTela(desenhar, { sentido = '', y = 0, parte = '' } = {}) {
     if (parte) raiz.dataset.parte = parte; // só um pedaço da tela troca: 'abas' ou 'cartao'
     else delete raiz.dataset.parte;
     const transicao = document.startViewTransition(atualizar);
-    transicao.ready.catch(() => {}); // outra troca começou antes: esta só não anima
+    animandoDesde = Infinity;
+    transicao.ready.then(() => {
+        if (transicaoAtual === transicao) animandoDesde = performance.now();
+    }, () => {}); // outra troca começou antes: esta só não anima
     transicao.finished.catch(() => {}).then(() => {
         if (transicaoAtual !== transicao) return;
         delete raiz.dataset.troca;
@@ -132,6 +136,42 @@ export function trocarTela(desenhar, { sentido = '', y = 0, parte = '' } = {}) {
     });
     transicaoAtual = transicao;
     return transicao.updateCallbackDone;
+}
+
+const CLICAVEIS = 'a, button, input, select, textarea, label, summary';
+const ASSENTA = 150; // a partir daqui a tela nova já está praticamente no lugar
+
+/**
+ * Durante a animação o navegador não entrega os toques a nada da página, e eles se perdiam.
+ * Aqui o toque termina a animação na hora e vale para o que estava embaixo do dedo. No começo só
+ * valem a barra e o topo, que ficam parados: o resto ainda está andando.
+ */
+export function iniciarToques() {
+    let toque = null;
+    let repetido = false; // o clique do próprio navegador, se vier depois, seria o segundo
+    document.addEventListener('pointerdown', (e) => {
+        repetido = false;
+        const perdido = document.documentElement.dataset.troca != null && !e.target.closest?.(CLICAVEIS);
+        toque = perdido && e.isPrimary && e.button === 0
+            ? { x: e.clientX, y: e.clientY, assentou: e.timeStamp - animandoDesde > ASSENTA }
+            : null;
+    }, true);
+    document.addEventListener('pointerup', async (e) => {
+        const inicio = toque;
+        toque = null;
+        if (!inicio || Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 10) return;
+        repetido = true;
+        if (document.documentElement.dataset.troca != null) transicaoAtual.skipTransition();
+        await fimDaTroca();
+        const alvo = document.elementFromPoint(inicio.x, inicio.y)?.closest(CLICAVEIS);
+        if (alvo && (inicio.assentou || alvo.closest('.h-nav, .e-topo'))) alvo.click();
+    }, true);
+    document.addEventListener('click', (e) => {
+        if (!repetido || !e.isTrusted) return;
+        repetido = false;
+        e.preventDefault();
+        e.stopPropagation();
+    }, true);
 }
 
 /** Espera a animação terminar, inclusive a de outra troca que comece no meio */
