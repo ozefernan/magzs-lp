@@ -12,7 +12,7 @@
         // F5 sempre volta pro topo (o navegador costuma lembrar onde estava)
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         if (!location.hash) window.scrollTo(0, 0);
-        // Natal: a mensagem e as luzinhas do topo saem sozinhas à meia-noite do dia 25 para o 26 (?natal mostra depois disso)
+        // Natal: as luzinhas do topo saem sozinhas à meia-noite do dia 25 para o 26 (?natal mostra depois disso)
         if (Date.now() < Date.parse('2026-12-26T00:00:00-03:00') || /[?&]natal\b/.test(location.search)) document.documentElement.classList.add('natal');
         // Abertura: completa na primeira vez, curta no F5 (ou chegando de outra página do site)
         // e nenhuma quando a pessoa volta para a página inicial no meio da navegação.
@@ -115,7 +115,6 @@
             </div>
             <div class="wrap">
                 <div class="hero-txt">
-                    <p class="natal-msg entra"><i aria-hidden="true">✦</i> Feliz Natal, família MAG!</p>
                     <h1 class="titulo dividir" data-intro>Marcando<br>a <span class="o">geração</span></h1>
                     <p class="lead entra">
                         O <b>MAG</b> é um espaço para relacionamentos significativos e espirituais,

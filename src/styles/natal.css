@@ -1,8 +1,8 @@
 /* ============================================
-   Natal: mensagem no topo e luzinhas penduradas na barra.
-   Só aparece com a classe "natal" no <html> (data no <head> do index.html).
+   Natal: luzinhas penduradas na barra do topo.
+   Só aparecem com a classe "natal" no <html> (data no <head> do index.html).
    ============================================ */
-.natal-luzes, .natal-msg { display: none; }
+.natal-luzes { display: none; }
 
 .natal .natal-luzes { display: flex; position: absolute; z-index: 1; top: 79px; left: 0; right: 0; width: calc(100% - 90px); max-width: 1134px; margin: 0 auto; pointer-events: none; }
 .natal-fio { position: relative; flex: 1; height: 30px; transform-origin: 50% 0; animation: natal-balanco 5s ease-in-out infinite alternate; }
@@ -21,9 +21,6 @@
 .natal-fio i:nth-of-type(2)::before { animation-delay: -1.7s; }
 .natal-fio i:nth-of-type(3)::before { animation-delay: -.8s; }
 .natal-fio i:nth-of-type(4)::before { animation-delay: -2.9s; }
-
-.natal .natal-msg { display: block; font-family: var(--rotulo); font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
-.natal-msg i { margin-right: 6px; font-style: normal; color: var(--acento); }
 
 @keyframes natal-balanco { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
 @keyframes natal-pisca { from { opacity: .25; } to { opacity: 1; } }
