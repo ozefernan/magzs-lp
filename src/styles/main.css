@@ -188,12 +188,13 @@ main { counter-reset: secao; }
 .hero-card-dia small { font-family: var(--rotulo); font-size: 13px; letter-spacing: .14em; }
 .hero-card-volta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--linha); font-family: var(--rotulo); font-size: 12px; }
 .hero-card-volta b { color: #fff; font-weight: 500; }
-/* no celular, o topo fica com um botão só */
-@media (max-width: 700px) { .hero .so-largo { display: none; } }
+/* no celular, o topo fica com um botão só, e a volta em fevereiro sobe para o rótulo do card */
+.so-celular { display: none; }
+@media (max-width: 700px) { .hero .so-largo { display: none; } .so-celular { display: inline; } }
 /* no celular, o card das férias vira uma linha só: data, nome e seta (o card inteiro é o link) */
 @media (max-width: 700px) {
   .hero-card.ferias { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 18px; max-width: none; }
-  .ferias .rot { grid-column: 1 / -1; }
+  .ferias .rot { grid-column: 1 / -1; white-space: nowrap; }
   .ferias .hero-card-txt, .ferias .hero-card-volta { display: none; }
   .ferias .hero-card-topo { gap: 14px; }
   .ferias .hero-card-dia { width: 60px; height: 64px; border-radius: 14px; gap: 4px; }
@@ -204,7 +205,7 @@ main { counter-reset: secao; }
   .ferias .btn::before { content: "→"; font-size: 18px; }
   .ferias .btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 }
-@media (max-width: 350px) { .ferias .hero-card-topo .grande { font-size: 18px; } }
+@media (max-width: 350px) { .ferias .rot { letter-spacing: .06em; } .ferias .hero-card-topo .grande { font-size: 18px; } }
 .contagem { display: flex; gap: 8px; }
 .contagem[hidden] { display: none; }
 .contagem .hora { min-width: 0; }
