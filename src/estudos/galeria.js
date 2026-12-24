@@ -6,6 +6,7 @@ import { mensagemErro } from './erros.js';
 import { abasAdmin } from './admin.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
 import { prepararFoto } from './imagem.js';
+import { enviarTodos, semConserto } from './fila.js';
 import { contarFotos, dataPorExtenso } from '../galeria/comum.js';
 
 export const buscarGaleria = (api) => buscarComMemoria('galeria', api.carregarGaleria);
@@ -14,6 +15,8 @@ const hoje = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no hor�
 
 // envio em andamento: continua mesmo se a pessoa for para outra aba
 let envio = null; // { album, feitas, total }
+// o que não foi enviado em cada evento: { texto, itens: [{ arquivo, ordem }] para tentar de novo }
+const pendentes = new Map();
 window.addEventListener('beforeunload', (e) => { if (envio) e.preventDefault(); });
 
 function blocoEvento(a, esc, aberto) {
@@ -26,9 +29,14 @@ function blocoEvento(a, esc, aberto) {
             <div class="g-corpo">
                 <div class="acoes">
                     <label class="btn g-enviar">Enviar fotos<input type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+                    <span class="g-dica">Escolha quantas quiser<span> ou arraste as fotos para cá</span>.</span>
                 </div>
-                <p class="e-situacao" role="status" data-situacao></p>
+                <div class="g-andamento" hidden>
+                    <p class="e-situacao" role="status" data-situacao></p>
+                    <div class="e-barra"><span></span></div>
+                </div>
                 <p class="e-aviso erro" role="alert" hidden></p>
+                <div class="acoes" data-pendentes hidden><button class="btn borda" type="button"></button></div>
                 ${a.fotos.length ? `
                 <ul class="g-fotos">
                     ${a.fotos.map((f, i) => `
@@ -145,7 +153,22 @@ export async function telaGaleria(ctx, abrir = null) {
         bloco.querySelector('input[type=file]').addEventListener('change', (e) => {
             const arquivos = [...e.target.files];
             e.target.value = '';
-            if (arquivos.length) enviar(id, arquivos);
+            escolher(id, arquivos);
+        });
+        bloco.querySelector('[data-pendentes] button').addEventListener('click', () => enviar(id, pendentes.get(id).itens, true));
+
+        // arrastar do computador para o evento, aberto ou fechado
+        bloco.addEventListener('dragover', (e) => {
+            if (!temArquivos(e) || envio) return;
+            e.preventDefault();
+            bloco.classList.add('g-soltar');
+        });
+        bloco.addEventListener('dragleave', (e) => { if (!bloco.contains(e.relatedTarget)) bloco.classList.remove('g-soltar'); });
+        bloco.addEventListener('drop', (e) => {
+            bloco.classList.remove('g-soltar');
+            if (!temArquivos(e) || envio) return;
+            bloco.open = true;
+            escolher(id, [...e.dataTransfer.files]);
         });
 
         bloco.querySelectorAll('[data-foto]').forEach((botao) => botao.addEventListener('click', async () => {
@@ -198,27 +221,61 @@ export async function telaGaleria(ctx, abrir = null) {
     });
     mostrarEnvio();
 
-    /** Uma foto por vez: não pesa no celular e mantém a ordem escolhida */
-    async function enviar(album, arquivos) {
-        const falhas = [];
-        const base = Date.now();
+    function escolher(album, arquivos) {
+        const base = Date.now(); // mantém a ordem escolhida, mesmo que uma foto termine antes da outra
+        if (arquivos.length) enviar(album, arquivos.map((arquivo, i) => ({ arquivo, ordem: base + i })));
+    }
+
+    /** Envia as fotos; as que falharem por conexão são tentadas mais uma vez antes de incomodar a pessoa */
+    async function enviar(album, itens, repetindo = false) {
+        if (envio) return;
         const usuario = ctx.estado.usuario;
-        envio = { album, feitas: 0, total: arquivos.length };
-        for (const [i, arquivo] of arquivos.entries()) {
-            mostrarEnvio();
-            try {
-                await api.enviarFoto({ evento: album, ordem: base + i, ...(await prepararFoto(arquivo)) });
-            } catch (erro) {
-                falhas.push(`${arquivo.name} (${mensagemErro(erro)})`);
+        const mesmaConta = () => ctx.estado.usuario === usuario;
+        const antes = pendentes.get(album);
+        // fotos novas não apagam as que ainda faltam de um envio anterior
+        const guardadas = repetindo ? [] : (antes?.itens ?? []);
+        pendentes.delete(album);
+        envio = { album, feitas: 0, total: itens.length };
+        const tela = await manterTelaLigada();
+        const rodada = (lista) => enviarTodos(lista, {
+            preparar: ({ arquivo }) => prepararFoto(arquivo),
+            enviar: ({ ordem }, foto) => api.enviarFoto({ evento: album, ordem, ...foto }),
+            aoTerminar: () => { envio.feitas++; mostrarEnvio(); },
+            continuar: mesmaConta,
+        });
+        mostrarEnvio();
+        let falhas = [];
+        try {
+            const lista = repetindo ? await semAsQueChegaram(album, itens) : itens;
+            envio.feitas = itens.length - lista.length;
+            falhas = await rodada(lista);
+            const outraVez = falhas.filter((f) => !semConserto(f));
+            if (outraVez.length && mesmaConta()) {
+                const faltam = await semAsQueChegaram(album, outraVez.map((f) => f.item));
+                envio.feitas = envio.total - faltam.length;
+                mostrarEnvio();
+                falhas = [...falhas.filter(semConserto), ...await rodada(faltam)];
             }
-            envio.feitas = i + 1;
-            if (ctx.estado.usuario !== usuario) break; // saiu da conta
+        } finally {
+            envio = null;
+            tela?.release().catch(() => {});
         }
-        envio = null;
+        if (!mesmaConta()) return pendentes.clear();
+        const tentar = [...guardadas, ...falhas.filter((f) => !semConserto(f)).map((f) => f.item)];
+        if (falhas.length || tentar.length) {
+            const nomes = falhas.slice(0, 5).map(({ item, erro }) => `${item.arquivo.name} (${mensagemErro(erro)})`);
+            if (falhas.length > 5) nomes.push(`e mais ${falhas.length - 5}`);
+            const quantas = falhas.length === 1 ? '1 foto não foi enviada' : `${falhas.length} fotos não foram enviadas`;
+            pendentes.set(album, { texto: falhas.length ? `${quantas}: ${nomes.join('; ')}` : antes.texto, itens: tentar });
+        }
         await recarregar(album);
-        if (!falhas.length) return;
-        const caixa = app.querySelector(`[data-album="${album}"] .e-aviso`);
-        if (caixa && naTela()) erroEm(caixa)(`${falhas.length === 1 ? '1 foto não foi enviada' : `${falhas.length} fotos não foram enviadas`}: ${falhas.join('; ')}`);
+    }
+
+    /** Se só a resposta se perdeu, a foto já está no evento: enviar de novo a duplicaria */
+    async function semAsQueChegaram(album, itens) {
+        const eventos = await api.carregarGaleria().catch(() => []);
+        const ordens = new Set(eventos.find((a) => a.id === album)?.fotos.map((f) => f.ordem));
+        return itens.filter((i) => !ordens.has(i.ordem));
     }
 
     function mostrarEnvio() {
@@ -226,7 +283,31 @@ export async function telaGaleria(ctx, abrir = null) {
             botao.classList.toggle('ocupado', !!envio);
             botao.querySelector('input').disabled = !!envio;
         });
-        const situacao = envio && app.querySelector(`[data-album="${envio.album}"] [data-situacao]`);
-        if (situacao) situacao.textContent = `Enviando foto ${envio.feitas + 1} de ${envio.total}. Deixe esta página aberta.`;
+        app.querySelectorAll('[data-album]').forEach((bloco) => {
+            const aqui = envio?.album === bloco.dataset.album;
+            bloco.querySelector('.g-andamento').hidden = !aqui;
+            if (aqui) {
+                bloco.querySelector('[data-situacao]').textContent = `${envio.feitas} de ${contarFotos(envio.total)}. Deixe esta página aberta.`;
+                bloco.querySelector('.e-barra span').style.width = `${(envio.feitas / envio.total) * 100}%`;
+            }
+            const falta = pendentes.get(bloco.dataset.album);
+            const quantas = falta?.itens.length ?? 0;
+            const repetir = bloco.querySelector('[data-pendentes]');
+            repetir.hidden = !quantas;
+            repetir.firstElementChild.disabled = !!envio;
+            repetir.firstElementChild.textContent = quantas === 1 ? 'Tentar de novo a que faltou' : `Tentar de novo as ${quantas} que faltaram`;
+            if (falta) erroEm(bloco.querySelector('.e-aviso'))(falta.texto);
+            else if (aqui) erroEm(bloco.querySelector('.e-aviso'))('');
+        });
     }
 }
+
+const temArquivos = (e) => e.dataTransfer?.types.includes('Files');
+
+// soltar a foto fora de um evento faria o navegador abrir o arquivo e sair do painel
+for (const tipo of ['dragover', 'drop']) {
+    window.addEventListener(tipo, (e) => { if (location.hash === '#/fotos' && temArquivos(e)) e.preventDefault(); });
+}
+
+/** No celular, a tela apagada interrompe o envio. Nem todo navegador deixa segurar. */
+const manterTelaLigada = () => navigator.wakeLock?.request('screen').catch(() => null);

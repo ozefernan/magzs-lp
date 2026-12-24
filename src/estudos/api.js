@@ -183,11 +183,11 @@ export async function carregarFeedbacks() {
 // ---------- Galeria de fotos do site ----------
 
 /** As fotos ficam no Google Drive do MAG; o servidor confere no banco se a pessoa é da liderança */
-async function pedirGaleria(caminho, method = 'GET', body) {
+async function pedirGaleria(caminho, method = 'GET', body, signal) {
     const { data } = await client.auth.getSession();
-    const r = await fetch(`${GALERIA}/${caminho}`, { method, body, headers: { Authorization: `Bearer ${data?.session?.token}` } });
+    const r = await fetch(`${GALERIA}/${caminho}`, { method, body, signal, headers: { Authorization: `Bearer ${data?.session?.token}` } });
     const resposta = await r.json().catch(() => null);
-    if (!r.ok) throw resposta?.erro ? new ErroClaro(resposta.erro) : Object.assign(new Error(`galeria ${r.status}`), { status: r.status });
+    if (!r.ok) throw Object.assign(resposta?.erro ? new ErroClaro(resposta.erro) : new Error(`galeria ${r.status}`), { status: r.status });
     return resposta;
 }
 
@@ -205,5 +205,6 @@ export const apagarFoto = (id) => pedirGaleria(`fotos?id=${id}`, 'DELETE');
 export function enviarFoto(foto) {
     const body = new FormData();
     for (const [campo, valor] of Object.entries(foto)) body.append(campo, valor);
-    return pedirGaleria('fotos', 'POST', body);
+    // sem prazo, uma foto presa na conexão seguraria a fila
+    return pedirGaleria('fotos', 'POST', body, AbortSignal.timeout(90_000));
 }

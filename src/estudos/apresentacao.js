@@ -67,7 +67,7 @@ const TELAS = {
     fotos: () => ({
         titulo: 'Fotos',
         itens: [
-            'Crie o evento com nome e data. Depois, abra o evento na lista e toque em “Enviar fotos”.',
+            'Crie o evento com nome e data. Depois, abra o evento na lista e toque em “Enviar fotos”. Dá para escolher várias de uma vez.',
             'As fotos aparecem para todo mundo na galeria do site em até 1 minuto.',
             'Publique só fotos de quem autorizou o uso da imagem. Para menores, quem autoriza são os responsáveis.',
         ],
