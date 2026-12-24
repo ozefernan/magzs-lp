@@ -27,14 +27,22 @@ const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').m
 function initContagem() {
     const box = document.getElementById('contagem');
     const rotulo = document.getElementById('proximoData');
-    if (!box || !rotulo || !RETORNO) return; // sem data de volta: fica o aviso de férias
+    if (!box || !rotulo) return;
+    if (!RETORNO) { // sem data de volta: o card chama para o 365 Dias com Jesus
+        if (Date.now() >= Date.parse('2027-01-01T00:00:00-03:00')) document.getElementById('feriasInicio').textContent = 'Já começou, vem ler com a gente.';
+        return;
+    }
     const retorno = new Date(`${RETORNO}T00:00:00-03:00`);
-    document.getElementById('ferias')?.remove();
+    box.closest('.hero-card').classList.remove('ferias');
+    document.getElementById('feriasDia')?.remove();
+    document.getElementById('feriasVolta')?.remove();
     box.hidden = false;
     document.getElementById('proximoRot').textContent = 'Próximo MAG';
     document.getElementById('proximoTxt').textContent = 'CG Zona Sul • Rua Moreira e Costa, Ipiranga';
     const btn = document.getElementById('proximoBtn');
     btn.textContent = 'Como chegar';
+    btn.target = '_blank';
+    btn.rel = 'noopener noreferrer';
     btn.href = 'https://www.google.com/maps/search/?api=1&query=Comunidade%20da%20Gra%C3%A7a%20Zona%20Sul%2C%20Rua%20Moreira%20e%20Costa%2C%20Ipiranga%2C%20S%C3%A3o%20Paulo';
     const original = box.innerHTML;
     const campo = (c) => box.querySelector(`[data-c="${c}"]`);
