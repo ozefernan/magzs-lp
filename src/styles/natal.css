@@ -1,0 +1,34 @@
+/* ============================================
+   Natal: luzinhas penduradas na barra do topo.
+   Só aparecem com a classe "natal" no <html> (data no <head> do index.html).
+   ============================================ */
+.natal-luzes { display: none; }
+
+.natal .natal-luzes { display: flex; position: absolute; z-index: 1; top: 79px; left: 0; right: 0; width: calc(100% - 90px); max-width: 1134px; margin: 0 auto; pointer-events: none; }
+.natal-fio { position: relative; flex: 1; height: 30px; transform-origin: 50% 0; animation: natal-balanco 5s ease-in-out infinite alternate; }
+.natal-fio:nth-child(even) { animation-delay: -2.5s; }
+.natal-fio svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.natal-fio path { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+/* lâmpada: o brilho pisca só com opacity, para não pesar no celular */
+.natal-fio i { --cor: var(--acento); position: absolute; width: 9px; height: 13px; margin: -1px 0 0 -4.5px; border-radius: 45% 45% 50% 50%; background: var(--cor); }
+.natal-fio i::before { content: ""; position: absolute; inset: -17px -19px; background: radial-gradient(closest-side, color-mix(in srgb, var(--cor) 60%, transparent), transparent); animation: natal-pisca 2.4s ease-in-out infinite alternate; }
+/* posições sobre a curva do fio */
+.natal-fio i:nth-of-type(1) { left: 12.5%; top: 12.3px; }
+.natal-fio i:nth-of-type(2) { left: 37.5%; top: 26.3px; --cor: var(--luz-3); }
+.natal-fio i:nth-of-type(3) { left: 62.5%; top: 26.3px; --cor: #fff; }
+.natal-fio i:nth-of-type(4) { left: 87.5%; top: 12.3px; --cor: var(--luz-1); }
+.natal-fio i:nth-of-type(2)::before { animation-delay: -1.7s; }
+.natal-fio i:nth-of-type(3)::before { animation-delay: -.8s; }
+.natal-fio i:nth-of-type(4)::before { animation-delay: -2.9s; }
+
+@keyframes natal-balanco { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+@keyframes natal-pisca { from { opacity: .25; } to { opacity: 1; } }
+
+.natal .hero .wrap { padding-top: 156px; }
+@media (max-width: 860px) {
+  .natal .natal-luzes { top: 71px; width: calc(100% - 82px); }
+  .natal-fio:nth-child(n+4) { display: none; }
+}
+@media (max-width: 760px) { .natal .hero .wrap { padding-top: 138px; } }
+@media (prefers-reduced-motion: reduce) { .natal-fio, .natal-fio i::before { animation: none; } }

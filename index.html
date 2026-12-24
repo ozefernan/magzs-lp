@@ -12,6 +12,8 @@
         // F5 sempre volta pro topo (o navegador costuma lembrar onde estava)
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         if (!location.hash) window.scrollTo(0, 0);
+        // Natal: as luzinhas do topo saem sozinhas à meia-noite do dia 25 para o 26 (?natal mostra depois disso)
+        if (Date.now() < Date.parse('2026-12-26T00:00:00-03:00') || /[?&]natal\b/.test(location.search)) document.documentElement.classList.add('natal');
         // Abertura: completa na primeira vez, curta no F5 (ou chegando de outra página do site)
         // e nenhuma quando a pessoa volta para a página inicial no meio da navegação.
         (function (raiz) {
@@ -103,6 +105,14 @@
         <section class="hero com-luz" id="inicio">
             <div class="luzes" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span><span class="luz l3"></span></div>
             <span class="mag-fundo" aria-hidden="true">MAG</span>
+            <!-- Natal: só aparece com a classe "natal" no <html> (data no <head>) -->
+            <div class="natal-luzes" aria-hidden="true">
+                <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+                <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+                <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+                <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+                <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+            </div>
             <div class="wrap">
                 <div class="hero-txt">
                     <h1 class="titulo dividir" data-intro>Marcando<br>a <span class="o">geração</span></h1>
