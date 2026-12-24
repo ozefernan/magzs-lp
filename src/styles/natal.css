@@ -22,11 +22,8 @@
 .natal-fio i:nth-of-type(3)::before { animation-delay: -.8s; }
 .natal-fio i:nth-of-type(4)::before { animation-delay: -2.9s; }
 
-.natal .natal-msg { display: flex; flex-direction: column; gap: 6px; max-width: 34rem; }
-.natal-msg p { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.5; }
-.natal-msg b { color: #fff; font-weight: 600; white-space: nowrap; }
-.natal-msg .natal-titulo { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: clamp(24px, 6cqi, 34px); line-height: 1.1; letter-spacing: -.02em; color: #fff; }
-.natal-titulo span { color: var(--acento); white-space: nowrap; }
+.natal .natal-msg { display: block; font-family: var(--rotulo); font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); }
+.natal-msg i { margin-right: 6px; font-style: normal; color: var(--acento); }
 
 @keyframes natal-balanco { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
 @keyframes natal-pisca { from { opacity: .25; } to { opacity: 1; } }
