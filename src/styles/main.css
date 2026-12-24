@@ -180,7 +180,16 @@ main { counter-reset: secao; }
 .hero-txt { display: flex; flex-direction: column; gap: 22px; min-width: 0; container-type: inline-size; }
 .hero .titulo { font-size: min(96px, 14cqi); line-height: .95; }
 .hero-card { max-width: 440px; justify-self: end; width: 100%; position: relative; }
-.hero-card-txt { color: var(--fraco) !important; }
+.hero-card-txt { color: var(--sub); }
+.hero-card-topo { display: flex; align-items: center; gap: 18px; }
+.hero-card-topo .grande { min-width: 0; font-size: 28px; }
+.hero-card-dia { flex: none; width: 104px; height: 112px; border-radius: 18px; background: var(--botao); color: var(--no-botao); display: grid; place-content: center; justify-items: center; gap: 6px; }
+.hero-card-dia b { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; letter-spacing: -.03em; font-size: 56px; line-height: .9; }
+.hero-card-dia small { font-family: var(--rotulo); font-size: 13px; letter-spacing: .14em; }
+.hero-card-volta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--linha); font-family: var(--rotulo); font-size: 12px; }
+.hero-card-volta b { color: #fff; font-weight: 500; }
+@media (max-width: 480px) { .hero-card-topo { gap: 14px; } .hero-card-dia { width: 88px; height: 96px; } .hero-card-dia b { font-size: 46px; } .hero-card-topo .grande { font-size: 24px; } }
+@media (max-width: 350px) { .hero-card-dia { width: 76px; height: 84px; } .hero-card-dia b { font-size: 40px; } .hero-card-topo .grande { font-size: 20px; } }
 .contagem { display: flex; gap: 8px; }
 .contagem[hidden] { display: none; }
 .contagem .hora { min-width: 0; }
