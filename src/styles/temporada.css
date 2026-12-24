@@ -129,3 +129,5 @@
   .tp-luz, .arv-copa, .arv-folha, .arv-fruto, .arv-vento path, .arv-p, .ta-roda { animation: none; }
   .arv-p, .arv-vento { display: none; }
 }
+/* telas baixas: selo menor para não cobrir o card do topo */
+@media (max-width: 700px) and (max-height: 600px) { .temporada-aba { width: 64px; height: 64px; right: 12px; bottom: 10px; } .ta-icone { width: 30px; height: 30px; } .ta-icone svg { width: 16px; height: 16px; } }
