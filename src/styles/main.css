@@ -188,8 +188,23 @@ main { counter-reset: secao; }
 .hero-card-dia small { font-family: var(--rotulo); font-size: 13px; letter-spacing: .14em; }
 .hero-card-volta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--linha); font-family: var(--rotulo); font-size: 12px; }
 .hero-card-volta b { color: #fff; font-weight: 500; }
-@media (max-width: 480px) { .hero-card-topo { gap: 14px; } .hero-card-dia { width: 88px; height: 96px; } .hero-card-dia b { font-size: 46px; } .hero-card-topo .grande { font-size: 24px; } }
-@media (max-width: 350px) { .hero-card-dia { width: 76px; height: 84px; } .hero-card-dia b { font-size: 40px; } .hero-card-topo .grande { font-size: 20px; } }
+/* no celular, o topo fica com um botão só */
+@media (max-width: 700px) { .hero .so-largo { display: none; } }
+/* no celular, o card das férias vira uma linha só: data, nome e seta (o card inteiro é o link) */
+@media (max-width: 700px) {
+  .hero-card.ferias { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 18px; max-width: none; }
+  .ferias .rot { grid-column: 1 / -1; }
+  .ferias .hero-card-txt, .ferias .hero-card-volta { display: none; }
+  .ferias .hero-card-topo { gap: 14px; }
+  .ferias .hero-card-dia { width: 60px; height: 64px; border-radius: 14px; gap: 4px; }
+  .ferias .hero-card-dia b { font-size: 30px; }
+  .ferias .hero-card-dia small { font-size: 11px; }
+  .ferias .hero-card-topo .grande { font-size: 21px; }
+  .ferias .btn { position: static; width: 40px; min-height: 40px; padding: 0; font-size: 0; gap: 0; transform: none; }
+  .ferias .btn::before { content: "→"; font-size: 18px; }
+  .ferias .btn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+}
+@media (max-width: 350px) { .ferias .hero-card-topo .grande { font-size: 18px; } }
 .contagem { display: flex; gap: 8px; }
 .contagem[hidden] { display: none; }
 .contagem .hora { min-width: 0; }

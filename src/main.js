@@ -31,6 +31,7 @@ function initContagem() {
         return;
     }
     const retorno = new Date(`${RETORNO}T00:00:00-03:00`);
+    box.closest('.hero-card').classList.remove('ferias');
     document.getElementById('feriasDia')?.remove();
     document.getElementById('feriasVolta')?.remove();
     box.hidden = false;
