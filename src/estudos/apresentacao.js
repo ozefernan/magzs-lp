@@ -127,6 +127,8 @@ const guardarNoAparelho = (chave, valor) => {
 const comMouse = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const adaptar = (frase = '') => (comMouse() ? frase.replaceAll('Toque em', 'Clique em').replaceAll('toque em', 'clique em') : frase);
 
+const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? 'Acessos', OPCOES[id][2]]);
 
 /** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado, passo), mostrarSeNova(tela, estado, pronta) } */
@@ -139,6 +141,7 @@ export function iniciarApresentacao(api) {
     let tutorial = TUTORIAIS.hub;
     let passos = [];
     let atual = 0;
+    let crescer; // animação da altura da janela
     const cuidando = new Set(); // consultas em andamento e tutoriais já resolvidos nesta visita
 
     const icone = (id, tamanho) =>
@@ -148,6 +151,7 @@ export function iniciarApresentacao(api) {
         const passo = passos[atual];
         // no tutorial da liderança, a barra são as telas liberadas
         const partes = passos.filter(({ id }) => tutorial === TUTORIAIS.hub || id !== 'lideranca');
+        arte.classList.toggle('n-sozinho', partes.length <= 1);
         arte.innerHTML = `
             <span class="n-icone">${icone(passo.id, 76)}</span>
             ${partes.length > 1 ? `
@@ -164,17 +168,68 @@ export function iniciarApresentacao(api) {
             return li;
         }));
         itens.hidden = !passo.itens;
-        voltar.hidden = atual === 0;
+        voltar.classList.toggle('n-fora', atual === 0);
         avancar.textContent = atual === passos.length - 1 ? 'Começar' : 'Próximo';
         janela.scrollTop = 0;
+    }
+
+    // onde a bolinha roxa está agora, mesmo no meio do caminho
+    function lugarDaBolinha() {
+        const ativo = arte.querySelector('.ativo');
+        if (!ativo) return null;
+        const { m41, m42 } = new DOMMatrix(getComputedStyle(ativo, '::before').transform);
+        return { x: ativo.offsetLeft + m41, y: ativo.offsetTop + m42 };
+    }
+
+    // o conteúdo antigo sai enquanto o novo entra, para a janela não piscar vazia
+    function copiar(el) {
+        const copia = el.cloneNode(true);
+        const [pai, { offsetLeft, offsetTop, offsetWidth }] = [el.parentElement, el];
+        copia.classList.add('n-saindo');
+        copia.style.cssText = `left: ${offsetLeft}px; top: ${offsetTop}px; width: ${offsetWidth}px`;
+        copia.removeAttribute('aria-live');
+        copia.querySelectorAll('[id]').forEach((filho) => filho.removeAttribute('id'));
+        copia.setAttribute('aria-hidden', 'true');
+        return (sentido) => {
+            pai.append(copia);
+            copia.animate([{}, { opacity: 0, transform: calmo() ? 'none' : `translateX(${sentido * -32}px)` }], { duration: 120, easing: 'ease-out', fill: 'forwards' })
+                .finished.finally(() => copia.remove());
+        };
+    }
+
+    /** O conteúdo novo entra do lado para onde a pessoa anda (1 avança, -1 volta), a bolinha desliza até a etapa e a janela acompanha a altura */
+    function animarTroca(sentido, antes) {
+        const entrar = (el, distancia, atraso = 0) =>
+            el.animate([{ opacity: 0, transform: calmo() ? 'none' : `translateX(${sentido * distancia}px)` }, {}], {
+                duration: calmo() ? 200 : 380,
+                delay: calmo() ? 0 : atraso,
+                easing: 'cubic-bezier(.2, .8, .2, 1)',
+                fill: 'backwards',
+            });
+        entrar(arte.querySelector('.n-icone'), 72, 50);
+        [titulo, texto, ...itens.children].forEach((el, i) => entrar(el, 40, 90 + i * 40));
+        if (calmo()) return;
+        crescer?.cancel(); // com toques rápidos, mede a altura final e não a do meio do caminho
+        const altura = janela.offsetHeight;
+        if (altura !== antes.altura) crescer = janela.animate([{ height: `${antes.altura}px` }, { height: `${altura}px` }], { duration: 300, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+        const ativo = arte.querySelector('.ativo');
+        if (!ativo) return;
+        const de = antes.bolinha
+            ? { transform: `translate(${antes.bolinha.x - ativo.offsetLeft}px, ${antes.bolinha.y - ativo.offsetTop}px)` }
+            : { opacity: 0, transform: 'scale(.6)' };
+        ativo.animate([de, {}], { pseudoElement: '::before', duration: 380, easing: 'cubic-bezier(.2, .7, .2, 1)' });
     }
 
     const andar = (n) => {
         atual += n;
         if (atual >= passos.length) return janela.close();
         janela.classList.remove('n-chegando'); // o ícone salta só quando a janela aparece
+        const antes = { bolinha: lugarDaBolinha(), altura: janela.offsetHeight };
+        const saida = [arte.querySelector('.n-icone'), titulo.parentElement].map(copiar);
         desenhar();
-        if (voltar.hidden) avancar.focus(); // o botão que tinha o foco sumiu
+        saida.forEach((sair) => sair(n));
+        animarTroca(n, antes);
+        if (atual === 0) avancar.focus(); // o botão que tinha o foco sumiu
     };
     voltar.addEventListener('click', () => andar(-1));
     avancar.addEventListener('click', () => andar(1));
