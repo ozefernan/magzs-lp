@@ -568,7 +568,12 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 /* ---------- Fotos da galeria (liderança) ---------- */
 .g-novo, .g-editar { display: flex; flex-direction: column; gap: 16px; }
 .g-corpo { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 22px; border-top: 1px solid var(--linha2); color: var(--sub); }
-.g-corpo [data-situacao]:empty { display: none; }
+.g-corpo > .acoes { align-items: center; }
+.g-dica { font-size: 14px; color: var(--fraco); }
+@media (hover: none) { .g-dica span { display: none; } }
+.g-andamento { display: flex; flex-direction: column; gap: 10px; }
+.g-corpo [hidden] { display: none; }
+.g-soltar { outline: 2px dashed var(--acento); outline-offset: 4px; }
 .g-enviar { position: relative; }
 .g-enviar input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .g-enviar:focus-within { outline: 3px solid var(--foco); outline-offset: 2px; }
