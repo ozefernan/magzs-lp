@@ -16,6 +16,7 @@ import './styles/main.css';
 import './styles/galeria.css';
 import { buscarAlbuns, contarFotos, dataPorExtenso, el, fitaDeFotos } from './galeria/comum.js';
 import { initTemporada } from './temporada.js';
+import { fecharJanela } from './janela.js';
 import { proximoEncontro, RETORNO } from './encontro.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -597,9 +598,8 @@ function initEaster() {
     const abrir = () => {
         modal.hidden = false;
         fechar.focus();
-        if (!reduzirMovimento) gsap.from('.easter-box', { scale: 0.8, opacity: 0, duration: 0.4, ease: 'back.out(2)' });
     };
-    const sair = () => { modal.hidden = true; };
+    const sair = () => fecharJanela(modal, () => { modal.hidden = true; });
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !modal.hidden) return sair();
         i = e.key.toLowerCase() === codigo[i].toLowerCase() ? i + 1 : (e.key === codigo[0] ? 1 : 0);
