@@ -172,6 +172,7 @@ export function iniciarApresentacao(api) {
     const andar = (n) => {
         atual += n;
         if (atual >= passos.length) return janela.close();
+        janela.classList.remove('n-chegando'); // o ícone salta só quando a janela aparece
         desenhar();
         if (voltar.hidden) avancar.focus(); // o botão que tinha o foco sumiu
     };
@@ -184,6 +185,7 @@ export function iniciarApresentacao(api) {
         passos = tutorial.passos(acesso);
         atual = Math.max(0, passos.findIndex(({ id }) => id === passo));
         janela.classList.toggle('n-detalhada', qual === 'lideranca');
+        janela.classList.add('n-chegando');
         desenhar();
         janela.showModal();
     }
