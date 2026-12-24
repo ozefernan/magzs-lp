@@ -752,9 +752,14 @@ h1[tabindex="-1"]:focus { outline: none; }
 .n-janela[open] { animation: n-sobe .5s cubic-bezier(.2, .8, .2, 1) backwards; }
 .n-janela[open]::backdrop { animation: e-surge .35s ease backwards; }
 .n-chegando .n-icone { animation: n-salta .55s .2s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+/* saída: mais curta que a entrada, pelo mesmo caminho */
+.n-janela.n-fechando { animation: n-desce .24s cubic-bezier(.4, 0, 1, .6) forwards; pointer-events: none; }
+.n-janela.n-fechando::backdrop { animation: n-some .24s ease forwards; }
+@keyframes n-desce { to { opacity: 0; transform: translateY(48px) scale(.95); } }
+@keyframes n-some { to { opacity: 0; } }
 @keyframes n-sobe { from { opacity: 0; transform: translateY(64px) scale(.94); } }
 @keyframes n-salta { from { opacity: 0; transform: scale(.4) rotate(-14deg); } }
-@media (prefers-reduced-motion: reduce) { .n-janela[open] { animation: e-surge .2s ease backwards; } .n-chegando .n-icone { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .n-janela[open] { animation: e-surge .2s ease backwards; } .n-chegando .n-icone { animation: none; } .n-janela.n-fechando { animation: n-some .15s ease forwards; } }
 .n-arte { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; height: 228px; padding: 38px 16px 16px; color: #fff; background: radial-gradient(120% 140% at 85% 10%, var(--luz-1), var(--luz-2) 55%, #1a0b44); }
 .n-arte::after { content: ""; position: absolute; inset: 0; background-image: var(--grao); opacity: .22; mix-blend-mode: overlay; pointer-events: none; }
 .n-icone { color: var(--acento); }

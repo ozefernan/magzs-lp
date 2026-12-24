@@ -220,9 +220,22 @@ export function iniciarApresentacao(api) {
         ativo.animate([de, {}], { pseudoElement: '::before', duration: 380, easing: 'cubic-bezier(.2, .7, .2, 1)' });
     }
 
+    /** Fecha depois da animação de saída */
+    async function sair() {
+        if (janela.classList.contains('n-fechando')) return;
+        janela.classList.add('n-fechando');
+        await Promise.allSettled(janela.getAnimations().map((a) => a.finished));
+        janela.close();
+        janela.classList.remove('n-fechando');
+    }
+    janela.addEventListener('cancel', (e) => {
+        e.preventDefault(); // tecla Esc ou voltar do Android
+        sair();
+    });
+
     const andar = (n) => {
+        if (atual + n >= passos.length) return sair();
         atual += n;
-        if (atual >= passos.length) return janela.close();
         janela.classList.remove('n-chegando'); // o ícone salta só quando a janela aparece
         const antes = { bolinha: lugarDaBolinha(), altura: janela.offsetHeight };
         const saida = [arte.querySelector('.n-icone'), titulo.parentElement].map(copiar);
@@ -233,7 +246,7 @@ export function iniciarApresentacao(api) {
     };
     voltar.addEventListener('click', () => andar(-1));
     avancar.addEventListener('click', () => andar(1));
-    janela.querySelector('[data-fechar]').addEventListener('click', () => janela.close());
+    janela.querySelector('[data-fechar]').addEventListener('click', sair);
 
     function abrir(qual, { acesso }, passo = '') {
         tutorial = TUTORIAIS[qual];
