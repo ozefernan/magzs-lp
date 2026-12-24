@@ -1,5 +1,6 @@
 // Tutoriais em janela: as partes do Hub no primeiro acesso e, para quem lidera, o que dá para
 // fazer em cada tela da liderança. Cada um aparece sozinho uma vez por conta; dá para rever no “?” ao lado do título (ajuda.js).
+import { fecharJanela, ligarJanela } from '../janela.js';
 import { FUNCIONALIDADES, PAPEIS, pode } from './acesso.js';
 import { abasLiberadas, OPCOES } from './admin.js';
 import { secaoDa, SECOES } from './navegacao.js';
@@ -220,21 +221,8 @@ export function iniciarApresentacao(api) {
         ativo.animate([de, {}], { pseudoElement: '::before', duration: 380, easing: 'cubic-bezier(.2, .7, .2, 1)' });
     }
 
-    /** Fecha depois da animação de saída */
-    async function sair() {
-        if (janela.classList.contains('n-fechando')) return;
-        janela.classList.add('n-fechando');
-        await Promise.allSettled(janela.getAnimations().map((a) => a.finished));
-        janela.close();
-        janela.classList.remove('n-fechando');
-    }
-    janela.addEventListener('cancel', (e) => {
-        e.preventDefault(); // tecla Esc ou voltar do Android
-        sair();
-    });
-
     const andar = (n) => {
-        if (atual + n >= passos.length) return sair();
+        if (atual + n >= passos.length) return fecharJanela(janela);
         atual += n;
         janela.classList.remove('n-chegando'); // o ícone salta só quando a janela aparece
         const antes = { bolinha: lugarDaBolinha(), altura: janela.offsetHeight };
@@ -246,7 +234,7 @@ export function iniciarApresentacao(api) {
     };
     voltar.addEventListener('click', () => andar(-1));
     avancar.addEventListener('click', () => andar(1));
-    janela.querySelector('[data-fechar]').addEventListener('click', sair);
+    ligarJanela(janela);
 
     function abrir(qual, { acesso }, passo = '') {
         tutorial = TUTORIAIS[qual];

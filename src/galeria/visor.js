@@ -1,4 +1,5 @@
 // Mosaico de fotos e foto em tela cheia (setas, teclado e deslizar o dedo).
+import { fecharJanela, ligarJanela } from '../janela.js';
 import { el } from './comum.js';
 
 const botao = (classe, nome, sinal) => el('button', { type: 'button', class: classe, 'aria-label': nome }, sinal);
@@ -35,8 +36,9 @@ function criarVisor() {
 
     visor.querySelector('.anterior').addEventListener('click', () => mostrar(atual - 1));
     visor.querySelector('.proxima').addEventListener('click', () => mostrar(atual + 1));
-    visor.querySelector('.fechar').addEventListener('click', () => visor.close());
-    visor.addEventListener('click', (e) => { if (e.target.classList.contains('visor-foto')) visor.close(); });
+    visor.querySelector('.fechar').addEventListener('click', () => fecharJanela(visor));
+    visor.addEventListener('click', (e) => { if (e.target.classList.contains('visor-foto')) fecharJanela(visor); });
+    ligarJanela(visor);
     visor.addEventListener('close', () => document.body.classList.remove('travado'));
     visor.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowLeft') mostrar(atual - 1);

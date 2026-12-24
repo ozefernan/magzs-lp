@@ -1,5 +1,6 @@
 // Feedback sobre a área de estudos: botão flutuante com formulário para todos
 // e a lista (#/feedbacks) só para quem tem essa permissão. No banco, os outros só enviam.
+import { ligarJanela } from '../janela.js';
 import { tituloComAjuda } from './ajuda.js';
 import { abasAdmin } from './admin.js';
 import { blocoFalha, ligarFalha } from './avisos.js';
@@ -41,10 +42,7 @@ export function iniciarFeedback(ctx) {
         if (!obrigado.hidden) limpar();
         janela.showModal();
     });
-    janela.querySelectorAll('[data-fechar]').forEach((el) => el.addEventListener('click', () => janela.close()));
-    janela.addEventListener('click', (e) => {
-        if (e.target === janela) janela.close();
-    });
+    ligarJanela(janela, { tocarFora: true });
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();

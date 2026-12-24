@@ -1,4 +1,5 @@
 // Janela "Me lembrar todo dia": a pessoa escolhe a hora e adiciona ao calendário dela.
+import { ligarJanela } from '../janela.js';
 import { apontarCalendario, botoesCalendario, ehApple } from './calendario.js';
 import { eventoLembrete, linkGoogle } from './lembrete-evento.js';
 
@@ -31,10 +32,7 @@ export function iniciarLembrete() {
     };
 
     hora.addEventListener('input', atualizar);
-    janela.querySelector('[data-fechar]').addEventListener('click', () => janela.close());
-    janela.addEventListener('click', (e) => {
-        if (e.target === janela) janela.close();
-    });
+    ligarJanela(janela, { tocarFora: true });
 
     return {
         abrir(novo) {

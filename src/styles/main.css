@@ -315,6 +315,21 @@ main { counter-reset: secao; }
 .rodape .o { font-size: 11px; }
 .rodape .wrap { text-transform: uppercase; }
 
+/* janelas: o fundo escurece e a janela sobe; na saída, desce mais rápido. Fechar com fecharJanela (janela.js) */
+dialog[open], .easter-box { animation: janela-sobe .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+dialog[open]::backdrop, .easter { animation: janela-surge .35s ease backwards; }
+dialog.fechando, .easter.fechando .easter-box { animation: janela-desce .24s cubic-bezier(.4, 0, 1, .6) forwards; }
+dialog.fechando::backdrop, .easter.fechando { animation: janela-some .24s ease forwards; }
+dialog.fechando { pointer-events: none; }
+@keyframes janela-sobe { from { opacity: 0; transform: translateY(64px) scale(.94); } }
+@keyframes janela-desce { to { opacity: 0; transform: translateY(48px) scale(.95); } }
+@keyframes janela-surge { from { opacity: 0; } }
+@keyframes janela-some { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  dialog[open], .easter-box { animation: janela-surge .2s ease backwards; }
+  dialog.fechando, .easter.fechando .easter-box { animation: janela-some .15s ease forwards; }
+}
+
 /* easter egg */
 .easter { position: fixed; inset: 0; z-index: 80; background: rgba(9, 9, 11, .8); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .easter[hidden] { display: none; }
