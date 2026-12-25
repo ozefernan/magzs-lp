@@ -103,6 +103,7 @@ export default {
             { nome: 'Multiplicação', pergunta: 'Com quem posso compartilhar o que aprendi?' },
         ],
     },
+    // Aparece só no Início do MAG Hub, não na tela do plano.
     versiculo: {
         texto: 'Tornai-vos, pois, praticantes da palavra e não somente ouvintes, enganando-vos a vós mesmos.',
         referencia: 'Tiago 1:22',

@@ -524,13 +524,7 @@ function telaEstudo(estudo) {
 
         ${estudo.metodo ? comoFunciona() : ''}
 
-        ${estudo.inicio && estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}
-
-        ${estudo.versiculo ? `
-        <blockquote class="e-versiculo">
-            <p>“${esc(estudo.versiculo.texto)}”</p>
-            <cite>${esc(estudo.versiculo.referencia)}</cite>
-        </blockquote>` : ''}`;
+        ${estudo.inicio && estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}`;
 
     app.querySelectorAll('[data-marcar]').forEach((el) =>
         el.addEventListener('click', () => alternar(estudo, el.dataset.marcar, true))
