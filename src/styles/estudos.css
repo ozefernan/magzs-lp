@@ -382,11 +382,10 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 /* cards dos estudos: mesma altura, capa do mesmo tamanho, "Em breve" numa linha menor */
 .e-estudos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: stretch; }
 .e-estudos .e-estudo .mais { margin-top: auto; padding-top: 4px; }
-.e-embreve { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.e-embreve { margin-top: 40px; }
+.e-embreve .grade { margin-top: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
 .e-embreve .e-estudo { padding: 18px 22px; gap: 8px; }
 .e-embreve .grande { font-size: 20px; }
-/* convite no fim do plano de leitura */
-.e-mais-estudos { margin-top: 24px; }
 .e-capa { position: relative; height: 150px; margin: -8px -8px 6px; border-radius: 14px; overflow: hidden; }
 .e-capa-plano { display: flex; align-items: center; gap: 14px; padding: 0 22px; background: radial-gradient(120% 140% at 85% 10%, var(--luz-1), var(--luz-2) 55%, #1a0b44); }
 .e-capa-plano::after { content: ""; position: absolute; inset: 0; background-image: var(--grao); opacity: .22; mix-blend-mode: overlay; }
