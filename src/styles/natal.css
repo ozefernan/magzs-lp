@@ -1,6 +1,6 @@
 /* ============================================
    Natal: luzinhas penduradas na barra do topo.
-   Só aparecem com a classe "natal" no <html> (data no <head> do index.html).
+   Só aparecem com a classe "natal" no <html> (data no <head> do index.html e do estudos/index.html).
    ============================================ */
 .natal-luzes { display: none; }
 
@@ -25,10 +25,10 @@
 @keyframes natal-balanco { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
 @keyframes natal-pisca { from { opacity: .25; } to { opacity: 1; } }
 
-.natal .hero .wrap { padding-top: 156px; }
+.natal .hero .wrap, .natal .e-app { padding-top: 156px; }
 @media (max-width: 860px) {
   .natal .natal-luzes { top: 71px; width: calc(100% - 82px); }
   .natal-fio:nth-child(n+4) { display: none; }
 }
-@media (max-width: 760px) { .natal .hero .wrap { padding-top: 138px; } }
+@media (max-width: 760px) { .natal .hero .wrap, .natal .e-app { padding-top: 138px; } }
 @media (prefers-reduced-motion: reduce) { .natal-fio, .natal-fio i::before { animation: none; } }
