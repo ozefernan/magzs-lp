@@ -524,7 +524,14 @@ function telaEstudo(estudo) {
 
         ${estudo.metodo ? comoFunciona() : ''}
 
-        ${estudo.inicio && estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}`;
+        ${estudo.inicio && estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}
+
+        <a class="card tracejado e-estudo e-mais-estudos" href="#/estudos">
+            <span class="rot">Em breve</span>
+            <h2 class="grande">Mais conteúdos de estudos</h2>
+            <p>Cursos do MAG e estudos dos GCEMs estão chegando.</p>
+            <span class="mais">Ver estudos →</span>
+        </a>`;
 
     app.querySelectorAll('[data-marcar]').forEach((el) =>
         el.addEventListener('click', () => alternar(estudo, el.dataset.marcar, true))
