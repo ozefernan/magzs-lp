@@ -28,7 +28,7 @@ function blocoEvento(a, esc, aberto) {
             </summary>
             <div class="g-corpo">
                 <div class="acoes">
-                    <label class="btn g-enviar">Enviar fotos<input type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+                    <label class="btn g-enviar">Enviar fotos<input type="file" accept="image/jpeg,image/png,image/webp,image/x-canon-cr2,.cr2" multiple></label>
                     <span class="g-dica">Escolha quantas quiser<span> ou arraste as fotos para cá</span>.</span>
                 </div>
                 <div class="g-andamento" hidden>
