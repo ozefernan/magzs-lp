@@ -17,6 +17,10 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
+    <script>
+        // Natal: as luzinhas do topo saem sozinhas à meia-noite do dia 25 para o 26 (igual ao index.html do site; ?natal mostra depois disso)
+        if (Date.now() < Date.parse('2026-12-26T00:00:00-03:00') || /[?&]natal\b/.test(location.search)) document.documentElement.classList.add('natal');
+    </script>
     <!-- abre cedo a conexão com o login e o banco (os mesmos endereços de src/estudos/config.js) -->
     <link rel="preconnect" href="https://ep-silent-butterfly-bblxuuya.neonauth.c-15.us-east-1.aws.neon.tech" crossorigin="use-credentials">
     <link rel="preconnect" href="https://ep-silent-butterfly-bblxuuya.apirest.c-15.us-east-1.aws.neon.tech" crossorigin>
@@ -64,6 +68,14 @@
 
     <main class="e-main">
         <div class="luzes" aria-hidden="true"><span class="luz l1"></span><span class="luz l2"></span></div>
+        <!-- Natal: só aparece com a classe "natal" no <html> (data no <head>) -->
+        <div class="natal-luzes" aria-hidden="true">
+            <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+            <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+            <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+            <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+            <span class="natal-fio"><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 0Q50 56 100 0"/></svg><i></i><i></i><i></i><i></i></span>
+        </div>
         <div class="wrap e-app" id="app">
             <div class="e-carregando"><span></span></div>
         </div>
