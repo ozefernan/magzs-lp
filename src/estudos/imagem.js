@@ -1,5 +1,6 @@
 // Prepara a foto no navegador antes do envio: reduz o tamanho e refaz o arquivo,
 // o que também tira os dados escondidos da câmera, como a localização.
+import { jpegDoCr2 } from './cr2.js';
 import { ErroClaro } from './erros.js';
 
 const LADO_MAIOR = 2048; // em pixels
@@ -12,13 +13,13 @@ export function caber(largura, altura, max = LADO_MAIOR) {
 
 /** Devolve { foto, largura, altura } */
 export async function prepararFoto(arquivo) {
-    const url = URL.createObjectURL(arquivo);
+    const url = URL.createObjectURL(await jpegDoCr2(arquivo) ?? arquivo);
     try {
         // <img> já respeita a rotação da câmera em todos os navegadores
         const img = new Image();
         img.src = url;
         await img.decode().catch(() => {
-            throw new ErroClaro('formato não aceito, use JPG ou PNG');
+            throw new ErroClaro('formato não aceito, use JPG, PNG ou CR2');
         });
         const medidas = caber(img.naturalWidth, img.naturalHeight);
         const tela = document.createElement('canvas');
