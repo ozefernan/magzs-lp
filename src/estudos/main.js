@@ -968,6 +968,8 @@ window.addEventListener('hashchange', () => {
     const ordem = ordemDaTela(slugDe(location.hash));
     if (entrada.sentido === 'ida' && ordem < ordemAtual) entrada.sentido = 'volta';
     ordemAtual = ordem;
+    // fora da conta todo endereço mostra o login: se ele já está na tela, fica como está
+    if (!estado.usuario && app.querySelector('#formAuth')) return;
     trocarTela(abrirTela, { ...entrada, ...entreAbas(entrada.y) }).then(apresentar);
 });
 
