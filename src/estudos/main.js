@@ -347,7 +347,10 @@ function telaEstudos() {
         <div class="grade e-estudos">
             ${estudos.map((e) => (e.tipo === 'caderno' ? cardCaderno(e, ctx) : cardEstudo(e))).join('')}
         </div>
-        <div class="grade e-embreve">${ESTUDOS_EM_BREVE.map(cardEmBreve).join('')}</div>`;
+        <section class="e-embreve" aria-labelledby="tituloMaisEstudos">
+            <h2 class="e-secao-titulo" id="tituloMaisEstudos">Em breve, mais conteúdos de estudos</h2>
+            <div class="grade">${ESTUDOS_EM_BREVE.map(cardEmBreve).join('')}</div>
+        </section>`;
 }
 
 /** O tempo com Deus de cada dia: a agenda e, em breve, os conteúdos do MAG */
@@ -387,9 +390,8 @@ function cardEmBreve(e) {
     return `
         <div class="card tracejado e-estudo em-breve">
             <span class="rot">${esc(e.rot)}</span>
-            <h2 class="grande">${esc(e.titulo)}</h2>
+            <h3 class="grande">${esc(e.titulo)}</h3>
             <p>${esc(e.texto)}</p>
-            <span class="e-situacao">Em breve</span>
         </div>`;
 }
 
@@ -524,13 +526,7 @@ function telaEstudo(estudo) {
 
         ${estudo.metodo ? comoFunciona() : ''}
 
-        ${estudo.inicio && estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}
-
-        ${estudo.versiculo ? `
-        <blockquote class="e-versiculo">
-            <p>“${esc(estudo.versiculo.texto)}”</p>
-            <cite>${esc(estudo.versiculo.referencia)}</cite>
-        </blockquote>` : ''}`;
+        ${estudo.inicio && estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}`;
 
     app.querySelectorAll('[data-marcar]').forEach((el) =>
         el.addEventListener('click', () => alternar(estudo, el.dataset.marcar, true))
