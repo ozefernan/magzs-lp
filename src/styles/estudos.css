@@ -7,10 +7,11 @@
 
 body.estudos { min-height: 100vh; }
 
-/* topo: igual ao do site, mas acompanha a rolagem */
-.e-topo { position: fixed; }
-.e-topo .wrap { background: rgba(9, 9, 11, .88); }
-@media (max-width: 860px) { .e-topo .wrap { background: rgba(9, 9, 11, .96); } }
+/* topo: aparece e some como o do site (src/topo.js), só que menos transparente, para os textos passarem por baixo */
+.e-topo .wrap, .e-topo.rolado .wrap { background: rgba(9, 9, 11, .88); }
+@media (max-width: 860px) { .e-topo .wrap, .e-topo.rolado .wrap { background: rgba(9, 9, 11, .96); } }
+/* com o foco do teclado nele, o topo fica */
+.e-topo.fixo:has(:focus-visible) { transform: none; opacity: 1; }
 html:has(.estudos) { scroll-padding-top: 96px; }
 .e-topo .wrap { gap: 12px; justify-content: flex-start; }
 .e-topo .marca { flex: none; }

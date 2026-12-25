@@ -1,6 +1,8 @@
 // Fluidez da área de estudos: transição entre telas, posição da rolagem
 // e redesenho no lugar (sem perder foco nem a animação das barras).
 
+import { iniciarTopo } from '../topo.js';
+
 const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
 const ESPERA_MAX = 100; // até aqui a troca ainda parece imediata; depois mostra o esqueleto
 
@@ -15,6 +17,7 @@ let posicoes = {};
 let atual = 0;
 let navegadorAnimou = false;
 let ultimaRolagem = 0;
+let acertarTopo = () => {};
 let transicaoAtual = null;
 let animandoDesde = Infinity;
 
@@ -63,17 +66,21 @@ export function novaEntrada() {
 
 export const rolagemInicial = () => posicoes[atual] ?? 0;
 
-// 'instant': o site usa scroll-behavior smooth, que faria a tela nova deslizar até o lugar
-export function rolarPara(y) {
+// 'instant': o site usa scroll-behavior smooth, que faria a tela nova deslizar até o lugar.
+// telaNova: foi para outro endereço, e o topo aparece mesmo que estivesse recolhido
+export function rolarPara(y, telaNova = false) {
     window.scrollTo({ top: y, behavior: 'instant' });
     ultimaRolagem = window.scrollY;
+    acertarTopo(telaNova);
 }
 
 /**
+ * O topo some e volta como no site (src/topo.js).
  * No celular a barra sai quando a pessoa rola para baixo e volta quando ela sobe um pouco,
  * chega ao começo ou ao fim da página, ou troca de tela. A rolagem feita por rolarPara não conta.
  */
 export function iniciarBarra() {
+    acertarTopo = iniciarTopo(document.querySelector('.e-topo'));
     const raiz = document.documentElement;
     let andou = 0; // quanto rolou sem mudar de sentido
     const mostrar = (sim) => raiz.classList.toggle('barra-fora', !sim);
@@ -105,13 +112,13 @@ export function trocarTela(desenhar, { sentido = '', y = 0, parte = '' } = {}) {
     const atualizar = async () => {
         const antes = window.scrollY;
         const pronta = Promise.resolve(desenhar());
-        rolarPara(y);
+        rolarPara(y, !!sentido);
         raiz.style.setProperty('--dy', `${window.scrollY - antes}px`);
         const entrada = atual;
         const hash = location.hash;
         const depois = pronta.then(() => {
             if (entrada !== atual || hash !== location.hash) return;
-            if (window.scrollY === 0) rolarPara(y);
+            if (window.scrollY === 0) rolarPara(y, !!sentido);
             if (noAr) document.querySelectorAll('#app > :not(.a-abas)').forEach(surgir);
         });
         await Promise.race([depois, espera(ESPERA_MAX)]);
