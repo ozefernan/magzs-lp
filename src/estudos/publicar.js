@@ -183,7 +183,7 @@ export async function telaAvisos(ctx) {
             app.querySelector('#previa').innerHTML = cartaz({
                 titulo: titulo.trim() || 'Título do aviso', texto, data, hora: data && hora, link: link.trim() && '#/avisos', modelo, fundo, foto: foto ?? '',
                 criado_em: original?.criado_em ?? new Date().toISOString(),
-            }, esc).replace(' target="_blank"', '');
+            }, esc, { novo: !original }).replace(' target="_blank"', '');
         };
         desenhar();
 

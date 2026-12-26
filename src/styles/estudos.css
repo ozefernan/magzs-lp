@@ -667,6 +667,7 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 .h-nav i { position: absolute; inset: 0; border-radius: inherit; background: var(--luz-1); }
 .h-nav span { position: relative; z-index: 1; }
 .h-nav a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.h-ponto { position: absolute; top: -3px; right: -9px; width: 9px; height: 9px; border-radius: 50%; background: var(--acento); }
 .h-topo { isolation: isolate; display: flex; gap: 2px; margin-right: auto; }
 .h-topo a { min-height: 44px; padding: 0 15px; border-radius: 999px; font-size: 15px; }
 .h-topo a[aria-current] { color: var(--no-botao); }
@@ -684,6 +685,7 @@ html:has(.estudos) { scroll-padding-top: 96px; }
   .h-barra:has(> :nth-child(5)) a { font-size: clamp(10px, 3vw, 12px); }
   .h-barra span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .h-barra a { color: #fff; }
+  .h-ponto { top: -1px; right: calc(50% - 15px); }
   .h-barra a[aria-current] { color: var(--no-botao); }
   /* na troca de tela o nome desliga o vidro da barra: quem desfoca é o grupo */
   [data-troca]::view-transition-group(barra) { border-radius: 999px; -webkit-backdrop-filter: var(--vidro-barra); backdrop-filter: var(--vidro-barra); }
@@ -829,7 +831,8 @@ a.mk:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
   .i-carrossel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 20px; padding: 14px 20px 4px; scrollbar-width: none; }
   .i-carrossel::-webkit-scrollbar { display: none; }
   .i-carrossel .mk { --letra: 18px; flex: 0 0 168px; min-height: 176px; padding: 16px; border-radius: 16px; scroll-snap-align: start; gap: 8px; }
-  .i-carrossel .mk-topo { font-size: 10.5px; letter-spacing: .06em; }
+  .i-carrossel .mk-topo { gap: 5px; font-size: 10px; letter-spacing: 0; white-space: nowrap; }
+  .i-carrossel .mk-novo { padding: 2px 6px; font-size: 10px; }
   .i-carrossel .mk-nome { margin-top: auto; }
   .i-carrossel .mk-data-num { margin-top: 0; font-size: 14px; gap: 6px; }
   .i-carrossel .mk-data-num b { font-size: 56px; }

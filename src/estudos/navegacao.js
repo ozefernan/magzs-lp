@@ -30,7 +30,8 @@ export function ordemDaTela(slug) {
 
 const barras = () => document.querySelectorAll('.h-nav');
 
-export function atualizarNavegacao(slug, acesso) {
+/** avisoNovo: mostra o ponto no Mural */
+export function atualizarNavegacao(slug, acesso, avisoNovo = false) {
     const atual = secaoDa(slug);
     // com uma permissão só, a barra abre direto a primeira tela dela
     const liberadas = abasLiberadas(acesso);
@@ -40,7 +41,7 @@ export function atualizarNavegacao(slug, acesso) {
         .filter(([, , href]) => href)
         .map(([id, { nome, icone }, href]) => `
             <a href="${href}" ${id === atual ? `aria-current="${href === `#/${slug}` ? 'page' : 'true'}"><i aria-hidden="true"></i` : ''}>
-                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icone}</svg>${nome}</span>
+                <span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icone}</svg>${nome}${id === 'mural' && avisoNovo ? '<b class="h-ponto"><span class="e-so-leitor">, tem aviso novo</span></b>' : ''}</span>
             </a>`)
         .join('');
     barras().forEach((nav) => { nav.innerHTML = links; });

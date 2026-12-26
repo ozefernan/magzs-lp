@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blocoMural, cartaz, horaCurta, noMural, publicadoEm } from '../src/estudos/mural.js';
+import { blocoMural, cartaz, horaCurta, noMural, publicadoEm, temAvisoNovo } from '../src/estudos/mural.js';
 import { conferirAviso } from '../src/estudos/publicar.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -25,6 +25,15 @@ test('mural: horário e tempo de publicação em texto curto', () => {
     assert.equal(publicadoEm('2027-01-14T03:30:00Z', agora), 'Hoje');
     assert.equal(publicadoEm('2027-01-13T12:00:00Z', agora), 'Ontem');
     assert.equal(publicadoEm('2027-01-10T12:00:00Z', agora), 'Há 4 dias');
+});
+
+test('mural: o ponto do menu só acende com aviso no ar mais novo que a última visita', () => {
+    const avisos = [aviso({ titulo: 'a', ate: '2999-01-01' }), aviso({ titulo: 'saiu', ate: '2020-01-01', criado_em: '2027-01-12T12:00:00Z' })];
+    assert.ok(temAvisoNovo({ avisos, muralVisto: '' }));
+    assert.ok(!temAvisoNovo({ avisos, muralVisto: avisos[0].criado_em }));
+    assert.ok(!temAvisoNovo({ avisos, muralVisto: null }));
+    assert.match(cartaz(avisos[0], esc, { novo: true }), /Novo/);
+    assert.doesNotMatch(cartaz(avisos[0], esc), /Novo/);
 });
 
 test('cartaz: o que a liderança escreve nunca vira HTML', () => {
