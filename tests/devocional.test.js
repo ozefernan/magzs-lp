@@ -85,6 +85,17 @@ test('tela: adicionar, mover e tirar momentos salva a agenda na conta', async (t
     assert.deepEqual(nomes(), ['Leitura da Bíblia', 'Gratidão', 'Oração']);
 });
 
+test('tela: adicionar ao calendário sem mudar nada também salva a agenda', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    await telaDevocional(ctx);
+    t.mock.timers.tick(1000);
+    assert.equal(banco.agenda, undefined);
+    app.querySelector('[data-calendario]').click();
+    t.mock.timers.tick(1);
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(JSON.parse(banco.agenda), agendaPadrao());
+});
+
 test('tela: se a agenda não carrega, não abre a padrão por cima', async (t) => {
     t.mock.method(console, 'error', () => {});
     ctx.api.carregarAnotacoes = async () => { throw new Error('rede'); };

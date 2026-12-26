@@ -109,7 +109,7 @@ let relogio = null;
 let fecharFalha = null;
 let fila = Promise.resolve(); // um salvamento por vez, para o mais novo ser sempre o último
 
-function salvar(ctx, agenda, avisar) {
+function salvar(ctx, agenda, avisar, espera = ESPERA_SALVAR) {
     const { estado, api, alertaErro } = ctx;
     const { usuario } = estado;
     const texto = JSON.stringify(agenda);
@@ -130,7 +130,7 @@ function salvar(ctx, agenda, avisar) {
                 fecharFalha = alertaErro(erro, { oque: 'Não foi possível salvar sua agenda.', repetir: () => salvar(ctx, agenda, avisar) });
             }
         });
-    }, ESPERA_SALVAR);
+    }, espera);
 }
 
 function desenhar(ctx, agenda) {
@@ -258,6 +258,11 @@ function desenhar(ctx, agenda) {
         agenda.dias = [...app.querySelectorAll('.d-dias input:checked')].map((el) => Number(el.value));
         mudou();
     });
+    // quem gostou da agenda sugerida vai direto ao calendário: ela também passa a ser a da pessoa
+    app.querySelectorAll('[data-calendario]').forEach((link) => link.addEventListener('click', () => {
+        const salva = ctx.estado.anotacoes[SLUG][CAMPO];
+        if (link.hasAttribute('href') && salva !== JSON.stringify(agenda)) salvar(ctx, agenda, avisar, 0);
+    }));
 
     desenharLista();
     atualizar();
