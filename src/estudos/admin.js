@@ -86,12 +86,18 @@ export function telaLideranca({ app, estado }) {
         </div>`;
 }
 
-/** Abas da liderança, só com o que a pessoa pode ver (com uma só, a barra do Hub já leva direto a ela) */
+/**
+ * Caminho entre as telas da liderança, só com o que a pessoa pode ver (com uma só, a barra do Hub já leva direto a ela).
+ * No computador são abas; no celular, um botão que volta para a lista de telas. Quem só tem a permissão
+ * "integrantes" entra direto no GCEM, sem passar pela lista: para essa pessoa, as duas abas ficam também no celular.
+ */
 export function abasAdmin(atual, acesso) {
     const liberadas = abasLiberadas(acesso);
     if (liberadas.length < 2) return '';
+    const temLista = new Set(liberadas.map(([, , permissao]) => permissao)).size > 1;
     const aba = ([href, nome]) => `<a href="${href}" ${nome === atual ? 'aria-current="page"><i aria-hidden="true"></i' : ''}><span>${nome}</span></a>`;
     return `
+        ${temLista ? '<a class="e-voltar a-voltar" href="#/lideranca" aria-label="Voltar para Liderança"><i aria-hidden="true">←</i>Liderança</a>' : ''}
         <nav class="a-abas" aria-label="Liderança">
             ${liberadas.map(aba).join('')}
         </nav>`;

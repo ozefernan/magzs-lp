@@ -50,6 +50,11 @@ test('abas da liderança: só quando há mais de uma', () => {
     assert.match(abasAdmin('Fotos', com('lider', ['fotos', 'feedbacks'])), /Feedbacks/);
 });
 
+test('voltar para a lista da liderança: só para quem passa por ela', () => {
+    assert.match(abasAdmin('Fotos', com('lider', ['fotos', 'feedbacks'])), /a-voltar/);
+    assert.doesNotMatch(abasAdmin('GCEM', com('lider', ['integrantes'])), /a-voltar/);
+});
+
 test('próximo MAG: sem data nas férias; depois, 1º ou 3º sábado', () => {
     const dia = (agora, volta) => proximoMag(new Date(agora), volta)?.toISOString().slice(0, 10) ?? null;
     assert.equal(dia('2027-01-10T12:00:00Z', ''), null);
