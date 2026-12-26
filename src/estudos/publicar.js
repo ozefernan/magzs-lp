@@ -77,8 +77,8 @@ function formulario(a, esc, editando) {
             <label class="e-campo"><span>Título</span><input name="titulo" type="text" maxlength="60" value="${esc(a.titulo)}" autocomplete="off"></label>
             <label class="e-campo"><span>Mensagem</span><textarea name="texto" rows="4" maxlength="400">${esc(a.texto)}</textarea></label>
             <div class="p-campos">
-                <label class="e-campo"><span>Data do evento<span data-opcional> (opcional)</span></span><input name="data" type="date" value="${esc(a.data ?? '')}"></label>
-                <label class="e-campo"><span>Horário (opcional)</span><input name="hora" type="time" value="${esc((a.hora ?? '').slice(0, 5))}"></label>
+                <label class="e-campo mu-meio"><span>Data do evento<span data-opcional> (opcional)</span></span><input name="data" type="date" value="${esc(a.data ?? '')}"></label>
+                <label class="e-campo mu-meio"><span>Horário (opcional)</span><input name="hora" type="time" value="${esc((a.hora ?? '').slice(0, 5))}"></label>
                 <label class="e-campo p-inteiro"><span>Link (opcional)</span><input name="link" type="url" inputmode="url" maxlength="500" value="${esc(a.link ?? '')}" placeholder="Ex.: endereço do formulário"></label>
                 <label class="e-campo p-inteiro"><span>Último dia no mural</span><input name="ate" type="date" min="${diaLocal()}" value="${esc(a.ate)}"></label>
             </div>
@@ -128,6 +128,7 @@ export async function telaAvisos(ctx) {
             <p class="lead">O que você publicar aqui aparece no mural de todo mundo que tem conta no MAG Hub.</p>
         </section>
         ${falha || `
+        <div class="m-tela">
         <div class="mu-publicar">
             <div id="caixaForm"></div>
             <aside class="mu-previa" aria-label="Como vai aparecer">
@@ -135,7 +136,8 @@ export async function telaAvisos(ctx) {
                 <div id="previa"></div>
             </aside>
         </div>
-        <section class="a-lista" id="publicados" aria-label="Avisos publicados"></section>`}`;
+        <section class="a-lista" id="publicados" aria-label="Avisos publicados"></section>
+        </div>`}`;
     if (falha) return ligarFalha(app, () => telaAvisos(ctx));
 
     let editando = null; // id do aviso aberto no formulário
@@ -247,7 +249,7 @@ export async function telaAvisos(ctx) {
         });
         if (original) {
             form.querySelector('h2').focus({ preventScroll: true });
-            form.scrollIntoView({ block: 'center' });
+            form.scrollIntoView({ block: 'start' });
         }
     }
 

@@ -132,6 +132,7 @@ export async function telaAcessos(ctx) {
             tela. O Líder e o Integrante veem apenas as funcionalidades marcadas.</p>
         </section>
         ${falha ? falha : `
+        <div class="m-tela">
         <label class="e-campo"><span>Buscar</span><input id="busca" type="search" placeholder="Nome ou e-mail"></label>
         <section class="a-lista" aria-label="Contas">
             ${pessoas.map((p, i) => `
@@ -143,7 +144,8 @@ export async function telaAcessos(ctx) {
                 <div class="c-corpo">${formulario(p, esc)}</div>
             </details>`).join('')}
             <p class="e-situacao" id="ninguem" role="status" hidden>Ninguém encontrado com essa busca.</p>
-        </section>`}`;
+        </section>
+        </div>`}`;
     if (falha) return ligarFalha(app, () => telaAcessos(ctx));
 
     const blocos = [...app.querySelectorAll('[data-i]')];

@@ -90,10 +90,11 @@ export async function telaGaleria(ctx, abrir = null) {
             <span class="tag">Administração</span>
             ${tituloComAjuda('Fotos', 'lideranca', 'fotos')}
             <p class="lead">O que você enviar aqui aparece para todo mundo na <a href="/galeria/">galeria do site</a> em até 1 minuto.
-            As fotos ficam no Google Drive do MAG, na pasta "Galeria do site MAG". Envie sempre por aqui: o que for colocado direto no Drive não aparece no site.</p>
+            <span class="a-detalhe">As fotos ficam no Google Drive do MAG, na pasta "Galeria do site MAG". Envie sempre por aqui: o que for colocado direto no Drive não aparece no site.</span></p>
             <p class="lead">Publique só fotos de quem autorizou o uso da imagem. Para menores, a autorização é dos responsáveis.</p>
         </section>
         ${falha ? falha : `
+        <div class="m-tela">
         <form class="card g-novo" id="novoEvento" novalidate>
             <h2 class="grande">Novo evento</h2>
             ${camposEvento({ titulo: '', data: hoje() }, esc)}
@@ -102,7 +103,8 @@ export async function telaGaleria(ctx, abrir = null) {
         </form>
         <section class="a-lista" aria-label="Eventos">
             ${albuns.map((a) => blocoEvento(a, esc, a.id === abrir)).join('') || '<p class="e-situacao">Nenhum evento ainda. Crie o primeiro para enviar as fotos.</p>'}
-        </section>`}`;
+        </section>
+        </div>`}`;
     if (falha) return ligarFalha(app, () => telaGaleria(ctx, abrir));
 
     const recarregar = (id) => {
