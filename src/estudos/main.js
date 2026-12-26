@@ -24,6 +24,7 @@ import { calcularSequencia } from './sequencia.js';
 import { botaoLembrete, iniciarLembrete } from './lembrete.js';
 import { telaDevocional } from './devocional.js';
 import { telaInicio } from './inicio.js';
+import { playlistMag } from './playlist.js';
 import { iniciarApresentacao } from './apresentacao.js';
 import { apagarNavegacao, atualizarNavegacao, ordemDaTela, SECOES, voltarPara } from './navegacao.js';
 
@@ -373,6 +374,7 @@ function telaDevocionais() {
                 <span class="mais">Montar agenda →</span>
             </span>
         </a>
+        ${playlistMag(estado.perfil)}
         <section class="dv-embreve" aria-labelledby="tituloEmBreve">
             <h2 class="e-secao-titulo" id="tituloEmBreve">Em breve por aqui</h2>
             <ul>
