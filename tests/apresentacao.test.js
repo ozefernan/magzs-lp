@@ -1,14 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { passosDaLideranca, passosDoDevocional, passosDoHub } from '../src/estudos/apresentacao.js';
-import { SEM_ACESSO } from '../src/estudos/acesso.js';
 
 const ids = (passos) => passos.map((p) => p.id);
 const com = (papel, permissoes = [], gcem = null) => ({ papel, permissoes, gcem });
 
-test('tutorial do Hub: a parte da liderança só aparece para quem tem alguma tela dela', () => {
-    assert.deepEqual(ids(passosDoHub(SEM_ACESSO)), ['inicio', 'mural', 'estudos', 'devocionais']);
-    assert.equal(ids(passosDoHub(com('master'))).at(-1), 'lideranca');
+test('tutorial do Hub: no máximo dois passos', () => {
+    assert.deepEqual(ids(passosDoHub()), ['inicio', 'devocionais']);
 });
 
 test('tutorial da liderança: um passo para cada tela liberada ao perfil', () => {
@@ -18,10 +16,12 @@ test('tutorial da liderança: um passo para cada tela liberada ao perfil', () =>
 });
 
 test('tutorial da liderança: o líder lê o que está liberado e de qual GCEM', () => {
-    const [inicio, , integrantes] = passosDaLideranca(com('lider', ['integrantes', 'fotos'], 'Teens'));
+    const passos = passosDaLideranca(com('lider', ['integrantes', 'fotos'], 'Teens'));
+    const [inicio, painel] = passos;
+    assert.deepEqual(ids(passos), ['lideranca', 'gcem', 'fotos']);
     assert.equal(inicio.titulo, 'Você é Líder');
     assert.match(inicio.texto, /Integrantes do GCEM Teens e Fotos\.$/);
-    assert.match(integrantes.itens[0], /GCEM Teens/);
+    assert.match(painel.itens.join(' '), /Toque em um nome/);
 });
 
 test('tutorial da liderança: só o master lê sobre vincular contas', () => {

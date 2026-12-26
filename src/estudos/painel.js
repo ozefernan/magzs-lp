@@ -2,7 +2,7 @@
 // O banco (painel_gcem, salvar_presenca e marcar_contato) só atende quem tem o GCEM liberado.
 import { diasDeGcem, voltouDasFerias } from '../encontro.js';
 import { fecharJanela, ligarJanela } from '../janela.js';
-import { abasAdmin, buscarIntegrantes, juntar } from './admin.js';
+import { abasAdmin, buscarIntegrantes, fichaPessoa, juntar, quando } from './admin.js';
 import { tituloComAjuda } from './ajuda.js';
 import { secaoAniversarios } from './aniversarios.js';
 import { avisar, blocoFalha, ligarFalha } from './avisos.js';
@@ -153,10 +153,16 @@ function cardGalera(pessoas, encontros, esc) {
         const leitura = ultimos.map((e, i) => `${ddmm(e.dia)}: ${{ veio: 'veio', faltou: 'faltou', antes: 'sem registro' }[marcas[i]]}`).join(', ');
         return `<span class="m-bolas" role="img" aria-label="${leitura}">${marcas.map((m) => `<i class="${m}"></i>`).join('')}</span>`;
     };
+    const linha = (p) => `
+                <li><details>
+                    <summary><span class="m-letras ${p.conta === 'nao' ? '' : 'tem'}" aria-hidden="true">${esc(iniciais(p))}</span><span class="m-quem"><b>${esc(p.nome)}</b></span>${situacao(p)}</summary>
+                    <div class="a-corpo">${p.conta === 'completa' ? `<p class="e-situacao">${quando(p.ultimo)}</p>` : ''}${fichaPessoa(p, esc)}</div>
+                </details></li>`;
     return `
         <section class="card m-galera" aria-labelledby="tituloGalera">
             <div class="m-topo"><h2 class="grande" id="tituloGalera">Todo o GCEM</h2><span class="m-conta">${pessoas.length} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}</span></div>
-            <ul class="m-lista ${pessoas.length > CURTA ? 'curta' : ''}">${pessoas.map((p) => `<li><span class="m-letras ${p.conta === 'nao' ? '' : 'tem'}" aria-hidden="true">${esc(iniciais(p))}</span><span class="m-quem"><b>${esc(p.nome)}</b></span>${situacao(p)}</li>`).join('')}</ul>
+            <ul class="m-lista ${pessoas.length > CURTA ? 'curta' : ''}">${pessoas.map(linha).join('')}
+            </ul>
             ${pessoas.length > CURTA ? `<button class="m-todos" type="button" data-ver-todos>Ver todos (${pessoas.length})</button>` : ''}
             ${ultimos.length ? `
             <p class="m-legenda" aria-hidden="true"><span class="m-bolas"><i class="veio"></i> veio</span><span class="m-bolas"><i></i> faltou</span><span class="m-bolas"><i class="antes"></i> sem registro</span></p>` : ''}

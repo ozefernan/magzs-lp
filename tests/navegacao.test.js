@@ -15,12 +15,12 @@ function barra(slug, acesso) {
 const nomes = (links) => links.map((a) => a.textContent.trim());
 
 test('navegação: Liderança só aparece para quem tem alguma permissão, e com uma só abre direto a tela dela', () => {
-    assert.deepEqual(nomes(barra('', com('integrante'))), ['Início', 'Mural', 'Estudos', 'Devocional']);
+    assert.deepEqual(nomes(barra('', com('integrante'))), ['Início', 'Estudos', 'Devocional']);
     const lider = barra('fotos', com('lider', ['fotos']));
-    assert.equal(lider[4].getAttribute('href'), '#/fotos');
-    // a permissão "integrantes" abre duas telas, e o líder cai direto no painel
-    assert.equal(barra('', com('lider', ['integrantes']))[4].getAttribute('href'), '#/gcem');
-    assert.equal(barra('', com('master'))[4].getAttribute('href'), '#/lideranca');
+    assert.equal(lider[3].getAttribute('href'), '#/fotos');
+    // a permissão "integrantes" sem GCEM abre duas telas, e o líder cai direto no painel
+    assert.equal(barra('', com('lider', ['integrantes']))[3].getAttribute('href'), '#/gcem');
+    assert.equal(barra('', com('master'))[3].getAttribute('href'), '#/lideranca');
     apagarNavegacao();
     assert.equal(document.querySelectorAll('a').length, 0);
 });
@@ -33,10 +33,16 @@ test('navegação: a parte atual fica marcada também dentro de um estudo', () =
     assert.deepEqual(marcado('diario/novo'), ['Devocional']);
     assert.deepEqual(marcado('revisar'), ['Liderança']);
     assert.deepEqual(marcado('acessos'), ['Liderança']);
-    assert.deepEqual(marcado('mural'), ['Mural']);
+    assert.deepEqual(marcado('mural'), ['Início']);
     assert.deepEqual(marcado('avisos'), ['Liderança']);
     assert.deepEqual(marcado('perfil'), []);
     assert.equal(secaoDa('perfil'), 'conta');
+});
+
+test('navegação: o ponto de aviso novo fica no Início, por onde se chega ao mural', () => {
+    barra('estudos', com('integrante'));
+    atualizarNavegacao('estudos', com('integrante'), true);
+    assert.equal(document.querySelector('.h-ponto').closest('a').getAttribute('href'), '#/');
 });
 
 test('navegação: a lista vem antes do detalhe, e as partes seguem a ordem da barra', () => {
@@ -48,6 +54,12 @@ test('navegação: a lista vem antes do detalhe, e as partes seguem a ordem da b
 test('abas da liderança: só quando há mais de uma', () => {
     assert.equal(abasAdmin('Fotos', com('lider', ['fotos'])), '');
     assert.match(abasAdmin('Fotos', com('lider', ['fotos', 'feedbacks'])), /Feedbacks/);
+});
+
+test('abas da liderança: quem acompanha um GCEM vê as pessoas no painel, sem a lista repetida', () => {
+    const lider = { papel: 'lider', permissoes: ['integrantes', 'fotos'], gcem: 'Teens' };
+    assert.doesNotMatch(abasAdmin('GCEM', lider), /Integrantes/);
+    assert.equal(abasAdmin('GCEM', { ...lider, permissoes: ['integrantes'] }), '');
 });
 
 test('voltar para a lista da liderança: só para quem passa por ela', () => {

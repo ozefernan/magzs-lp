@@ -68,8 +68,8 @@ export function cartaoSequencia(plano, { diaDeHoje, dataDoDia, concluidos, leitu
                 <ul class="e-seq-semana">${semana}
                 </ul>
                 <p>${textoSequencia(seq, recuperar, leituras)}</p>
-                <div class="acoes">
-                    ${recuperar ? `<button class="btn" type="button" data-marcar="${recuperar.dia}">Já li ${leituras(recuperar)}</button>` : ''}
+                <div class="acoes e-seq-acoes">
+                    ${recuperar ? `<button class="e-link-hoje e-seq-recuperar" type="button" data-marcar="${recuperar.dia}">Já li ${leituras(recuperar)}</button>` : ''}
                     ${botaoLembrete(plano)}
                 </div>
             </section>`;

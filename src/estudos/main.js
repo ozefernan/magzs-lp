@@ -10,7 +10,7 @@ import * as api from './api.js';
 import { avisar, avisarErro, blocoFalha, fecharAviso, fecharAvisos, iniciarAvisos, ligarFalha } from './avisos.js';
 import { explicarErro } from './erros.js';
 import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
-import { porExtenso } from './livros.js';
+import { linkDaPassagem, porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno, precarregarCaderno } from './caderno.js';
 import { telaPerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
 import { tituloComAjuda } from './ajuda.js';
@@ -25,7 +25,7 @@ import { deslizar, fimDaTroca, iniciarBarra, iniciarRolagem, iniciarToques, nova
 import { cartaoSequencia } from './sequencia.js';
 import { iniciarLembrete } from './lembrete.js';
 import { buscarAgenda, cartaoAgenda, telaDevocional } from './devocional.js';
-import { telaInicio } from './inicio.js';
+import { marcarLeitura, telaInicio } from './inicio.js';
 import { buscarAvisos, carregarVisto, telaMural, temAvisoNovo } from './mural.js';
 import { telaAvisos } from './publicar.js';
 import { buscarDiario, cartaoDiario, telaDiario, telaEntrada } from './diario.js';
@@ -117,7 +117,14 @@ function proximoPendente(estudo) {
     return estudo.dias.find((d) => !feitos.has(String(d.dia)));
 }
 
-const leituras = (d) => d.leituras.map((r) => esc(porExtenso(r))).join(' · ');
+// \u2060 (junção sem espaço): "9:1–17" não se divide em duas linhas
+const leituras = (d) => d.leituras.map((r) => esc(porExtenso(r)).replace('–', '\u2060–\u2060')).join(' · ');
+
+/** Botão que abre a passagem na Bíblia online, em outra aba */
+const lerPassagem = (d) => d.leituras.map((ref) => {
+    const href = linkDaPassagem(ref);
+    return href ? `<a class="btn borda" href="${href}" target="_blank" rel="noopener" aria-label="Ler a passagem: ${esc(porExtenso(ref))}, abre em outra aba">Ler a passagem</a>` : '';
+}).join('');
 
 /** Botão com rodinha e texto de espera; pararBotao volta ao original */
 function carregandoBotao(botao, texto) {
@@ -333,19 +340,7 @@ function telaNovaSenha(token) {
 
 // ---------- Telas: área logada ----------
 
-// o que ainda vai chegar em cada tela
-const ESTUDOS_EM_BREVE = [
-    { rot: 'Cursos', titulo: 'Cursos do MAG', texto: 'Aulas em sequência, para fazer no seu ritmo.' },
-    { rot: 'Série de estudos', titulo: 'Estudos dos GCEMs', texto: 'Lições com versículo-chave e perguntas para conversar no seu grupo.' },
-];
-const DEVOCIONAL_EM_BREVE = [
-    { titulo: 'Palavra do dia', texto: 'Um versículo para começar bem.', icone: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>' },
-    { titulo: 'Vídeos', texto: 'Mensagens curtas para assistir.', icone: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>' },
-    { titulo: 'Palavras rápidas', texto: 'Uma reflexão em poucos minutos.', icone: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12zM9 10h8M9 14h5"/>' },
-    { titulo: 'Desafios', texto: 'Para viver a Palavra na prática.', icone: '<path d="M5 22V3h13l-3 5 3 5H5"/>' },
-];
-
-/** Tudo o que é para estudar: planos de leitura, cadernos e o que vem por aí */
+/** Tudo o que é para estudar: planos de leitura e cadernos */
 function telaEstudos() {
     app.innerHTML = `
         <section class="e-topo-pagina col">
@@ -355,14 +350,10 @@ function telaEstudos() {
         </section>
         <div class="grade e-estudos">
             ${estudos.map((e) => (e.tipo === 'caderno' ? cardCaderno(e, ctx) : cardEstudo(e))).join('')}
-        </div>
-        <section class="e-embreve" aria-labelledby="tituloMaisEstudos">
-            <h2 class="e-secao-titulo" id="tituloMaisEstudos">Em breve, mais conteúdos de estudos</h2>
-            <div class="grade">${ESTUDOS_EM_BREVE.map(cardEmBreve).join('')}</div>
-        </section>`;
+        </div>`;
 }
 
-/** O tempo com Deus de cada dia: a agenda e, em breve, os conteúdos do MAG */
+/** O tempo com Deus de cada dia: o diário, a agenda e a playlist */
 async function telaDevocionais() {
     const { usuario } = estado;
     setCarregando();
@@ -382,36 +373,16 @@ async function telaDevocionais() {
         </section>
         ${PARTILHA_LIGADA ? `
         <div class="dv-par${devocionais.length ? ' dv-com-devocional' : ''}">
-            ${cartaoDiario(diario, esc)}
+            ${cartaoDiario(diario, ctx)}
             ${cartaoDoMag(devocionais, esc)}
         </div>` : ''}
         <div class="dv-par${PARTILHA_LIGADA ? '' : ' dv-tres'}">
-            ${PARTILHA_LIGADA ? '' : cartaoDiario(diario, esc)}
+            ${PARTILHA_LIGADA ? '' : cartaoDiario(diario, ctx)}
             ${cartaoAgenda(agenda, esc)}
             ${playlistMag(estado.perfil)}
         </div>
-        ${blocoTrechos(trechos, esc)}
-        <section class="dv-embreve" aria-labelledby="tituloEmBreve">
-            <h2 class="e-secao-titulo" id="tituloEmBreve">Em breve por aqui</h2>
-            <ul>
-                ${DEVOCIONAL_EM_BREVE.map((e) => `
-                <li class="card tracejado">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${e.icone}</svg>
-                    <h3 class="grande">${esc(e.titulo)}</h3>
-                    <p>${esc(e.texto)}</p>
-                </li>`).join('')}
-            </ul>
-        </section>`;
+        ${blocoTrechos(trechos, esc)}`;
     ligarTrechos(ctx, app, trechos);
-}
-
-function cardEmBreve(e) {
-    return `
-        <div class="card tracejado e-estudo em-breve">
-            <span class="rot">${esc(e.rot)}</span>
-            <h3 class="grande">${esc(e.titulo)}</h3>
-            <p>${esc(e.texto)}</p>
-        </div>`;
 }
 
 function ligarLembrete(estudo) {
@@ -494,7 +465,6 @@ function telaEstudo(estudo) {
     if (naoComecou) rotuloDestaque = destaque?.dia === 1 ? 'Primeira leitura' : 'Próxima leitura';
     else if (destaque && destaque.dia < hoje) rotuloDestaque = 'Continue daqui';
     else if (destaque && destaque.dia > hoje) rotuloDestaque = 'Leitura de hoje feita. Quer adiantar?';
-    const dataDestaque = destaque && dataDoDia(estudo, destaque.dia);
 
     app.innerHTML = `
         ${voltarPara('estudos')}
@@ -504,6 +474,7 @@ function telaEstudo(estudo) {
             ${estudo.lema ? `<p class="e-lema">${esc(estudo.lema)}</p>` : ''}
             <p class="lead">${esc(estudo.descricao)}</p>
         </section>
+        ${cartaoLeitura(estudo, destaque, rotuloDestaque)}
 
         <section class="e-numeros e-tres" aria-label="Resumo">
             <div class="hora"><small class="l">${naoComecou ? 'Começa em' : 'Hoje'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : `Dia ${hoje}`}</strong></div>
@@ -514,26 +485,6 @@ function telaEstudo(estudo) {
         <p class="e-situacao">${pct}% do plano concluído</p>
         ${cartaoSequencia(estudo, ctx)}
 
-        ${estudo.inicio ? '' : `<div class="e-colunas">
-            ${destaque ? `
-            <section class="card destaque e-hoje">
-                <span class="rot">${rotuloDestaque}${dataDestaque ? ` · ${rotuloData(dataDestaque)}` : ''}</span>
-                <p class="e-dia">Dia ${destaque.dia} de ${total}</p>
-                <h2 class="grande e-passagem">${leituras(destaque)}</h2>
-                ${destaque.titulo ? `<p class="e-sub">${esc(destaque.titulo)}</p>` : ''}
-                ${destaque.reflexao ? `<p>${esc(destaque.reflexao)}</p>` : ''}
-                ${discipulado(estudo)}
-                <button class="btn" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>
-                ${escreverSobre(estudo, destaque.dia)}
-            </section>` : `
-            <section class="card destaque e-hoje">
-                <span class="rot">Plano concluído</span>
-                <h2 class="grande">Você leu os ${total} dias!</h2>
-                <p>Que a Palavra continue marcando a sua vida. Com quem você pode compartilhar o que aprendeu?</p>
-            </section>`}
-            ${estudo.metodo ? metodo(estudo.metodo) : ''}
-        </div>`}
-
         ${estudo.inicio ? calendario(estudo, hoje, destaque, rotuloDestaque) : `
         <section class="e-dias" aria-label="Todos os dias">
             <h2 class="e-secao-titulo">Todos os dias</h2>
@@ -542,10 +493,10 @@ function telaEstudo(estudo) {
 
         ${estudo.metodo ? comoFunciona() : ''}
 
-        ${estudo.inicio && estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}`;
+        ${estudo.metodo ? `<div class="e-colunas um">${metodo(estudo.metodo)}</div>` : ''}`;
 
     app.querySelectorAll('[data-marcar]').forEach((el) =>
-        el.addEventListener('click', () => alternar(estudo, el.dataset.marcar, true))
+        el.addEventListener('click', () => marcarLeitura(estudo, el.dataset.marcar, () => telaEstudo(estudo), ctx))
     );
     ligarLembrete(estudo);
     app.querySelectorAll('.e-dia-linha input[type=checkbox]').forEach((el) =>
@@ -574,6 +525,30 @@ function telaEstudo(estudo) {
             alternar(estudo, el.dataset.alternar, !concluidos(estudo.slug).has(el.dataset.alternar))
         )
     );
+}
+
+/** O que fazer agora, antes de números e calendário: ler a passagem, marcar e escrever */
+function cartaoLeitura(estudo, dia, rotulo) {
+    if (!dia) {
+        return `
+        <section class="card destaque e-hoje">
+            <span class="rot">Plano concluído</span>
+            <h2 class="grande">Você leu os ${totalItens(estudo)} dias!</h2>
+            <p>Que a Palavra continue marcando a sua vida. Com quem você pode compartilhar o que aprendeu?</p>
+        </section>`;
+    }
+    const data = dataDoDia(estudo, dia.dia);
+    return `
+        <section class="card destaque e-hoje">
+            <span class="rot">${rotulo}${data ? ` · ${rotuloData(data)}` : ''}</span>
+            <h2 class="grande e-passagem">${leituras(dia)}</h2>
+            ${dia.titulo ? `<p class="e-sub">${esc(dia.titulo)}</p>` : ''}
+            <div class="acoes">
+                ${lerPassagem(dia)}
+                <button class="btn" type="button" data-marcar="${dia.dia}">Marcar como lido</button>
+            </div>
+            ${escreverSobre(estudo, dia.dia)}
+        </section>`;
 }
 
 // ---------- Calendário (planos com data fixa) ----------
@@ -667,7 +642,8 @@ function calendario(estudo, hoje, destaque, rotuloDestaque) {
                     ${sel.titulo ? `<p class="e-sub">${esc(sel.titulo)}</p>` : ''}
                     ${sel.reflexao ? `<p>${esc(sel.reflexao)}</p>` : ''}
                     ${discipulado(estudo)}
-                    <button type="button" class="btn ${selFeito ? 'borda' : ''}" data-alternar="${sel.dia}">
+                    ${lerPassagem(sel)}
+                    <button type="button" class="btn ${selFeito || ehDestaque ? 'borda' : ''}" data-alternar="${sel.dia}">
                         ${selFeito ? '✓ Lido · desmarcar' : 'Marcar como lido'}
                     </button>
                     ${escreverSobre(estudo, sel.dia)}
@@ -771,7 +747,7 @@ const alertaErro = (erro, opcoes) => avisarErro(erro, { oque: 'Não foi possíve
 // o que o caderno, o devocional, o perfil e o admin usam daqui (evita dependência circular de estado)
 const ctx = {
     estado, app, esc, api, alternar, concluidos, voltar: voltarPara, alertaErro,
-    diaDeHoje, dataDoDia, rotuloData, proximoPendente, leituras, ligarLembrete, carregandoBotao, pararBotao, setCarregando, atualizarConta, recarregarPerfil,
+    diaDeHoje, dataDoDia, rotuloData, proximoPendente, leituras, lerPassagem, escreverSobre, ligarLembrete, carregandoBotao, pararBotao, setCarregando, atualizarConta, recarregarPerfil,
 };
 
 const feedback = iniciarFeedback(ctx);
@@ -815,6 +791,8 @@ function desenharTela() {
     botaoFeedback.hidden = ['perfil', 'devocional', 'diario', 'escrever-devocional', 'lideranca', ...Object.keys(TELAS_LIDERANCA)].includes(parte);
     if (slug === 'perfil') telaPerfil(ctx);
     else if (slug === 'devocional') return telaDevocional(ctx);
+    // o líder de um GCEM vê os dados das pessoas no próprio painel; links antigos continuam valendo
+    else if (slug === 'admin' && estado.acesso.gcem) location.replace('#/gcem');
     else if (telaLideranca(slug)) return telaLideranca(slug).tela(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
