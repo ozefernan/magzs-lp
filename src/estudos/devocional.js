@@ -43,29 +43,28 @@ export async function buscarAgenda({ estado, api }) {
     return guardada(estado.anotacoes[SLUG] ?? (await buscarComMemoria('agenda', () => api.carregarAnotacoes(estado.usuario.id, SLUG))));
 }
 
-const coracao = (tamanho) =>
-    `<svg width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${SECOES.devocionais.icone}</svg>`;
+const CORACAO =
+    `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${SECOES.devocionais.icone}</svg>`;
 
-/** Convite grande para quem ainda não montou a agenda; depois, uma faixa fina com o resumo dela */
-export function cartaoAgenda(agenda) {
+const MOMENTOS_NO_CARD = 4;
+
+/** Convite para quem ainda não montou a agenda; depois, o resumo dela (no celular, sem os momentos) */
+export function cartaoAgenda(agenda, esc) {
     if (agenda) {
-        const resumo = problemaDaAgenda(agenda)
-            ? 'Falta pouco para terminar de montar.'
-            : `<b>${agenda.hora}</b> · ${quando(agenda.dias, 0)} · ${duracao(totalMinutos(agenda))}`;
+        const { hora, dias, momentos } = agenda;
+        const pronta = !problemaDaAgenda(agenda);
+        const sobram = momentos.length - MOMENTOS_NO_CARD;
         return `
-        <a class="card e-estudo dv-faixa" href="#/devocional">
-            ${coracao(28)}
-            <span class="dv-faixa-txt">
-                <h2 class="rot">Minha agenda</h2>
-                <p>${resumo}</p>
-            </span>
-            <span class="mais">Editar →</span>
+        <a class="card e-estudo dv-minha" href="#/devocional">
+            <span class="dv-cabeca"><h2 class="rot">Minha agenda</h2><span class="mais">Editar →</span></span>
+            <p>${pronta ? `<b>${hora}</b> <span>${quando(dias, 0)} · ${duracao(totalMinutos(agenda))}</span>` : 'Falta pouco para terminar de montar.'}</p>
+            ${pronta ? `<ul aria-label="Momentos">${momentos.slice(0, MOMENTOS_NO_CARD).map((m) => `<li>${esc(m.nome.trim())}</li>`).join('')}${sobram > 0 ? `<li>+${sobram}</li>` : ''}</ul>` : ''}
         </a>`;
     }
     return `
         <a class="card destaque e-estudo dv-agenda" href="#/devocional">
             <span class="e-capa e-capa-plano" aria-hidden="true">
-                ${coracao(76)}
+                ${CORACAO}
                 <span class="e-capa-txt">tempo com<br><b>Deus</b></span>
             </span>
             <span class="dv-agenda-txt">

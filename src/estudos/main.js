@@ -373,8 +373,10 @@ async function telaDevocionais() {
             <h1 class="titulo">Seu <span class="o">devocional</span></h1>
             <p class="lead">${agenda ? '' : 'Monte seu tempo com Deus. '}Logo chegam vídeos, palavras e desafios do MAG.</p>
         </section>
-        ${cartaoAgenda(agenda)}
-        ${playlistMag(estado.perfil)}
+        <div class="dv-par">
+            ${cartaoAgenda(agenda, esc)}
+            ${playlistMag(estado.perfil)}
+        </div>
         <section class="dv-embreve" aria-labelledby="tituloEmBreve">
             <h2 class="e-secao-titulo" id="tituloEmBreve">Em breve por aqui</h2>
             <ul>

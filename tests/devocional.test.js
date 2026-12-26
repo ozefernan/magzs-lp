@@ -118,9 +118,9 @@ test('calendário: o botão principal segue o aparelho', (t) => {
 });
 
 test('card: convite para quem não montou, resumo para quem já tem agenda', () => {
-    assert.match(cartaoAgenda(null), /Monte seu devocional/);
-    const resumo = cartaoAgenda(agenda({ dias: [1, 3, 5] }));
+    assert.match(cartaoAgenda(null, String), /Monte seu devocional/);
+    const resumo = cartaoAgenda(agenda({ dias: [1, 3, 5] }), String);
     assert.doesNotMatch(resumo, /Monte seu devocional/);
-    assert.match(resumo, /<b>07:00<\/b> · seg, qua e sex · 20 min/);
-    assert.match(cartaoAgenda(agenda({ momentos: [] })), /Falta pouco/);
+    assert.match(resumo, /<b>07:00<\/b> <span>seg, qua e sex · 20 min/);
+    assert.match(cartaoAgenda(agenda({ momentos: [] }), String), /Falta pouco/);
 });
