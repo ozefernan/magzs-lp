@@ -12,6 +12,8 @@ import { CELULAS } from './perfil.js';
 import { mesclar } from './vinculo.js';
 
 const HASH = '#/gcem';
+const VISTO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
+const CURTA = 8; // no celular, pessoas à vista na lista do GCEM antes do "Ver todos"
 const MOSTRAR = 5; // pessoas à vista antes do "Ver todos"
 const ENCONTROS = 4; // encontros à vista na presença
 const FALTAS = 2; // faltas seguidas para precisar de um oi
@@ -35,9 +37,9 @@ export function motivoDoOi(chave, encontros) {
     // só quem estava na lista do último encontro
     if (!registros.length || registros.at(-1) !== encontros.at(-1)) return '';
     // no primeiro encontro marcado todo mundo estaria "pela primeira vez"
-    if (registros.length === 1 && encontros.length > 1 && registros[0].vieram.has(chave)) return 'Veio pela primeira vez no último encontro';
+    if (registros.length === 1 && encontros.length > 1 && registros[0].vieram.has(chave)) return 'Veio pela primeira vez';
     const faltas = registros.length - 1 - registros.findLastIndex((e) => e.vieram.has(chave));
-    return faltas >= FALTAS ? `Não veio nos últimos ${faltas} encontros` : '';
+    return faltas >= FALTAS ? `Faltou nos ${faltas} últimos GCEMs` : '';
 }
 
 /** Quem precisa de um oi e ainda não recebeu desde o último encontro: [{ pessoa, motivo }] */
@@ -76,12 +78,13 @@ function listaContato(itens, { esc, tipo, principal, feito, mensagem }) {
                 <span class="m-quem"><b>${esc(pessoa.nome)}</b><small>${motivo}${zap ? '' : ' · sem WhatsApp no cadastro'}</small></span>
                 <span class="m-bot">
                     ${zap ? `<a class="btn" href="${esc(zap)}" target="_blank" rel="noopener" aria-label="${principal}: ${esc(pessoa.nome)}, no WhatsApp">${principal}</a>` : ''}
-                    <button class="btn borda" type="button" data-contato="${tipo}" data-pessoa="${esc(chaveDe(pessoa))}" aria-label="${feito}: ${esc(pessoa.nome)}">${feito}</button>
+                    <button class="btn borda" type="button" data-contato="${tipo}" data-pessoa="${esc(chaveDe(pessoa))}" aria-label="${feito}: ${esc(pessoa.nome)}">${VISTO}<span>${feito}</span></button>
                 </span>
             </li>`;
     };
     const resto = itens.slice(MOSTRAR);
     return `
+        <p class="m-dica" aria-hidden="true">Toque em ${VISTO} quando ${tipo === 'oi' ? 'já tiver falado com a pessoa' : 'já tiver convidado'}.</p>
         <ul class="m-pessoas">${itens.slice(0, MOSTRAR).map(linha).join('')}</ul>
         ${resto.length ? `
         <details class="m-resto"><summary>Ver mais ${resto.length}</summary><ul class="m-pessoas">${resto.map(linha).join('')}</ul></details>` : ''}`;
@@ -115,7 +118,7 @@ function cardConvite(semConta, esc) {
 function cardPresenca(encontros, pendentes) {
     const titulo = '<h2 class="grande" id="tituloPresenca">Presença</h2>';
     if (!encontros.length && !pendentes.length) {
-        return `<section class="card" aria-labelledby="tituloPresenca">${titulo}${vazio('Começa na volta dos GCEMs', 'Depois de cada encontro, você marca quem veio, e o painel mostra quem está precisando de um oi.')}</section>`;
+        return `<section class="card m-espera" aria-labelledby="tituloPresenca">${titulo}${vazio('Começa na volta dos GCEMs', 'Depois de cada encontro, você marca quem veio, e o painel mostra quem está precisando de um oi.')}</section>`;
     }
     const ultimo = encontros.at(-1);
     const falta = pendentes.at(-1);
@@ -124,7 +127,7 @@ function cardPresenca(encontros, pendentes) {
         ...pendentes.map((dia) => ({ dia })),
     ].sort((a, b) => a.dia.localeCompare(b.dia)).slice(-ENCONTROS);
     return `
-        <section class="card m-pres" aria-labelledby="tituloPresenca">
+        <section class="card m-pres ${falta ? 'm-falta' : ''}" aria-labelledby="tituloPresenca">
             ${titulo}
             ${ultimo ? `<p class="m-num"><strong>${ultimo.vieram.size}</strong> <span>${ultimo.vieram.size === 1 ? 'veio' : 'vieram'} no sábado ${ddmm(ultimo.dia)}</span></p>` : '<p>Marque o primeiro encontro para começar.</p>'}
             <ul class="m-barras">${colunas.map(({ dia, n, pct }) => (n === undefined
@@ -147,7 +150,8 @@ function cardGalera(pessoas, encontros, esc) {
     return `
         <section class="card m-galera" aria-labelledby="tituloGalera">
             <div class="m-topo"><h2 class="grande" id="tituloGalera">Todo o GCEM</h2><span class="m-conta">${pessoas.length} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}</span></div>
-            <ul class="m-lista">${pessoas.map((p) => `<li><span class="m-quem"><b>${esc(p.nome)}</b></span>${situacao(p)}</li>`).join('')}</ul>
+            <ul class="m-lista ${pessoas.length > CURTA ? 'curta' : ''}">${pessoas.map((p) => `<li><span class="m-quem"><b>${esc(p.nome)}</b></span>${situacao(p)}</li>`).join('')}</ul>
+            ${pessoas.length > CURTA ? `<button class="m-todos" type="button" data-ver-todos>Ver todos (${pessoas.length})</button>` : ''}
             ${ultimos.length ? `
             <p class="m-legenda" aria-hidden="true"><span class="m-bolas"><i class="veio"></i> veio</span><span class="m-bolas"><i></i> faltou</span><span class="m-bolas"><i class="antes"></i> sem registro</span></p>` : ''}
             <p class="f-nota">Use estes dados só para cuidar da galera, sem compartilhar fora da liderança.</p>
@@ -275,7 +279,7 @@ export async function telaPainel(ctx, { semEspera = false } = {}) {
     const outros = pessoas.filter((p) => p.user_id !== usuario.id);
     const convidados = new Set(painel.contatos.filter((c) => c.tipo === 'convite').map((c) => c.pessoa));
     const opcoes = estado.acesso.gcem ? '' : `
-        <label class="e-campo f-filtro"><span>GCEM</span>
+        <label class="e-campo f-filtro m-troca"><span>GCEM</span>
             <select id="gcem">${CELULAS.map((c) => `<option ${c === gcem ? 'selected' : ''}>${c}</option>`).join('')}</select>
         </label>`;
 
@@ -288,25 +292,34 @@ export async function telaPainel(ctx, { semEspera = false } = {}) {
         </section>
         ${opcoes}
         ${pessoas.length ? `
+        <div class="m-tela">
         <div class="m-grade">
             ${emFerias ? cardConvite(outros.filter((p) => p.conta === 'nao' && !convidados.has(chaveDe(p))), esc) : cardOi(precisamDeOi(outros, encontros, painel.contatos), esc)}
             ${cardPresenca(encontros, pendentes)}
         </div>
         ${secaoAniversarios(pessoas, ctx)}
         ${cardGalera(pessoas, encontros, esc)}
+        </div>
         ${JANELA}` : `
         <div class="card tracejado e-vazio">
             <h2 class="grande">Ninguém por aqui ainda</h2>
             <p>Quem salvar o cadastro com este GCEM aparece no painel.</p>
         </div>`}`;
 
+    const verTodos = () => {
+        app.querySelector('.m-lista')?.classList.remove('curta');
+        app.querySelector('[data-ver-todos]')?.remove();
+    };
+    app.querySelector('[data-ver-todos]')?.addEventListener('click', verTodos);
     const redesenhar = async () => {
         if (saiu()) return;
         const y = window.scrollY;
         const aberto = app.querySelector('.m-resto')?.open;
+        const todos = !app.querySelector('.m-lista.curta');
         await telaPainel(ctx, { semEspera: true });
         const resto = app.querySelector('.m-resto');
         if (resto) resto.open = !!aberto;
+        if (todos) verTodos();
         window.scrollTo({ top: y, behavior: 'instant' });
     };
     app.querySelector('#gcem')?.addEventListener('change', async (e) => {
