@@ -11,8 +11,8 @@ export function caber(largura, altura, max = LADO_MAIOR) {
     return { largura: Math.max(1, Math.round(largura * escala)), altura: Math.max(1, Math.round(altura * escala)) };
 }
 
-/** Devolve { foto, largura, altura } */
-export async function prepararFoto(arquivo) {
+/** Devolve { foto, largura, altura }; lado: o maior lado, em pixels */
+export async function prepararFoto(arquivo, { lado = LADO_MAIOR, qualidade = 0.84 } = {}) {
     const url = URL.createObjectURL(await jpegDoCr2(arquivo) ?? arquivo);
     try {
         // <img> já respeita a rotação da câmera em todos os navegadores
@@ -21,7 +21,7 @@ export async function prepararFoto(arquivo) {
         await img.decode().catch(() => {
             throw new ErroClaro('formato não aceito, use JPG, PNG ou CR2');
         });
-        const medidas = caber(img.naturalWidth, img.naturalHeight);
+        const medidas = caber(img.naturalWidth, img.naturalHeight, lado);
         const tela = document.createElement('canvas');
         tela.width = medidas.largura;
         tela.height = medidas.altura;
@@ -30,7 +30,7 @@ export async function prepararFoto(arquivo) {
         pincel.fillStyle = '#fff'; // PNG transparente viraria preto
         pincel.fillRect(0, 0, tela.width, tela.height);
         pincel.drawImage(img, 0, 0, tela.width, tela.height);
-        const foto = await new Promise((r) => tela.toBlob(r, 'image/jpeg', 0.84));
+        const foto = await new Promise((r) => tela.toBlob(r, 'image/jpeg', qualidade));
         if (!foto) throw new ErroClaro('não foi possível preparar a foto');
         return { foto, ...medidas };
     } finally {

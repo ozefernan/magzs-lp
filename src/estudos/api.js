@@ -174,6 +174,32 @@ export async function marcarContato(gcem, pessoa, tipo, feito) {
     await gravar(db().rpc('marcar_contato', { grupo: gcem, quem: pessoa, tipo_contato: tipo, feito }));
 }
 
+// ---------- Mural de avisos ----------
+
+/** Os avisos no ar, sem as fotos, que pesam; quem publica recebe também os que já saíram */
+export async function carregarAvisos() {
+    return ler(() => db().from('avisos')
+        .select('id, titulo, texto, modelo, fundo, data, hora, link, ate, destaque, autor, criado_em, atualizado_em')
+        .order('ate', { ascending: false }).limit(200));
+}
+
+export async function carregarFotosAvisos(ids) {
+    return ler(() => db().from('avisos').select('id, foto').in('id', ids));
+}
+
+/** Quem publica precisa da permissão "avisos"; o banco recusa os outros */
+export async function publicarAviso(aviso) {
+    await gravar(db().from('avisos').upsert(aviso, { onConflict: 'id' }));
+}
+
+export async function editarAviso(id, aviso) {
+    await gravar(db().from('avisos').update(aviso).eq('id', id));
+}
+
+export async function apagarAviso(id) {
+    await gravar(db().from('avisos').delete().eq('id', id));
+}
+
 // ---------- Perfis de acesso (só o master) ----------
 
 export async function carregarAcessos() {

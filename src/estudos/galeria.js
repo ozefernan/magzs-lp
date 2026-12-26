@@ -2,6 +2,7 @@
 // Tudo fica no Google Drive do MAG, uma pasta por evento. Quem barra os outros é lib/galeria.ts, no repo acamp-hub.
 import { tituloComAjuda } from './ajuda.js';
 import { avisarErro, blocoFalha, ligarFalha } from './avisos.js';
+import { confirmarNoBotao } from './confirmar.js';
 import { mensagemErro } from './erros.js';
 import { abasAdmin } from './admin.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
@@ -66,20 +67,6 @@ function lerEvento(form, mostrarErro) {
     if (titulo && data) return { titulo, data };
     mostrarErro('Preencha o nome e a data do evento.');
     return null;
-}
-
-/** Apagar pede um segundo toque no mesmo botão, dentro de 4 segundos */
-function confirmarNoBotao(botao, texto) {
-    if (botao.dataset.certeza) return true;
-    const original = botao.textContent;
-    botao.dataset.certeza = '1';
-    botao.textContent = texto;
-    setTimeout(() => {
-        if (botao.disabled) return;
-        delete botao.dataset.certeza;
-        botao.textContent = original;
-    }, 4000);
-    return false;
 }
 
 export async function telaGaleria(ctx, abrir = null) {

@@ -6,8 +6,9 @@ import { abasLiberadas, OPCOES } from './admin.js';
 import { secaoDa, SECOES } from './navegacao.js';
 
 const PARTES = [
-    { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui você encontra a leitura de hoje, seus dias seguidos e o próximo MAG. Leu? Toque em “Marcar como lido”.' },
-    { id: 'estudos', titulo: 'Tudo para estudar', texto: 'Os planos de leitura, como o 365 Dias com Jesus, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.' },
+    { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui você encontra os avisos do MAG, a leitura de hoje e o próximo encontro. Leu? Toque em “Marcar como lido”.' },
+    { id: 'mural', titulo: 'O que está rolando', texto: 'No mural ficam os eventos e os recados da liderança. O mais importante também aparece no Início.' },
+    { id: 'estudos', titulo: 'Tudo para estudar', texto: 'Os planos de leitura, como o 365 Dias com Jesus, com seus dias seguidos, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.' },
     { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Monte seu devocional com louvor, leitura e oração, e coloque no seu calendário.' },
     { id: 'lideranca', titulo: 'Para quem lidera', texto: 'As telas que o seu perfil pode abrir, como a lista de integrantes, ficam reunidas aqui.' },
 ];
@@ -80,6 +81,15 @@ const TELAS = {
             'Crie o evento com nome e data. Depois, abra o evento na lista e toque em “Enviar fotos”. Dá para escolher várias de uma vez.',
             'As fotos aparecem para todo mundo na galeria do site em até 1 minuto.',
             'Publique só fotos de quem autorizou o uso da imagem. Para menores, quem autoriza são os responsáveis.',
+        ],
+    }),
+    avisos: () => ({
+        titulo: 'Avisos',
+        itens: [
+            'Escolha o modelo e o fundo, escreva o aviso e veja ao lado como ele vai aparecer.',
+            'O aviso sai do mural sozinho depois do último dia que você escolher.',
+            'Só um aviso fica em destaque no Início. Marcar outro troca o destaque.',
+            'Toque em um aviso da lista para editar ou apagar.',
         ],
     }),
     acessos: () => ({

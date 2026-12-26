@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { pode, resumoAcesso, SEM_ACESSO } from '../src/estudos/acesso.js';
 
 test('só o master gerencia os acessos; o admin tem o resto', () => {
-    const tudo = ['integrantes', 'feedbacks', 'fotos'];
+    const tudo = ['integrantes', 'feedbacks', 'fotos', 'avisos'];
     for (const papel of ['master', 'admin']) assert.ok(tudo.every((f) => pode({ papel, permissoes: [] }, f)));
     assert.ok(pode({ papel: 'master', permissoes: [] }, 'acessos'));
     assert.ok(!pode({ papel: 'admin', permissoes: [] }, 'acessos'));
