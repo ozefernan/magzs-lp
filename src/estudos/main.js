@@ -25,7 +25,7 @@ import { cartaoSequencia } from './sequencia.js';
 import { iniciarLembrete } from './lembrete.js';
 import { buscarAgenda, cartaoAgenda, telaDevocional } from './devocional.js';
 import { telaInicio } from './inicio.js';
-import { buscarAvisos, telaMural } from './mural.js';
+import { buscarAvisos, carregarVisto, telaMural, temAvisoNovo } from './mural.js';
 import { telaAvisos } from './publicar.js';
 import { playlistMag } from './playlist.js';
 import { iniciarApresentacao } from './apresentacao.js';
@@ -46,6 +46,7 @@ const estado = {
     acesso: SEM_ACESSO,
     perfilCarregado: false,
     avisos: [],
+    muralVisto: null, // null = ainda não sabemos
     falha: null, // erro ao carregar o progresso
 };
 
@@ -787,7 +788,7 @@ function desenharTela() {
     if (estado.falha) return telaFalha();
     const slug = slugDe(location.hash);
     const estudo = slug && buscarEstudo(slug);
-    atualizarNavegacao(slug, estado.acesso);
+    atualizarNavegacao(slug, estado.acesso, temAvisoNovo(estado));
     document.body.dataset.temporada = estudo?.temporada || '';
     if (!estudo?.temporada) delete document.body.dataset.temporada;
     // no cadastro, na agenda e na administração o botão só atrapalharia
@@ -854,7 +855,7 @@ for (const evento of ['pointerover', 'touchstart', 'focusin']) document.addEvent
 /** "Minha conta" do topo: selo com o perfil da liderança e ponto enquanto o cadastro estiver incompleto */
 function atualizarConta() {
     limparMemoria(); // a lista da liderança pode ter mudado com este cadastro
-    if (estado.usuario && !estado.falha) atualizarNavegacao(slugDe(location.hash), estado.acesso);
+    if (estado.usuario && !estado.falha) atualizarNavegacao(slugDe(location.hash), estado.acesso, temAvisoNovo(estado));
     const incompleto = estado.perfilCarregado && faltando(estado.perfil).length > 0;
     linkConta.classList.toggle('pendente', incompleto);
     const { papel } = estado.acesso;
@@ -894,10 +895,11 @@ async function iniciarAreaLogada() {
     caixaUsuario.hidden = false;
     estado.falha = null;
     setCarregando();
-    const [progresso, perfil, avisos] = await Promise.allSettled([
+    const [progresso, perfil, avisos, visto] = await Promise.allSettled([
         api.carregarProgresso(usuario.id),
         api.carregarPerfil(usuario.id),
         api.carregarAvisos(),
+        carregarVisto(api, usuario.id),
     ]);
     // a pessoa saiu da conta durante a espera
     if (estado.usuario !== usuario) return;
@@ -912,6 +914,9 @@ async function iniciarAreaLogada() {
     // sem os avisos, o Início abre pela leitura do dia; a tela do mural tenta de novo e explica a falha
     if (avisos.status === 'fulfilled') estado.avisos = avisos.value;
     else console.error(avisos.reason);
+    if (visto.status === 'fulfilled') estado.muralVisto = visto.value;
+    else console.error(visto.reason);
+    avisosEm = Date.now();
     atualizarConta();
     if (!estado.falha && mostrarPrimeiroPasso(estado)) {
         history.replaceState(history.state, '', '#/perfil');
@@ -919,6 +924,23 @@ async function iniciarAreaLogada() {
     }
     trocarTela(abrirTela, { y: rolagemInicial() }).then(apresentar);
 }
+
+/** Voltou ao Hub depois de um tempo: procura avisos novos para acender o ponto do menu, sem mexer na tela */
+const AVISOS_VALEM_MS = 10 * 60_000;
+let avisosEm = 0;
+document.addEventListener('visibilitychange', async () => {
+    const { usuario } = estado;
+    if (document.hidden || !usuario || estado.falha || Date.now() - avisosEm < AVISOS_VALEM_MS) return;
+    avisosEm = Date.now();
+    try {
+        const avisos = await api.carregarAvisos();
+        if (estado.usuario !== usuario) return;
+        estado.avisos = avisos;
+        atualizarNavegacao(slugDe(location.hash), estado.acesso, temAvisoNovo(estado));
+    } catch (erro) {
+        console.error(erro);
+    }
+});
 
 /** Despedida rápida entre o "Sair" e o login */
 function telaDespedida(nome) {
@@ -936,7 +958,7 @@ const DESPEDIDA_MS = 1600;
 /** Tira da tela e da memória tudo o que é da conta */
 function limparConta() {
     apagarNavegacao();
-    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, acesso: SEM_ACESSO, perfilCarregado: false, avisos: [], falha: null });
+    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, acesso: SEM_ACESSO, perfilCarregado: false, avisos: [], muralVisto: null, falha: null });
     delete document.body.dataset.temporada;
     document.title = TITULO;
     botaoFeedback.hidden = true;

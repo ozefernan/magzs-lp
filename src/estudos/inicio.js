@@ -27,7 +27,7 @@ export function telaInicio(estudos, ctx) {
         </section>
         ${convite}
         <div class="i-grade ${classes}">
-            ${blocoMural(avisos, esc)}
+            ${blocoMural(avisos, esc, estado.muralVisto)}
             ${plano ? leitura(plano, ctx) : ''}
             ${caderno ? cartaoCaderno(caderno, ctx) : ''}
             ${cartaoMag()}

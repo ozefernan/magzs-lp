@@ -3,7 +3,6 @@ import { blocoFalha, ligarFalha } from './avisos.js';
 import { buscarComMemoria } from './memoria.js';
 
 const DIA_MS = 86400000;
-const NOVO_DIAS = 3;
 const MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
@@ -20,11 +19,9 @@ export const diaCurto = (iso) => iso.split('-').slice(1).reverse().join('/');
 /** "19:30:00" → "19h30" */
 export const horaCurta = (hora) => { const [h, m] = hora.split(':'); return `${Number(h)}h${m === '00' ? '' : m}`; };
 
-const diasDesde = (iso, agora) => Math.max(0, Math.round((paraData(diaLocal(agora)) - paraData(diaLocal(new Date(iso)))) / DIA_MS));
-
 /** "Hoje", "Ontem" ou "Há 3 dias" */
 export function publicadoEm(iso, agora = new Date()) {
-    const dias = diasDesde(iso, agora);
+    const dias = Math.max(0, Math.round((paraData(diaLocal(agora)) - paraData(diaLocal(new Date(iso)))) / DIA_MS));
     return dias === 0 ? 'Hoje' : dias === 1 ? 'Ontem' : `Há ${dias} dias`;
 }
 
@@ -41,6 +38,28 @@ export function noMural(avisos, agora = new Date()) {
             || y.criado_em.localeCompare(x.criado_em));
 }
 
+// Até onde a pessoa já viu fica na conta, junto das anotações dela (não mudar estes nomes):
+// é o criado_em do aviso mais novo que estava no mural na última visita.
+const NA_CONTA = 'mural';
+const VISTO = 'visto';
+export const carregarVisto = async (api, userId) => (await api.carregarAnotacoes(userId, NA_CONTA))[VISTO] ?? '';
+
+/** visto null: não deu para saber, então nada aparece como novo */
+const ehNovo = (a, visto) => visto !== null && a.criado_em > visto;
+
+/** Tem aviso que a pessoa ainda não viu? Acende o ponto no Mural do menu */
+export const temAvisoNovo = ({ avisos, muralVisto }) => noMural(avisos).some((a) => ehNovo(a, muralVisto));
+
+/** Abriu o mural: os avisos de agora contam como vistos e o ponto do menu some */
+function marcarVisto(avisos, { api, estado }) {
+    const maisNovo = avisos.map((a) => a.criado_em).sort().at(-1);
+    if (!maisNovo || estado.muralVisto === null || maisNovo <= estado.muralVisto) return;
+    estado.muralVisto = maisNovo;
+    document.querySelectorAll('.h-ponto').forEach((ponto) => ponto.remove());
+    // se falhar, o ponto volta na próxima visita
+    api.salvarAnotacao(NA_CONTA, VISTO, maisNovo).catch((erro) => console.error(erro));
+}
+
 export const buscarAvisos = (api) => buscarComMemoria('avisos', api.carregarAvisos);
 
 // ---------- Cartaz ----------
@@ -50,7 +69,7 @@ const fotos = new Map(); // "id|atualizado_em" -> data URL
 const chaveFoto = (a) => `${a.id}|${a.atualizado_em}`;
 
 /** Um cartaz do mural. O modelo diz o que fica grande; o fundo é uma das cores ou a foto. Com href, o cartaz todo é um link. */
-export function cartaz(a, esc, { destaque = false, nivel = 'h3', href = '' } = {}) {
+export function cartaz(a, esc, { destaque = false, nivel = 'h3', href = '', novo = false } = {}) {
     const d = a.data && paraData(a.data);
     const modelo = a.modelo === 'data' && !d ? 'titulo' : a.modelo;
     const hora = a.hora ? ` ${horaCurta(a.hora)}` : '';
@@ -61,7 +80,7 @@ export function cartaz(a, esc, { destaque = false, nivel = 'h3', href = '' } = {
     return `
         <${href ? `a href="${esc(href)}"` : 'article'} class="mk mk-${esc(modelo)} fundo-${esc(a.fundo)}${destaque ? ' mk-destaque' : ''}" style="--maior: ${maior}">
             ${a.fundo === 'foto' ? `<img class="mk-foto" ${foto ? `src="${esc(foto)}"` : `data-foto="${esc(a.id)}"`} alt="">` : ''}
-            <span class="mk-topo">${quando}${diasDesde(a.criado_em, new Date()) < NOVO_DIAS ? '<b class="mk-novo">Novo</b>' : ''}</span>
+            <span class="mk-topo">${quando}${novo ? '<b class="mk-novo">Novo</b>' : ''}</span>
             ${modelo === 'data' ? `<span class="mk-data-num"><b>${dois(d.getDate())}</b>${MES[d.getMonth()]}</span>` : ''}
             <${nivel} class="mk-nome">${esc(a.titulo)}</${nivel}>
             ${a.texto && !href ? `<p>${esc(a.texto)}</p>` : ''}
@@ -92,13 +111,13 @@ export async function mostrarFotos(app, avisos, api) {
 // ---------- Telas ----------
 
 /** Bloco do Início: o aviso em destaque e, ao lado (ou embaixo, no celular), os próximos. Sem aviso, não aparece */
-export function blocoMural([primeiro, ...outros], esc) {
+export function blocoMural([primeiro, ...outros], esc, visto = null) {
     if (!primeiro) return '';
     return `
         <section class="i-mural" aria-label="Mural">
-            ${cartaz(primeiro, esc, { destaque: true, nivel: 'h2' })}
+            ${cartaz(primeiro, esc, { destaque: true, nivel: 'h2', novo: ehNovo(primeiro, visto) })}
             <div class="i-carrossel" role="group" aria-label="Mais avisos">
-                ${outros.slice(0, 5).map((a) => cartaz(a, esc, { href: '#/mural' })).join('')}
+                ${outros.slice(0, 5).map((a) => cartaz(a, esc, { href: '#/mural', novo: ehNovo(a, visto) })).join('')}
                 <a class="i-todos" href="#/mural">Ver o mural →</a>
             </div>
             <ul class="i-mural-lista">
@@ -128,7 +147,7 @@ export async function telaMural(ctx) {
     const parte = (id, titulo, lista, comDestaque) => (lista.length ? `
         <section class="mk-parte" aria-labelledby="${id}">
             <h2 class="e-secao-titulo" id="${id}">${titulo}</h2>
-            <div class="mk-grade${comDestaque ? ' mk-agenda' : ''}">${lista.map((a, i) => cartaz(a, esc, { destaque: comDestaque && i === 0 })).join('')}</div>
+            <div class="mk-grade${comDestaque ? ' mk-agenda' : ''}">${lista.map((a, i) => cartaz(a, esc, { destaque: comDestaque && i === 0, novo: ehNovo(a, estado.muralVisto) })).join('')}</div>
         </section>` : '');
     app.innerHTML = `
         <section class="e-topo-pagina col">
@@ -141,5 +160,6 @@ export async function telaMural(ctx) {
             <p>Quando a liderança publicar um aviso, ele aparece aqui e no Início.</p>
         </div>`)}`;
     if (falha) return ligarFalha(app, () => telaMural(ctx));
+    marcarVisto(avisos, ctx);
     mostrarFotos(app, avisos, api);
 }
