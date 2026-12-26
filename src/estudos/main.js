@@ -13,6 +13,7 @@ import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno, precarregarCaderno } from './caderno.js';
 import { telaPerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
+import { tituloComAjuda } from './ajuda.js';
 import { PAPEIS, pode, SEM_ACESSO } from './acesso.js';
 import { telaAcessos, buscarAcessos } from './acessos.js';
 import { abasLiberadas, telaAdmin, telaLideranca as telaOpcoes, buscarIntegrantes } from './admin.js';
@@ -375,7 +376,7 @@ async function telaDevocionais() {
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Devocional</span>
-            <h1 class="titulo">Seu <span class="o">devocional</span></h1>
+            ${tituloComAjuda('Seu <span class="o">devocional</span>', 'devocional')}
             <p class="lead">Leia, escreva o que Deus falou com você e, se quiser, compartilhe.</p>
         </section>
         <div class="dv-par${devocionais.length ? ' dv-com-devocional' : ''}">

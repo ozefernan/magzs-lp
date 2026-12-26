@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { passosDaLideranca, passosDoHub } from '../src/estudos/apresentacao.js';
+import { passosDaLideranca, passosDoDevocional, passosDoHub } from '../src/estudos/apresentacao.js';
 import { SEM_ACESSO } from '../src/estudos/acesso.js';
 
 const ids = (passos) => passos.map((p) => p.id);
@@ -34,4 +34,11 @@ test('tutorial da liderança: quem não é master não lê "Master"', () => {
     for (const acesso of [com('admin'), com('lider', ['integrantes'], 'Teens'), com('integrante', ['fotos'])]) {
         assert.doesNotMatch(JSON.stringify(passosDaLideranca(acesso)), /master/i);
     }
+});
+
+test('tutorial do Devocional: começa dizendo que o diário é só da pessoa e avisa da revisão', () => {
+    const passos = passosDoDevocional();
+    assert.deepEqual(ids(passos), ['diario', 'perguntas', 'trecho', 'autor']);
+    assert.match(passos[0].texto, /nem a liderança/);
+    for (const passo of passos.slice(2)) assert.match(passo.itens.join(' '), /liderança lê/);
 });

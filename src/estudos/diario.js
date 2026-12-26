@@ -63,13 +63,13 @@ export function cartaoDiario(entradas, esc) {
     return `
         <section class="card dr-cartao" aria-labelledby="tituloDiario">
             <div class="dv-cabeca">
-                <h2 class="rot" id="tituloDiario">Meu diário</h2>
+                <h2 class="rot" id="tituloDiario">Meu diário · só você lê</h2>
                 ${entradas && !ultima ? '' : '<a class="mais" href="#/diario">Ver tudo →</a>'}
             </div>
             <p class="dr-pergunta">O que Deus falou com você hoje?</p>
             <p>${ultima
                 ? `Última vez: ${porExtensoDia(ultima.dia)}${ultima.passagem ? `, ${esc(ultima.passagem)}` : ''}.`
-                : 'Escreva do seu jeito ou com perguntas que ajudam. Só você lê.'}</p>
+                : 'Escreva do seu jeito ou com perguntas que ajudam.'}</p>
             <a class="btn" href="#/diario/novo">Escrever</a>
         </section>`;
 }

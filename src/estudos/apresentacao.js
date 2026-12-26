@@ -1,4 +1,4 @@
-// Tutoriais em janela: as partes do Hub no primeiro acesso e, para quem lidera, o que dá para
+// Tutoriais em janela: as partes do Hub no primeiro acesso, a tela Devocional e, para quem lidera, o que dá para
 // fazer em cada tela da liderança. Cada um aparece sozinho uma vez por conta; dá para rever no “?” ao lado do título (ajuda.js).
 import { fecharJanela, ligarJanela } from '../janela.js';
 import { FUNCIONALIDADES, PAPEIS, pode } from './acesso.js';
@@ -118,12 +118,45 @@ export const passosDaLideranca = (acesso) => [
     ...abasLiberadas(acesso).map(([, , , id]) => ({ id, ...TELAS[id](acesso) })),
 ];
 
+// partes da tela Devocional: nome curto na barra e ícone
+const PARTES_DO_DEVOCIONAL = {
+    diario: ['Diário', '<path d="M6 3h12v18H6zM10 3v18M13 8h2"/>'],
+    perguntas: ['Perguntas', '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17v.01"/>'],
+    trecho: ['Trecho', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12zM9 10h8M9 14h5"/>'],
+    autor: ['Para o MAG', '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
+};
+
+export const passosDoDevocional = () => [
+    {
+        id: 'diario', titulo: 'Um diário só seu', texto: 'Escreva o que Deus falou com você. Ninguém mais lê, nem a liderança.',
+        itens: ['Toque em “Escrever” quando quiser.', 'No 365, cada dia tem “Escrever sobre esta leitura”.', 'Salva sozinho na sua conta.'],
+    },
+    {
+        id: 'perguntas', titulo: 'Não sabe como começar?', texto: 'Escolha um jeito de escrever. Dá para trocar no meio, sem perder nada.',
+        itens: ['Rápido: uma pergunta só.', 'Guiado: quatro perguntas, do texto até a prática.', 'Em branco: escreva do seu jeito.'],
+    },
+    {
+        id: 'trecho', titulo: 'Compartilhe se quiser', texto: 'Algo que você escreveu pode ajudar outra pessoa. Só vai o trecho que você escolher.',
+        itens: ['Na página do diário, toque em “Compartilhar um trecho”.', 'Dá para enviar sem o seu nome ou só para o seu GCEM.', 'A liderança lê antes de aparecer para a galera.'],
+    },
+    {
+        id: 'autor', titulo: 'Um devocional para todos', texto: 'Aqui você lê os devocionais escritos pela galera e também pode escrever o seu.',
+        itens: ['Leu um? Responda à pergunta dele no seu diário.', 'Para escrever, dê um título, escolha a passagem e envie.', 'A liderança lê e escolhe o dia de publicar.'],
+    },
+];
+
 const TUTORIAIS = {
     hub: {
         rotulo: 'Conheça o MAG Hub',
         passos: passosDoHub,
         campo: () => 'hub',
         chave: ({ usuario }) => `mag-apresentacao:${usuario.id}`,
+    },
+    devocional: {
+        rotulo: 'Como funciona',
+        passos: passosDoDevocional,
+        campo: () => 'devocional',
+        chave: ({ usuario }) => `mag-tutorial-devocional:${usuario.id}`,
     },
     lideranca: {
         rotulo: 'Tutorial da liderança',
@@ -158,7 +191,7 @@ const adaptar = (frase = '') => (comMouse() ? frase.replaceAll('Toque em', 'Cliq
 
 const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? { gcem: 'GCEM', revisar: 'Devocionais', acessos: 'Acessos' }[id], OPCOES[id][2]]);
+const parteDe = (id) => PARTES_DO_DEVOCIONAL[id] ?? (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? { gcem: 'GCEM', revisar: 'Devocionais', acessos: 'Acessos' }[id], OPCOES[id][2]]);
 
 /** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado, passo), mostrarSeNova(tela, estado, pronta) } */
 export function iniciarApresentacao(api) {
@@ -179,7 +212,7 @@ export function iniciarApresentacao(api) {
     function desenhar() {
         const passo = passos[atual];
         // no tutorial da liderança, a barra são as telas liberadas
-        const partes = passos.filter(({ id }) => tutorial === TUTORIAIS.hub || id !== 'lideranca');
+        const partes = passos.filter(({ id }) => tutorial !== TUTORIAIS.lideranca || id !== 'lideranca');
         arte.classList.toggle('n-sozinho', partes.length <= 1);
         arte.innerHTML = `
             <span class="n-icone">${icone(passo.id, 76)}</span>
@@ -268,7 +301,7 @@ export function iniciarApresentacao(api) {
         tutorial = TUTORIAIS[qual];
         passos = tutorial.passos(acesso);
         atual = Math.max(0, passos.findIndex(({ id }) => id === passo));
-        janela.classList.toggle('n-detalhada', qual === 'lideranca');
+        janela.classList.toggle('n-detalhada', qual !== 'hub');
         janela.classList.add('n-chegando');
         desenhar();
         janela.showModal();
@@ -287,13 +320,14 @@ export function iniciarApresentacao(api) {
     return {
         abrir,
         /**
-         * Primeira vez da conta no Início ou em qualquer tela da liderança: abre o tutorial dela.
+         * Primeira vez da conta no Início, na tela Devocional ou em qualquer tela da liderança: abre o tutorial dela.
          * tela(): endereço da tela atual; pronta: promessa de que a troca de tela terminou.
          */
         async mostrarSeNova(tela, estado, pronta) {
             const { usuario } = estado;
             const slug = tela();
-            const qual = { inicio: 'hub', lideranca: 'lideranca' }[secaoDa(slug)];
+            // o do Devocional só na entrada: em cima de uma página do diário ele atrapalharia
+            const qual = slug === 'devocionais' ? 'devocional' : { inicio: 'hub', lideranca: 'lideranca' }[secaoDa(slug)];
             if (!qual) return;
             const chave = TUTORIAIS[qual].chave(estado);
             const campo = TUTORIAIS[qual].campo(estado);
