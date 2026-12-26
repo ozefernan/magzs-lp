@@ -10,6 +10,7 @@ import { ErroClaro } from './erros.js';
 import { porExtenso } from './livros.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
 import { diaLocal } from './mural.js';
+import { PARTILHA_LIGADA } from './partilha-ligada.js';
 import { abrirPartilha, buscarPublicacoes, minhasPublicacoes, ligarMinhas } from './partilha.js';
 
 const ESPERA_SALVAR = 900;
@@ -150,7 +151,7 @@ export async function telaDiario(ctx) {
         </div>` : `
         <div class="card tracejado e-vazio">
             <h2 class="grande">Sua primeira página</h2>
-            <p>Escreva sobre a leitura do dia, um devocional do MAG ou qualquer coisa que Deus falou com você. Nem a liderança lê.</p>
+            <p>Escreva sobre a leitura do dia ou qualquer coisa que Deus falou com você. Nem a liderança lê.</p>
         </div>`}`;
     const lista = app.querySelector('.dr-lista');
     if (!lista) return;
@@ -264,7 +265,7 @@ function desenharEntrada(ctx, entrada, nova) {
             <div class="dr-pe">
                 <p class="e-situacao" id="situacao" role="status">Só você lê. Salva sozinho na sua conta.</p>
                 <div class="acoes">
-                    <button class="btn borda" type="button" id="compartilhar">Compartilhar um trecho</button>
+                    ${PARTILHA_LIGADA ? '<button class="btn borda" type="button" id="compartilhar">Compartilhar um trecho</button>' : ''}
                     <button class="dr-apagar" type="button" id="apagar">Apagar página</button>
                 </div>
             </div>
@@ -327,7 +328,7 @@ function desenharEntrada(ctx, entrada, nova) {
     // saiu do campo: não espera
     pagina.addEventListener('change', dispararSalvamento);
 
-    app.querySelector('#compartilhar').addEventListener('click', () => abrirPartilha(ctx, { entrada }));
+    app.querySelector('#compartilhar')?.addEventListener('click', () => abrirPartilha(ctx, { entrada }));
     botaoApagar.addEventListener('click', async () => {
         if (!confirmarNoBotao(botaoApagar, 'Toque de novo para apagar')) return;
         carregandoBotao(botaoApagar, 'Apagando…');

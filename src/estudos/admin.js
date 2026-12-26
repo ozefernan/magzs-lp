@@ -1,5 +1,6 @@
 // Visão da liderança (#/admin). O banco só devolve quem deu o aceite no cadastro
 // e só para quem tem a permissão "integrantes" (do GCEM liberado); aqui é apenas a apresentação.
+import { PARTILHA_LIGADA } from './partilha-ligada.js';
 import { tituloComAjuda } from './ajuda.js';
 import { blocoFalha, ligarFalha } from './avisos.js';
 import { estudos, totalItens } from './conteudo/index.js';
@@ -51,7 +52,8 @@ const ABAS = [
     ['#/acessos', 'Acessos', 'acessos', 'acessos'],
 ];
 
-export const abasLiberadas = (acesso) => ABAS.filter(([, , funcionalidade]) => pode(acesso, funcionalidade));
+export const abasLiberadas = (acesso) =>
+    ABAS.filter(([, , funcionalidade, id]) => pode(acesso, funcionalidade) && (PARTILHA_LIGADA || id !== 'revisar'));
 
 // tela de entrada da liderança: o que se faz em cada parte
 export const OPCOES = {

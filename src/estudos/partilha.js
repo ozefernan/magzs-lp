@@ -7,8 +7,10 @@ import { MAX_TRECHO, perguntaDe, respondidas } from './diario-dados.js';
 import { mensagemErro } from './erros.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
 import { diaCurto } from './mural.js';
+import { PARTILHA_LIGADA } from './partilha-ligada.js';
 
-export const buscarPublicacoes = (api) => buscarComMemoria('publicacoes', api.carregarPublicacoes);
+export const buscarPublicacoes = async (api) =>
+    PARTILHA_LIGADA ? buscarComMemoria('publicacoes', api.carregarPublicacoes) : { devocionais: [], trechos: [], minhas: [] };
 
 const ENVIADO = 'Enviado! A liderança lê antes de publicar.';
 const TRECHOS_NA_TELA = 6;

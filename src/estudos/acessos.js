@@ -3,6 +3,7 @@
 import { tituloComAjuda } from './ajuda.js';
 import { avisarErro, blocoFalha, ligarFalha } from './avisos.js';
 import { abasAdmin } from './admin.js';
+import { PARTILHA_LIGADA } from './partilha-ligada.js';
 import { FUNCIONALIDADES, PAPEIS, resumoAcesso } from './acesso.js';
 import { buscarComMemoria, esquecer } from './memoria.js';
 import { CELULAS } from './perfil.js';
@@ -32,7 +33,7 @@ function formulario(p, esc) {
             <div class="e-campo" role="group" aria-label="Funcionalidades liberadas">
                 <span>Funcionalidades</span>
                 <div class="p-chips">
-                    ${Object.entries(FUNCIONALIDADES).map(([valor, nome]) => `<label class="p-chip"><input type="checkbox" name="permissoes" value="${valor}"><span>${nome}</span></label>`).join('')}
+                    ${Object.entries(FUNCIONALIDADES).filter(([valor]) => PARTILHA_LIGADA || valor !== 'devocionais').map(([valor, nome]) => `<label class="p-chip"><input type="checkbox" name="permissoes" value="${valor}"><span>${nome}</span></label>`).join('')}
                 </div>
             </div>
             ${p.email_confirmado ? '' : '<p class="e-situacao">O e-mail desta conta não foi confirmado. Confira com a pessoa se a conta é dela antes de liberar.</p>'}

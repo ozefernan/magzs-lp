@@ -3,13 +3,14 @@
 import { fecharJanela, ligarJanela } from '../janela.js';
 import { FUNCIONALIDADES, PAPEIS, pode } from './acesso.js';
 import { abasLiberadas, OPCOES } from './admin.js';
+import { PARTILHA_LIGADA } from './partilha-ligada.js';
 import { secaoDa, SECOES } from './navegacao.js';
 
 const PARTES = [
     { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui você encontra os avisos do MAG, a leitura de hoje e o próximo encontro. Leu? Toque em “Marcar como lido”.' },
     { id: 'mural', titulo: 'O que está rolando', texto: 'No mural ficam os eventos e os recados da liderança. O mais importante também aparece no Início.' },
     { id: 'estudos', titulo: 'Tudo para estudar', texto: 'Os planos de leitura, como o 365 Dias com Jesus, com seus dias seguidos, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.' },
-    { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Escreva no seu diário, que só você lê, veja o que a galera compartilhou e coloque seu devocional no calendário.' },
+    { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Escreva no seu diário, que só você lê, e coloque seu devocional no calendário.' },
     { id: 'lideranca', titulo: 'Para quem lidera', texto: 'As telas que o seu perfil pode abrir, como a lista de integrantes, ficam reunidas aqui.' },
 ];
 
@@ -145,6 +146,10 @@ export const passosDoDevocional = () => [
         id: 'perguntas', titulo: 'Não sabe como começar?', texto: 'Escolha um jeito de escrever. Dá para trocar no meio, sem perder nada.',
         itens: ['Rápido: uma pergunta só.', 'Guiado: quatro perguntas, do texto até a prática.', 'Em branco: escreva do seu jeito.'],
     },
+    ...(PARTILHA_LIGADA ? passosDaPartilha : []),
+];
+
+const passosDaPartilha = [
     {
         id: 'trecho', titulo: 'Compartilhe se quiser', texto: 'Algo que você escreveu pode ajudar outra pessoa. Só vai o trecho que você escolher.',
         itens: ['Na página do diário, toque em “Compartilhar um trecho”.', 'Dá para enviar sem o seu nome ou só para o seu GCEM.', 'A liderança lê antes de aparecer para a galera.'],
