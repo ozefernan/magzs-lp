@@ -39,12 +39,12 @@ function initContagem() {
     document.getElementById('feriasVolta')?.remove();
     box.hidden = false;
     document.getElementById('proximoRot').textContent = 'Próximo MAG';
-    document.getElementById('proximoTxt').textContent = 'CG Zona Sul • Rua Moreira e Costa, Ipiranga';
+    document.getElementById('proximoTxt').textContent = 'CG Zona Sul • Rua Moreira e Costa, 333, Ipiranga';
     const btn = document.getElementById('proximoBtn');
     btn.textContent = 'Como chegar';
     btn.target = '_blank';
     btn.rel = 'noopener noreferrer';
-    btn.href = 'https://www.google.com/maps/search/?api=1&query=Comunidade%20da%20Gra%C3%A7a%20Zona%20Sul%2C%20Rua%20Moreira%20e%20Costa%2C%20Ipiranga%2C%20S%C3%A3o%20Paulo';
+    btn.href = 'https://www.google.com/maps/search/?api=1&query=Comunidade%20da%20Gra%C3%A7a%20Zona%20Sul%2C%20Rua%20Moreira%20e%20Costa%2C%20333%2C%20Ipiranga%2C%20S%C3%A3o%20Paulo';
     const original = box.innerHTML;
     const campo = (c) => box.querySelector(`[data-c="${c}"]`);
     const dois = (n) => String(n).padStart(2, '0');
