@@ -21,10 +21,12 @@ import { telaGaleria, buscarGaleria } from './galeria.js';
 import { adiantarPainel, esquecerEscolha, telaPainel } from './painel.js';
 import { limparMemoria } from './memoria.js';
 import { deslizar, fimDaTroca, iniciarBarra, iniciarRolagem, iniciarToques, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
-import { calcularSequencia } from './sequencia.js';
-import { botaoLembrete, iniciarLembrete } from './lembrete.js';
+import { cartaoSequencia } from './sequencia.js';
+import { iniciarLembrete } from './lembrete.js';
 import { buscarAgenda, cartaoAgenda, telaDevocional } from './devocional.js';
 import { telaInicio } from './inicio.js';
+import { buscarAvisos, telaMural } from './mural.js';
+import { telaAvisos } from './publicar.js';
 import { playlistMag } from './playlist.js';
 import { iniciarApresentacao } from './apresentacao.js';
 import { apagarNavegacao, atualizarNavegacao, ordemDaTela, SECOES, voltarPara } from './navegacao.js';
@@ -43,6 +45,7 @@ const estado = {
     perfil: null,
     acesso: SEM_ACESSO,
     perfilCarregado: false,
+    avisos: [],
     falha: null, // erro ao carregar o progresso
 };
 
@@ -101,9 +104,6 @@ function diaDeHoje(estudo) {
     if (n < 1) return 0;
     return Math.min(n, total);
 }
-
-const sequencia = (estudo) => calcularSequencia(concluidos(estudo.slug), diaDeHoje(estudo));
-const contarDias = (n) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
 function proximoPendente(estudo) {
     const feitos = concluidos(estudo.slug);
@@ -466,7 +466,6 @@ function telaEstudo(estudo) {
     const feitos = concluidos(estudo.slug);
     const pct = percentual(estudo);
     const atrasados = hoje ? estudo.dias.filter((d) => d.dia < hoje && !feitos.has(String(d.dia))).length : 0;
-    const seq = sequencia(estudo).dias;
     const naoComecou = hoje === 0;
     const destaque = naoComecou
         ? proximoPendente(estudo)
@@ -491,17 +490,14 @@ function telaEstudo(estudo) {
             <p class="lead">${esc(estudo.descricao)}</p>
         </section>
 
-        <section class="e-numeros" aria-label="Resumo">
+        <section class="e-numeros e-tres" aria-label="Resumo">
             <div class="hora"><small class="l">${naoComecou ? 'Começa em' : 'Hoje'}</small><strong>${naoComecou ? rotuloData(paraData(estudo.inicio)) : `Dia ${hoje}`}</strong></div>
             <div class="hora"><small>Lidos</small><strong>${feitos.size}</strong></div>
-            <div class="hora"><small>Sequência</small><strong>${contarDias(seq)}</strong></div>
             <div class="hora"><small>Atrasados</small><strong>${atrasados}</strong></div>
         </section>
         <div class="e-barra larga" role="progressbar" aria-label="Progresso do plano" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
-        <div class="e-pos-barra">
-            <p class="e-situacao">${pct}% do plano concluído</p>
-            ${botaoLembrete(estudo, 'pequeno')}
-        </div>
+        <p class="e-situacao">${pct}% do plano concluído</p>
+        ${cartaoSequencia(estudo, ctx)}
 
         ${estudo.inicio ? '' : `<div class="e-colunas">
             ${destaque ? `
@@ -778,6 +774,7 @@ const TELAS_LIDERANCA = {
     admin: { permissao: 'integrantes', tela: telaAdmin, buscar: buscarIntegrantes },
     feedbacks: { permissao: 'feedbacks', tela: telaFeedbacks, buscar: buscarFeedbacks },
     fotos: { permissao: 'fotos', tela: telaGaleria, buscar: buscarGaleria },
+    avisos: { permissao: 'avisos', tela: telaAvisos, buscar: buscarAvisos },
     acessos: { permissao: 'acessos', tela: telaAcessos, buscar: buscarAcessos },
 };
 const telaLideranca = (slug) => {
@@ -800,6 +797,7 @@ function desenharTela() {
     else if (telaLideranca(slug)) return telaLideranca(slug).tela(ctx);
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
+    else if (slug === 'mural') return telaMural(ctx);
     else if (slug === 'estudos') telaEstudos();
     else if (slug === 'devocionais') return telaDevocionais();
     else if (slug === 'lideranca' && abasLiberadas(estado.acesso).length) telaOpcoes(ctx);
@@ -815,7 +813,14 @@ async function abrirTela() {
     if (location.hash === hash) anunciarTela(); // algumas telas só têm título com os dados
 }
 
+/** Com muitas abas, a barra da liderança desliza para o lado: a atual fica à vista */
+function mostrarAba() {
+    const aba = app.querySelector('.a-abas [aria-current]');
+    if (aba) aba.parentElement.scrollLeft = aba.offsetLeft - (aba.parentElement.clientWidth - aba.offsetWidth) / 2;
+}
+
 function anunciarTela() {
+    mostrarAba();
     const titulo = estado.usuario && app.querySelector('h1');
     document.title = titulo ? `${app.querySelector('.i-grade') ? 'Início' : titulo.textContent.trim()} • MAG Hub` : TITULO;
     if (!titulo || app.contains(document.activeElement) || document.querySelector('dialog[open]')) return;
@@ -840,6 +845,7 @@ function precarregar(e) {
     const slug = slugDe(link.getAttribute('href'));
     if (link.getAttribute('href') === location.hash) return;
     if (telaLideranca(slug)) telaLideranca(slug).buscar(api, estado).catch(() => {});
+    else if (slug === 'mural') buscarAvisos(api).catch(() => {});
     else if (buscarEstudo(slug)?.tipo === 'caderno') precarregarCaderno(slug, ctx);
     else if (slug === 'devocionais') buscarAgenda(ctx).catch(() => {});
 }
@@ -888,9 +894,10 @@ async function iniciarAreaLogada() {
     caixaUsuario.hidden = false;
     estado.falha = null;
     setCarregando();
-    const [progresso, perfil] = await Promise.allSettled([
+    const [progresso, perfil, avisos] = await Promise.allSettled([
         api.carregarProgresso(usuario.id),
         api.carregarPerfil(usuario.id),
+        api.carregarAvisos(),
     ]);
     // a pessoa saiu da conta durante a espera
     if (estado.usuario !== usuario) return;
@@ -902,6 +909,9 @@ async function iniciarAreaLogada() {
     // sem o cadastro a pessoa ainda consegue usar os estudos
     if (perfil.status === 'fulfilled') Object.assign(estado, perfil.value, { perfilCarregado: true });
     else if (!estado.falha) avisarFaltaPerfil(perfil.reason);
+    // sem os avisos, o Início abre pela leitura do dia; a tela do mural tenta de novo e explica a falha
+    if (avisos.status === 'fulfilled') estado.avisos = avisos.value;
+    else console.error(avisos.reason);
     atualizarConta();
     if (!estado.falha && mostrarPrimeiroPasso(estado)) {
         history.replaceState(history.state, '', '#/perfil');
@@ -926,7 +936,7 @@ const DESPEDIDA_MS = 1600;
 /** Tira da tela e da memória tudo o que é da conta */
 function limparConta() {
     apagarNavegacao();
-    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, acesso: SEM_ACESSO, perfilCarregado: false, falha: null });
+    Object.assign(estado, { usuario: null, inscricoes: {}, progresso: {}, anotacoes: {}, perfil: null, acesso: SEM_ACESSO, perfilCarregado: false, avisos: [], falha: null });
     delete document.body.dataset.temporada;
     document.title = TITULO;
     botaoFeedback.hidden = true;

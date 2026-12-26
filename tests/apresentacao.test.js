@@ -7,13 +7,13 @@ const ids = (passos) => passos.map((p) => p.id);
 const com = (papel, permissoes = [], gcem = null) => ({ papel, permissoes, gcem });
 
 test('tutorial do Hub: a parte da liderança só aparece para quem tem alguma tela dela', () => {
-    assert.deepEqual(ids(passosDoHub(SEM_ACESSO)), ['inicio', 'estudos', 'devocionais']);
+    assert.deepEqual(ids(passosDoHub(SEM_ACESSO)), ['inicio', 'mural', 'estudos', 'devocionais']);
     assert.equal(ids(passosDoHub(com('master'))).at(-1), 'lideranca');
 });
 
 test('tutorial da liderança: um passo para cada tela liberada ao perfil', () => {
-    assert.deepEqual(ids(passosDaLideranca(com('master'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'acessos']);
-    assert.deepEqual(ids(passosDaLideranca(com('admin'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos']);
+    assert.deepEqual(ids(passosDaLideranca(com('master'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos', 'acessos']);
+    assert.deepEqual(ids(passosDaLideranca(com('admin'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos']);
     assert.deepEqual(ids(passosDaLideranca(com('integrante', ['fotos']))), ['lideranca', 'fotos']);
 });
 
