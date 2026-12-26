@@ -1309,3 +1309,47 @@ h1[tabindex="-1"]:focus { outline: none; }
   .m-painel .m-lista li { justify-content: flex-start; min-height: 56px; border-top: 0; }
   .m-painel .m-lista .m-conta { font-family: var(--corpo); font-size: 14px; }
 }
+
+/* ---------- 365 e Devocional no celular: soltos na página, cada parte com um formato próprio ---------- */
+@media (max-width: 700px) {
+  .e-seq, .e-metodo, .dr-cartao, .dv-minha, .pl, .d-corpo > .card, .pb-dicas { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+  /* 365: os três números em uma linha, sem caixas */
+  .e-numeros.e-tres { gap: 0; }
+  .e-tres .hora { min-width: 0; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding: 0 0 0 16px; border: 0; border-left: 1px solid var(--linha); border-radius: 0; background: none; box-shadow: none; }
+  .e-tres .hora:first-child { padding-left: 0; border-left: 0; }
+  .e-tres .hora small { font-family: var(--corpo); font-size: 14px; letter-spacing: 0; color: var(--fraco); }
+  .e-tres .hora strong { font-size: 26px; }
+  .e-seq { margin-top: 12px; padding-top: 28px; border-top: 1px solid var(--linha); }
+
+  /* a leitura do dia: faixa clara de ponta a ponta, o que a pessoa veio fazer */
+  .e-cal-dia, .e-colunas > .e-hoje, .pb-responder { margin-inline: calc(50% - 50vw); padding: 28px 20px; border: 0; border-radius: 28px; background: #1f1f25; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .e-escrever { display: flex; align-items: center; min-height: 44px; }
+
+  /* como funciona: uma linha por passo */
+  .e-bloco .tiles { display: flex; flex-direction: column; gap: 0; }
+  .e-bloco .tile { min-height: 0; translate: none; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 0; padding: 18px 0; border: 0; border-top: 1px solid var(--linha2); border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .e-bloco .tile > :last-child { grid-column: 2; }
+  .e-colunas.um { margin-top: 24px; }
+
+  /* Devocional: o do MAG continua em destaque; diário, agenda e playlist ficam soltos */
+  .dv-par { gap: 0; }
+  .dv-par > .card { margin-bottom: 30px; }
+  .dv-par > :is(.dr-cartao, .dv-minha, .pl) { padding-top: 26px; border-top: 1px solid var(--linha); }
+  .dv-par:not(.dv-com-devocional):first-of-type > .dr-cartao { padding-top: 0; border-top: 0; }
+  .dr-cartao .btn { width: 100%; }
+  .dv-cabeca .mais { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+  .dv-embreve ul { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
+  .dv-embreve .card { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 16px; align-items: center; padding: 14px 0; border: 0; border-top: 1px solid var(--linha2); border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dv-embreve svg { grid-row: span 2; }
+  .dv-embreve .grande { margin: 0; }
+
+  /* agenda do devocional */
+  .d-corpo { gap: 34px; }
+  .d-corpo > .d-quando { padding-top: 28px; border-top: 1px solid var(--linha); }
+  .d-min select { min-width: 7.2rem; }
+
+  .pb-dicas { padding-top: 26px; border-top: 1px solid var(--linha); }
+  .dr-oracao summary { min-height: 44px; padding: 10px 0; }
+}
+@media (max-width: 380px) { .d-momento .d-min { grid-column: 1 / 3; } }
