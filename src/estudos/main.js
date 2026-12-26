@@ -814,14 +814,7 @@ async function abrirTela() {
     if (location.hash === hash) anunciarTela(); // algumas telas só têm título com os dados
 }
 
-/** Com muitas abas, a barra da liderança desliza para o lado: a atual fica à vista */
-function mostrarAba() {
-    const aba = app.querySelector('.a-abas [aria-current]');
-    if (aba) aba.parentElement.scrollLeft = aba.offsetLeft - (aba.parentElement.clientWidth - aba.offsetWidth) / 2;
-}
-
 function anunciarTela() {
-    mostrarAba();
     const titulo = estado.usuario && app.querySelector('h1');
     document.title = titulo ? `${app.querySelector('.i-grade') ? 'Início' : titulo.textContent.trim()} • MAG Hub` : TITULO;
     if (!titulo || app.contains(document.activeElement) || document.querySelector('dialog[open]')) return;
@@ -1011,7 +1004,7 @@ window.addEventListener('hashchange', () => {
 /** De uma aba para outra (só liderança): a barra fica parada e o conteúdo vem do lado da aba escolhida */
 function entreAbas(y) {
     const barra = app.querySelector('.a-abas');
-    if (!barra || y > 0 || barra.getBoundingClientRect().bottom < 0) return {};
+    if (!barra || y > 0 || barra.getBoundingClientRect().bottom <= 0) return {}; // no celular a barra fica escondida
     const links = [...barra.children];
     const de = links.findIndex((a) => a.hasAttribute('aria-current'));
     const para = links.findIndex((a) => slugDe(a.getAttribute('href')) === slugDe(location.hash));

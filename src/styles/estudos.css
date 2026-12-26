@@ -493,6 +493,9 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 .a-abas span { position: relative; z-index: 1; }
 .a-abas a:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 @media (max-width: 560px) { .a-abas { align-self: stretch; } .a-abas a { flex: 1; padding: 0 10px; } }
+/* no celular as abas não cabem: um botão volta para a lista de telas */
+@media (min-width: 701px) { .a-voltar { display: none; } }
+@media (max-width: 700px) { .a-voltar + .a-abas { display: none; } }
 .a-numeros { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 560px) { .a-numeros { grid-template-columns: repeat(2, 1fr); } }
 .a-numeros .hora { min-width: 0; }
@@ -562,10 +565,6 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 .f-texto { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; color: #fff; }
 .f-quem { font-size: 14px; color: var(--fraco); }
 .f-quem b { color: var(--sub); }
-@media (max-width: 560px) { .a-abas { gap: 0; } .a-abas a { flex: auto; font-size: 13px; padding: 0 4px; } }
-@media (max-width: 380px) { .a-abas a { font-size: 12px; padding: 0 3px; } }
-/* com seis abas não cabe: a barra desliza para o lado */
-@media (max-width: 560px) { .a-abas:has(> :nth-child(6)) { overflow-x: auto; scrollbar-width: none; } .a-abas:has(> :nth-child(6)) a { flex: none; font-size: 14px; padding: 0 13px; } }
 
 /* ---------- Perfis de acesso (master) ---------- */
 .c-corpo { padding: 18px 20px 22px; border-top: 1px solid var(--linha2); color: var(--sub); }
