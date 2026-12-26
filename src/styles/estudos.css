@@ -1353,6 +1353,11 @@ h1[tabindex="-1"]:focus { outline: none; }
   .d-corpo > .d-quando { padding-top: 28px; border-top: var(--divisa); }
   .d-min select { min-width: 7.2rem; }
 
+  /* Início, Caderno e Diário: a mesma linha entre as partes */
+  .i-caderno.i-cartao, .i-mag.i-cartao, .i-versiculo, .c-secao { border-top: var(--divisa); }
+  .c-secao .c-corpo { padding: 0; border-top: 0; }
+  #minhas .e-secao-titulo { padding-top: 28px; border-top: var(--divisa); }
+
   .pb-dicas { padding-top: 26px; border-top: var(--divisa); }
   .dr-oracao summary { min-height: 44px; padding: 10px 0; }
 }
