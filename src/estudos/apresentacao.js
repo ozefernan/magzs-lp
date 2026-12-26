@@ -9,7 +9,7 @@ const PARTES = [
     { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui você encontra os avisos do MAG, a leitura de hoje e o próximo encontro. Leu? Toque em “Marcar como lido”.' },
     { id: 'mural', titulo: 'O que está rolando', texto: 'No mural ficam os eventos e os recados da liderança. O mais importante também aparece no Início.' },
     { id: 'estudos', titulo: 'Tudo para estudar', texto: 'Os planos de leitura, como o 365 Dias com Jesus, com seus dias seguidos, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.' },
-    { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Monte seu devocional com louvor, leitura e oração, e coloque no seu calendário.' },
+    { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Escreva no seu diário, que só você lê, veja o que a galera compartilhou e coloque seu devocional no calendário.' },
     { id: 'lideranca', titulo: 'Para quem lidera', texto: 'As telas que o seu perfil pode abrir, como a lista de integrantes, ficam reunidas aqui.' },
 ];
 
@@ -92,6 +92,15 @@ const TELAS = {
             'Toque em um aviso da lista para editar ou apagar.',
         ],
     }),
+    revisar: () => ({
+        titulo: 'Devocionais',
+        itens: [
+            'Leia os trechos e os devocionais que a galera enviou. Nada aparece para os outros antes de você publicar.',
+            'No devocional, escolha o dia em que ele entra no ar.',
+            'Precisa mudar algo? Escreva um recado e devolva. A pessoa corrige e envia de novo.',
+            'Confira se o texto não expõe ninguém. O diário de cada pessoa continua só dela.',
+        ],
+    }),
     acessos: () => ({
         titulo: 'Acessos',
         itens: [
@@ -149,7 +158,7 @@ const adaptar = (frase = '') => (comMouse() ? frase.replaceAll('Toque em', 'Cliq
 
 const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? { gcem: 'GCEM', acessos: 'Acessos' }[id], OPCOES[id][2]]);
+const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? { gcem: 'GCEM', revisar: 'Devocionais', acessos: 'Acessos' }[id], OPCOES[id][2]]);
 
 /** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado, passo), mostrarSeNova(tela, estado, pronta) } */
 export function iniciarApresentacao(api) {

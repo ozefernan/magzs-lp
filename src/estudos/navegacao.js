@@ -2,7 +2,8 @@
 // numa barra embaixo no celular. As duas <nav> estão no estudos/index.html.
 import { abasLiberadas } from './admin.js';
 
-const LIDERANCA = ['lideranca', 'gcem', 'admin', 'feedbacks', 'fotos', 'avisos', 'acessos'];
+const LIDERANCA = ['lideranca', 'gcem', 'admin', 'feedbacks', 'fotos', 'avisos', 'revisar', 'acessos'];
+const DEVOCIONAL = ['devocionais', 'devocional', 'diario', 'escrever-devocional'];
 
 export const SECOES = {
     inicio: { nome: 'Início', href: '#/', icone: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
@@ -16,9 +17,10 @@ const ORDEM = [...Object.keys(SECOES), 'conta'];
 /** Parte do Hub a que a tela pertence: um plano ou caderno faz parte de Estudos */
 export function secaoDa(slug) {
     if (!slug) return 'inicio';
+    const [parte] = slug.split('/'); // "diario/novo" fica na mesma parte que "diario"
     if (slug === 'mural') return 'mural';
     if (slug === 'perfil') return 'conta';
-    if (['devocionais', 'devocional'].includes(slug)) return 'devocionais';
+    if (DEVOCIONAL.includes(parte)) return 'devocionais';
     return LIDERANCA.includes(slug) ? 'lideranca' : 'estudos';
 }
 

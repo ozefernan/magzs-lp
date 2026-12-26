@@ -12,8 +12,8 @@ test('tutorial do Hub: a parte da liderança só aparece para quem tem alguma te
 });
 
 test('tutorial da liderança: um passo para cada tela liberada ao perfil', () => {
-    assert.deepEqual(ids(passosDaLideranca(com('master'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos', 'acessos']);
-    assert.deepEqual(ids(passosDaLideranca(com('admin'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos']);
+    assert.deepEqual(ids(passosDaLideranca(com('master'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos', 'revisar', 'acessos']);
+    assert.deepEqual(ids(passosDaLideranca(com('admin'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos', 'revisar']);
     assert.deepEqual(ids(passosDaLideranca(com('integrante', ['fotos']))), ['lideranca', 'fotos']);
 });
 
