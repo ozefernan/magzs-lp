@@ -1010,6 +1010,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 @media (max-width: 480px) { .e-titulo-ajuda { gap: 10px; } .e-titulo-ajuda .titulo { font-size: 8.6vw; } }
 
 /* ---------- Painel do líder (src/estudos/painel.js) ---------- */
+.m-tela { display: flex; flex-direction: column; gap: 24px; }
 .m-grade { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: stretch; }
 .m-grade .grande, .m-galera .grande { font-size: 22px; text-wrap: balance; }
 .m-grade .grande:focus { outline: none; }
@@ -1058,13 +1059,47 @@ h1[tabindex="-1"]:focus { outline: none; }
 .m-marcar input:checked::after { content: ""; width: 11px; height: 6px; border-left: 2.5px solid var(--bg); border-bottom: 2.5px solid var(--bg); transform: translateY(-1px) rotate(-45deg); }
 .m-marcar input:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 @media (max-width: 900px) { .m-grade { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 560px) {
-  .m-grade .grande, .m-galera .grande, .m-janela .f-topo .grande { font-size: 20px; }
-  .m-pessoas li { flex-wrap: wrap; }
-  .m-quem { flex-basis: 100%; }
-  .m-lista .m-quem { flex-basis: 0; }
-  .m-bot { width: 100%; }
-  .m-bot .btn { flex: 1; }
+@media (min-width: 701px) { .m-todos, .m-dica, .m-bot button svg { display: none; } }
+/* no celular, o conteúdo fica solto na página, separado por linhas, e cada pessoa ocupa uma linha só */
+@media (max-width: 700px) {
+  .m-troca { max-width: none; }
+  .m-troca > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .m-tela, .m-grade { gap: 0; }
+  .m-tela .card { gap: 10px; padding: 26px 0; border: 0; border-top: 1px solid var(--linha); border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .m-tela .grande, .m-janela .f-topo .grande { font-size: 21px; }
+  /* encontro sem presença: é a primeira coisa a fazer, então vem no alto e destacado */
+  .m-tela .m-falta { order: -1; margin-bottom: 8px; padding: 20px; border: 1px solid color-mix(in srgb, var(--luz-1) 70%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--luz-1) 14%, var(--bg)); }
+  .m-falta + .card, .m-grade:has(.m-falta) > .card:first-child { border-top: 0; }
+  .m-tela .m-dica { font-size: 14px; color: var(--fraco); }
+  .m-dica svg { width: 16px; height: 16px; margin: 0 1px; vertical-align: -3px; color: #fff; }
+  .m-pessoas li { gap: 12px; padding: 11px 0; }
+  .m-pessoas li:first-child { border-top: 0; }
+  .m-quem b { font-size: 16px; }
+  .m-bot .btn { padding: 0 15px; }
+  .m-bot button.btn { width: 44px; padding: 0; }
+  .m-bot button.btn > span:not(.e-roda) { display: none; }
+  .m-vazio { place-content: start; padding: 0; text-align: left; }
+  .m-vazio b { font-size: 16px; }
+  .m-num strong { font-size: 44px; }
+  .m-pres { gap: 14px; }
+  .m-barras i { height: 48px; border-radius: 10px; }
+  .m-barras i span { border-radius: 10px; }
+  .m-tela .n-lista { gap: 0; }
+  .m-tela .n-lista > li { align-items: center; padding: 10px 0; border: 0; border-radius: 0; background: none; }
+  .m-tela .n-lista > li + li { border-top: 1px solid var(--linha2); }
+  .m-tela .n-lembrete { gap: 12px; padding-top: 6px; border-top: 0; }
+  .m-tela .n-explica .f-nota { display: none; }
+  .m-lista li { min-height: 46px; padding: 8px 0; }
+  .m-lista li:first-child { border-top: 0; }
+  .m-lista .m-quem b { font-weight: 500; }
+  .m-lista.curta li:nth-child(n + 9) { display: none; }
+  .m-todos { min-height: 48px; padding: 0; border: 0; border-top: 1px solid var(--linha2); background: none; color: var(--destaque); font: 600 16px var(--corpo); text-align: left; cursor: pointer; }
+  .m-todos:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  /* marcar presença ocupa a tela inteira, com o botão sempre à vista */
+  .m-janela { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  .m-janela .f-corpo { height: 100%; padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom)); gap: 12px; }
+  .m-marcar { flex: 1; align-content: start; min-height: 0; max-height: none; overscroll-behavior: contain; }
+  .m-marcar label { min-height: 54px; border-radius: 0; border-bottom: 1px solid var(--linha2); }
 }
 /* no tutorial do master são cinco telas na barra */
 @media (max-width: 480px) { .n-barra:has(> :nth-child(5)) > span { font-size: 10px; } }

@@ -21,8 +21,8 @@ test('dias de GCEM: 2º e 4º sábado desde a volta, contando hoje e no horário
 test('motivo do oi: duas faltas seguidas no fim ou primeira vez', () => {
     const encontros = encontrosDe(linhas({ sempre: '111', sumiu: '100', faltou1: '110', voltou: '001', nova: '--1', novaFaltou: '--0', nunca: '000', saiu: '00-' }));
     const motivo = (chave) => motivoDoOi(chave, encontros);
-    assert.match(motivo('sumiu'), /últimos 2 encontros/);
-    assert.match(motivo('nunca'), /últimos 3 encontros/);
+    assert.match(motivo('sumiu'), /2 últimos/);
+    assert.match(motivo('nunca'), /3 últimos/);
     assert.match(motivo('nova'), /primeira vez/);
     for (const chave of ['sempre', 'faltou1', 'voltou', 'novaFaltou', 'saiu', 'desconhecida']) assert.equal(motivo(chave), '', chave);
     // no primeiro encontro marcado, ninguém é novo
