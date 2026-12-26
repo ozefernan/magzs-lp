@@ -31,6 +31,7 @@ import { telaAvisos } from './publicar.js';
 import { buscarDiario, cartaoDiario, telaDiario, telaEntrada } from './diario.js';
 import { linkDoDia } from './diario-dados.js';
 import { blocoTrechos, buscarPublicacoes, cartaoDoMag, ligarTrechos, telaEscrever, telaLer } from './partilha.js';
+import { PARTILHA_LIGADA } from './partilha-ligada.js';
 import { buscarRevisao, telaRevisar } from './revisar.js';
 import { playlistMag } from './playlist.js';
 import { iniciarApresentacao } from './apresentacao.js';
@@ -377,13 +378,15 @@ async function telaDevocionais() {
         <section class="e-topo-pagina col">
             <span class="tag">Devocional</span>
             ${tituloComAjuda('Seu <span class="o">devocional</span>', 'devocional')}
-            <p class="lead">Leia, escreva o que Deus falou com você e, se quiser, compartilhe.</p>
+            <p class="lead">${PARTILHA_LIGADA ? 'Leia, escreva o que Deus falou com você e, se quiser, compartilhe.' : 'Separe um tempo, leia e escreva o que Deus falou com você.'}</p>
         </section>
+        ${PARTILHA_LIGADA ? `
         <div class="dv-par${devocionais.length ? ' dv-com-devocional' : ''}">
             ${cartaoDiario(diario, esc)}
             ${cartaoDoMag(devocionais, esc)}
-        </div>
-        <div class="dv-par">
+        </div>` : ''}
+        <div class="dv-par${PARTILHA_LIGADA ? '' : ' dv-tres'}">
+            ${PARTILHA_LIGADA ? '' : cartaoDiario(diario, esc)}
             ${cartaoAgenda(agenda, esc)}
             ${playlistMag(estado.perfil)}
         </div>
@@ -791,7 +794,7 @@ const TELAS_LIDERANCA = {
     feedbacks: { permissao: 'feedbacks', tela: telaFeedbacks, buscar: buscarFeedbacks },
     fotos: { permissao: 'fotos', tela: telaGaleria, buscar: buscarGaleria },
     avisos: { permissao: 'avisos', tela: telaAvisos, buscar: buscarAvisos },
-    revisar: { permissao: 'devocionais', tela: telaRevisar, buscar: buscarRevisao },
+    ...(PARTILHA_LIGADA && { revisar: { permissao: 'devocionais', tela: telaRevisar, buscar: buscarRevisao } }),
     acessos: { permissao: 'acessos', tela: telaAcessos, buscar: buscarAcessos },
 };
 const telaLideranca = (slug) => {
@@ -818,6 +821,8 @@ function desenharTela() {
     else if (slug === 'mural') return telaMural(ctx);
     else if (slug === 'estudos') telaEstudos();
     else if (slug === 'devocionais') return telaDevocionais();
+    // links antigos da parte desligada
+    else if (!PARTILHA_LIGADA && ['devocionais', 'escrever-devocional'].includes(parte)) location.replace('#/devocionais');
     else if (parte === 'devocionais') return telaLer(ctx, resto[0]);
     else if (parte === 'diario') return resto.length ? telaEntrada(ctx, resto) : telaDiario(ctx);
     else if (parte === 'escrever-devocional') return telaEscrever(ctx, resto[0]);

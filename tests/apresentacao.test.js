@@ -12,8 +12,8 @@ test('tutorial do Hub: a parte da liderança só aparece para quem tem alguma te
 });
 
 test('tutorial da liderança: um passo para cada tela liberada ao perfil', () => {
-    assert.deepEqual(ids(passosDaLideranca(com('master'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos', 'revisar', 'acessos']);
-    assert.deepEqual(ids(passosDaLideranca(com('admin'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos', 'revisar']);
+    assert.deepEqual(ids(passosDaLideranca(com('master'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos', 'acessos']);
+    assert.deepEqual(ids(passosDaLideranca(com('admin'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'avisos']);
     assert.deepEqual(ids(passosDaLideranca(com('integrante', ['fotos']))), ['lideranca', 'fotos']);
 });
 
@@ -36,9 +36,8 @@ test('tutorial da liderança: quem não é master não lê "Master"', () => {
     }
 });
 
-test('tutorial do Devocional: começa dizendo que o diário é só da pessoa e avisa da revisão', () => {
+test('tutorial do Devocional: só o diário, começando por quem lê', () => {
     const passos = passosDoDevocional();
-    assert.deepEqual(ids(passos), ['diario', 'perguntas', 'trecho', 'autor']);
+    assert.deepEqual(ids(passos), ['diario', 'perguntas']);
     assert.match(passos[0].texto, /nem a liderança/);
-    for (const passo of passos.slice(2)) assert.match(passo.itens.join(' '), /liderança lê/);
 });

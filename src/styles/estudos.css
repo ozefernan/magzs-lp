@@ -95,7 +95,8 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 
 /* ---------- Diário devocional ---------- */
 .dr-cartao, .pb-convite { gap: 10px; padding: 20px 24px; }
-.dr-cartao .btn { align-self: flex-start; margin-top: auto; }
+.dr-cartao .rot { margin: 0; }
+.dr-cartao .acoes { margin-top: auto; padding-top: 4px; }
 .pb-convite .mais { margin-top: auto; }
 .pb-convite .rot { margin: 0; }
 .card .dr-pergunta { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; letter-spacing: -.02em; font-size: 24px; line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
@@ -1015,6 +1016,16 @@ h1[tabindex="-1"]:focus { outline: none; }
 .n-barra .ativo { color: var(--no-botao); }
 /* a bolinha roxa fica atrás de todos os nomes para não cobrir nenhum enquanto desliza */
 .n-barra .ativo::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--luz-1); }
+.n-mini { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: min(272px, 100%); padding: 16px; border: 1px solid var(--linha); border-radius: 18px; background: #0e0e11; color: #fff; font-size: 13px; line-height: 1.4; }
+.n-mini .rot { font-family: var(--rotulo); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--acento); }
+.n-mini strong { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 17px; line-height: 1.15; letter-spacing: -.01em; }
+.n-mini .mais { font-size: 13px; }
+.n-mini-btn { padding: 8px 14px; white-space: nowrap; border-radius: 999px; background: var(--botao); color: var(--no-botao); font-weight: 600; }
+.n-mini-btn.borda { border: 1px solid var(--linha); background: none; color: #fff; }
+.n-mini-acoes, .n-mini-modos { display: flex; gap: 6px; }
+.n-mini-modos span { padding: 5px 10px; border: 1px solid var(--linha); border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.n-mini-modos .ativo { border-color: var(--luz-1); background: color-mix(in srgb, var(--luz-1) 40%, transparent); }
+.n-mini-campo { align-self: stretch; padding: 9px 12px; border: 1px solid var(--linha); border-radius: 12px; color: var(--sub); }
 .n-texto { display: flex; flex-direction: column; gap: 10px; min-height: 196px; }
 .n-texto .rot { font-family: var(--rotulo); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--acento); }
 .n-texto .grande { margin: 0; }
@@ -1041,6 +1052,10 @@ h1[tabindex="-1"]:focus { outline: none; }
   .n-icone svg { width: 56px; height: 56px; }
   .n-detalhada .n-arte { height: 142px; padding-top: 12px; gap: 10px; }
   .n-detalhada .n-icone svg { width: 44px; height: 44px; }
+  .n-detalhada .n-sozinho .n-mini { margin: auto auto 0; gap: 6px; padding: 10px 14px; }
+  .n-mini strong { font-size: 15px; }
+  .n-mini-btn { padding: 5px 14px; }
+  .n-mini-campo { padding: 6px 10px; }
   .n-texto .rot { font-size: 11px; letter-spacing: .04em; }
   .n-barra { gap: 0; padding: 4px; }
   .n-barra > span { font-size: 10px; }
@@ -1053,6 +1068,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   .n-arte, .n-detalhada .n-arte { height: auto; justify-content: space-between; align-items: flex-start; gap: 32px; padding: 40px 24px 24px; }
   .n-icone, .n-detalhada .n-icone { padding-left: 16px; }
   .n-sozinho .n-icone, .n-detalhada .n-sozinho .n-icone { margin: auto; padding: 0; }
+  .n-detalhada .n-sozinho .n-mini { padding: 20px; }
   .n-icone svg, .n-detalhada .n-icone svg { width: 84px; height: 84px; }
   .n-barra { flex-direction: column; gap: 2px; padding: 8px; border-radius: 26px; background: rgba(9, 9, 11, .5); }
   .n-barra > span { flex: none; flex-direction: row; gap: 12px; min-height: 46px; padding: 0 16px; color: #fff; font-size: 15px; }
@@ -1069,6 +1085,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* ---------- Devocional ---------- */
 /* agenda e playlist: lado a lado no computador, uma embaixo da outra no celular */
 .dv-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+/* o diário ocupa a altura da agenda e da playlist, empilhadas ao lado */
+@media (min-width: 861px) { .dv-tres > .dr-cartao { grid-row: span 2; justify-content: center; padding: 32px; } .dv-tres > .dr-cartao .acoes { margin-top: 8px; } .dv-tres .dr-pergunta { font-size: 34px; } }
 .dv-agenda { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
 .dv-agenda .e-capa { flex-direction: column; justify-content: center; gap: 12px; height: auto; margin: 0; padding: 16px; border-radius: 0; color: #fff; text-align: center; }
 .dv-agenda .e-capa svg { flex: none; }

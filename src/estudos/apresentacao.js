@@ -3,13 +3,14 @@
 import { fecharJanela, ligarJanela } from '../janela.js';
 import { FUNCIONALIDADES, PAPEIS, pode } from './acesso.js';
 import { abasLiberadas, OPCOES } from './admin.js';
+import { PARTILHA_LIGADA } from './partilha-ligada.js';
 import { secaoDa, SECOES } from './navegacao.js';
 
 const PARTES = [
     { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui você encontra os avisos do MAG, a leitura de hoje e o próximo encontro. Leu? Toque em “Marcar como lido”.' },
     { id: 'mural', titulo: 'O que está rolando', texto: 'No mural ficam os eventos e os recados da liderança. O mais importante também aparece no Início.' },
     { id: 'estudos', titulo: 'Tudo para estudar', texto: 'Os planos de leitura, como o 365 Dias com Jesus, com seus dias seguidos, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.' },
-    { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Escreva no seu diário, que só você lê, veja o que a galera compartilhou e coloque seu devocional no calendário.' },
+    { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Escreva no seu diário, que só você lê, e coloque seu devocional no calendário.' },
     { id: 'lideranca', titulo: 'Para quem lidera', texto: 'As telas que o seu perfil pode abrir, como a lista de integrantes, ficam reunidas aqui.' },
 ];
 
@@ -118,23 +119,37 @@ export const passosDaLideranca = (acesso) => [
     ...abasLiberadas(acesso).map(([, , , id]) => ({ id, ...TELAS[id](acesso) })),
 ];
 
-// partes da tela Devocional: nome curto na barra e ícone
-const PARTES_DO_DEVOCIONAL = {
-    diario: ['Diário', '<path d="M6 3h12v18H6zM10 3v18M13 8h2"/>'],
-    perguntas: ['Perguntas', '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17v.01"/>'],
-    trecho: ['Trecho', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12zM9 10h8M9 14h5"/>'],
-    autor: ['Para o MAG', '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
+// miniaturas do que a pessoa vai achar na tela Devocional; sem barra, que parecia outro menu do Hub
+const MINIATURAS = {
+    diario: `
+        <span class="rot">Meu diário · só você lê</span>
+        <strong>O que Deus falou com você hoje?</strong>
+        <span class="n-mini-acoes"><span class="n-mini-btn">Escrever</span><span class="n-mini-btn borda">Abrir meu diário</span></span>`,
+    perguntas: `
+        <span class="n-mini-modos"><span class="ativo">Rápido</span><span>Guiado</span><span>Em branco</span></span>
+        <span class="n-mini-campo">O que Deus falou com você hoje?</span>`,
+    trecho: `
+        <span class="n-mini-campo">Deus me chamou para confiar.</span>
+        <span class="n-mini-btn">Compartilhar um trecho</span>`,
+    autor: `
+        <span class="rot">Devocional do MAG</span>
+        <strong>Escreva para a galera</strong>
+        <span class="mais">Começar →</span>`,
 };
 
 export const passosDoDevocional = () => [
     {
         id: 'diario', titulo: 'Um diário só seu', texto: 'Escreva o que Deus falou com você. Ninguém mais lê, nem a liderança.',
-        itens: ['Toque em “Escrever” quando quiser.', 'No 365, cada dia tem “Escrever sobre esta leitura”.', 'Salva sozinho na sua conta.'],
+        itens: ['Nesta tela, no card “Meu diário”, toque em “Escrever”.', 'No 365, cada dia tem “Escrever sobre esta leitura”.', 'Salva sozinho. Para reler, toque em “Abrir meu diário”.'],
     },
     {
         id: 'perguntas', titulo: 'Não sabe como começar?', texto: 'Escolha um jeito de escrever. Dá para trocar no meio, sem perder nada.',
         itens: ['Rápido: uma pergunta só.', 'Guiado: quatro perguntas, do texto até a prática.', 'Em branco: escreva do seu jeito.'],
     },
+    ...(PARTILHA_LIGADA ? passosDaPartilha : []),
+];
+
+const passosDaPartilha = [
     {
         id: 'trecho', titulo: 'Compartilhe se quiser', texto: 'Algo que você escreveu pode ajudar outra pessoa. Só vai o trecho que você escolher.',
         itens: ['Na página do diário, toque em “Compartilhar um trecho”.', 'Dá para enviar sem o seu nome ou só para o seu GCEM.', 'A liderança lê antes de aparecer para a galera.'],
@@ -191,7 +206,7 @@ const adaptar = (frase = '') => (comMouse() ? frase.replaceAll('Toque em', 'Cliq
 
 const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const parteDe = (id) => PARTES_DO_DEVOCIONAL[id] ?? (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? { gcem: 'GCEM', revisar: 'Devocionais', acessos: 'Acessos' }[id], OPCOES[id][2]]);
+const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? { gcem: 'GCEM', revisar: 'Devocionais', acessos: 'Acessos' }[id], OPCOES[id][2]]);
 
 /** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado, passo), mostrarSeNova(tela, estado, pronta) } */
 export function iniciarApresentacao(api) {
@@ -212,10 +227,11 @@ export function iniciarApresentacao(api) {
     function desenhar() {
         const passo = passos[atual];
         // no tutorial da liderança, a barra são as telas liberadas
-        const partes = passos.filter(({ id }) => tutorial !== TUTORIAIS.lideranca || id !== 'lideranca');
+        const miniatura = tutorial === TUTORIAIS.devocional && MINIATURAS[passo.id];
+        const partes = miniatura ? [] : passos.filter(({ id }) => tutorial !== TUTORIAIS.lideranca || id !== 'lideranca');
         arte.classList.toggle('n-sozinho', partes.length <= 1);
         arte.innerHTML = `
-            <span class="n-icone">${icone(passo.id, 76)}</span>
+            ${miniatura ? `<span class="n-icone n-mini">${miniatura}</span>` : `<span class="n-icone">${icone(passo.id, 76)}</span>`}
             ${partes.length > 1 ? `
             <span class="n-barra">${partes.map(({ id }) => `
                 <span class="${id === passo.id ? 'ativo' : ''}">${icone(id, 20)}${parteDe(id)[0]}</span>`).join('')}
@@ -237,7 +253,7 @@ export function iniciarApresentacao(api) {
 
     // onde a bolinha roxa está agora, mesmo no meio do caminho
     function lugarDaBolinha() {
-        const ativo = arte.querySelector('.ativo');
+        const ativo = arte.querySelector('.n-barra .ativo');
         if (!ativo) return null;
         const { m41, m42 } = new DOMMatrix(getComputedStyle(ativo, '::before').transform);
         return { x: ativo.offsetLeft + m41, y: ativo.offsetTop + m42 };
@@ -274,7 +290,7 @@ export function iniciarApresentacao(api) {
         crescer?.cancel(); // com toques rápidos, mede a altura final e não a do meio do caminho
         const altura = janela.offsetHeight;
         if (altura !== antes.altura) crescer = janela.animate([{ height: `${antes.altura}px` }, { height: `${altura}px` }], { duration: 300, easing: 'cubic-bezier(.2, .7, .2, 1)' });
-        const ativo = arte.querySelector('.ativo');
+        const ativo = arte.querySelector('.n-barra .ativo');
         if (!ativo) return;
         const de = antes.bolinha
             ? { transform: `translate(${antes.bolinha.x - ativo.offsetLeft}px, ${antes.bolinha.y - ativo.offsetTop}px)` }
