@@ -61,28 +61,34 @@ function formulario(a, esc, editando) {
     return `
         <form class="card g-novo f-corpo" id="formAviso" novalidate>
             <h2 class="grande" tabindex="-1">${editando ? 'Editar aviso' : 'Novo aviso'}</h2>
-            <fieldset class="mu-campo"><legend>Modelo</legend>
-                <div class="mu-modelos">${Object.entries(MODELOS).map(([id, nome]) => `
-                    <label class="mu-modelo">${opcao('modelo', id, a.modelo)}><i class="mu-mini mu-mini-${id}" aria-hidden="true">${MINIATURAS[id]}</i><span>${nome}</span></label>`).join('')}
-                </div>
-            </fieldset>
-            <fieldset class="mu-campo"><legend>Fundo</legend>
-                <div class="mu-fundos">
-                    ${Object.entries(FUNDOS).map(([id, nome]) => `<label class="mu-cor" title="${nome}">${opcao('fundo', id, a.fundo)} aria-label="${nome}"><i class="fundo-${id}"></i></label>`).join('')}
-                    <label class="mu-cor" title="Foto" data-com-foto hidden>${opcao('fundo', 'foto', a.fundo)} aria-label="Foto"><i><img alt=""></i></label>
-                    <label class="mu-foto"><input type="file" name="arquivo" accept="image/jpeg,image/png,image/webp"><span>Escolher foto</span></label>
-                </div>
-                <p class="f-nota">A foto escurece um pouco para o texto continuar legível. Use só fotos de quem autorizou.</p>
-            </fieldset>
             <label class="e-campo"><span>Título</span><input name="titulo" type="text" maxlength="60" value="${esc(a.titulo)}" autocomplete="off"></label>
             <label class="e-campo"><span>Mensagem</span><textarea name="texto" rows="4" maxlength="400">${esc(a.texto)}</textarea></label>
-            <div class="p-campos">
-                <label class="e-campo mu-meio"><span>Data do evento<span data-opcional> (opcional)</span></span><input name="data" type="date" value="${esc(a.data ?? '')}"></label>
-                <label class="e-campo mu-meio"><span>Horário (opcional)</span><input name="hora" type="time" value="${esc((a.hora ?? '').slice(0, 5))}"></label>
-                <label class="e-campo p-inteiro"><span>Link (opcional)</span><input name="link" type="url" inputmode="url" maxlength="500" value="${esc(a.link ?? '')}" placeholder="Ex.: endereço do formulário"></label>
-                <label class="e-campo p-inteiro"><span>Último dia no mural</span><input name="ate" type="date" min="${diaLocal()}" value="${esc(a.ate)}"></label>
-            </div>
-            <label class="p-autoriza"><input type="checkbox" name="destaque" ${a.destaque ? 'checked' : ''}> <span>Deixar em destaque no Início, no lugar do destaque atual</span></label>
+            <label class="e-campo"><span>Data do evento<span data-opcional> (opcional)</span></span><input name="data" type="date" value="${esc(a.data ?? '')}"></label>
+            <details class="mu-mais" ${editando ? 'open' : ''}>
+                <summary>Mais opções</summary>
+                <div>
+                    <fieldset class="mu-campo"><legend>Modelo</legend>
+                        <div class="mu-modelos">${Object.entries(MODELOS).map(([id, nome]) => `
+                            <label class="mu-modelo">${opcao('modelo', id, a.modelo)}><i class="mu-mini mu-mini-${id}" aria-hidden="true">${MINIATURAS[id]}</i><span>${nome}</span></label>`).join('')}
+                        </div>
+                    </fieldset>
+                    <fieldset class="mu-campo"><legend>Fundo</legend>
+                        <div class="mu-fundos">
+                            ${Object.entries(FUNDOS).map(([id, nome]) => `<label class="mu-cor" title="${nome}">${opcao('fundo', id, a.fundo)} aria-label="${nome}"><i class="fundo-${id}"></i></label>`).join('')}
+                            <label class="mu-cor" title="Foto" data-com-foto hidden>${opcao('fundo', 'foto', a.fundo)} aria-label="Foto"><i><img alt=""></i></label>
+                            <label class="mu-foto"><input type="file" name="arquivo" accept="image/jpeg,image/png,image/webp"><span>Escolher foto</span></label>
+                        </div>
+                        <p class="f-nota">A foto escurece um pouco para o texto continuar legível. Use só fotos de quem autorizou.</p>
+                    </fieldset>
+                    <div class="p-campos">
+                        <label class="e-campo mu-meio"><span>Horário</span><input name="hora" type="time" value="${esc((a.hora ?? '').slice(0, 5))}"></label>
+                        <label class="e-campo mu-meio"><span>Último dia no mural</span><input name="ate" type="date" min="${diaLocal()}" value="${esc(a.ate)}"></label>
+                        <label class="e-campo p-inteiro"><span>Link</span><input name="link" type="url" inputmode="url" maxlength="500" value="${esc(a.link ?? '')}" placeholder="Ex.: endereço do formulário"></label>
+                    </div>
+                    <label class="p-autoriza"><input type="checkbox" name="destaque" ${a.destaque ? 'checked' : ''}> <span>Deixar em destaque no Início, no lugar do destaque atual</span></label>
+                </div>
+            </details>
+            <p class="e-situacao" data-prazo></p>
             <p class="e-aviso erro" role="alert" hidden></p>
             <div class="acoes">
                 <button class="btn" type="submit">${editando ? 'Salvar' : 'Publicar'}</button>
@@ -181,10 +187,11 @@ export async function telaAvisos(ctx) {
             comFoto.hidden = !foto;
             if (foto) comFoto.querySelector('img').src = foto;
             form.querySelector('.mu-foto span').textContent = foto ? 'Trocar foto' : 'Escolher foto';
-            const { titulo, texto, data, hora, link, modelo, fundo } = Object.fromEntries(new FormData(form));
+            const { titulo, texto, data, hora, link, modelo, fundo, ate } = Object.fromEntries(new FormData(form));
             // mesma regra de conferirAviso: o modelo com data e o horário precisam do dia
             campos.data.required = modelo === 'data' || !!hora;
             form.querySelector('[data-opcional]').hidden = campos.data.required;
+            form.querySelector('[data-prazo]').textContent = ate ? `Fica no mural até ${diaCurto(ate)}.` : '';
             app.querySelector('#previa').innerHTML = cartaz({
                 titulo: titulo.trim() || 'Título do aviso', texto, data, hora: data && hora, link: link.trim() && '#/avisos', modelo, fundo, foto: foto ?? '',
                 criado_em: original?.criado_em ?? new Date().toISOString(),
@@ -224,6 +231,8 @@ export async function telaAvisos(ctx) {
             const { aviso, erro: texto, campo } = conferirAviso(Object.fromEntries(new FormData(form)), foto);
             if (texto) {
                 mostrarErro(texto);
+                const mais = campos[campo].closest('details');
+                if (mais) mais.open = true; // fechado, o campo não recebe o foco
                 campos[campo].focus();
                 return;
             }

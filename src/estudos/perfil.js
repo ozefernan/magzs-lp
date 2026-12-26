@@ -1,5 +1,5 @@
 // Minha conta (#/perfil): cadastro do integrante. No primeiro acesso aparece como
-// um passo de boas-vindas. Nome e aceite são obrigatórios; a
+// um passo de boas-vindas, só com o essencial; o resto fica em Minha conta. Nome e aceite são obrigatórios; a
 // liderança só vê o cadastro e o progresso de quem aceitou (regra garantida no banco).
 
 import { mascarar, mascaraTelefone, mascaraData, mascaraInstagram, dataParaIso, isoParaData } from './mascaras.js';
@@ -19,8 +19,8 @@ export function idade(nascimento, hoje = new Date()) {
 }
 
 // o que precisa estar preenchido para o cadastro contar como completo; áreas,
-// Instagram e escola/profissão podem não se aplicar
-const ESSENCIAIS = { nome: 'nome', nascimento: 'data de nascimento', whatsapp: 'WhatsApp', celula: 'GCEM', tempo_cg: 'tempo de CG' };
+// tempo de CG, Instagram e escola/profissão podem não se aplicar
+const ESSENCIAIS = { nome: 'nome', nascimento: 'data de nascimento', whatsapp: 'WhatsApp', celula: 'GCEM' };
 
 /** Nomes dos dados essenciais que ainda faltam no cadastro */
 export const faltando = (perfil) => Object.keys(ESSENCIAIS).filter((c) => !perfil?.[c]).map((c) => ESSENCIAIS[c]);
@@ -121,27 +121,36 @@ export function telaPerfil(ctx) {
             </select>
         </label>`;
 
+    const essenciais = [
+        campo('nome', 'Nome completo', 'type="text" autocomplete="name" maxlength="120" required', 'p-inteiro'),
+        campo('nascimento', 'Data de nascimento', 'type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa"'),
+        campo('whatsapp', 'WhatsApp', 'type="tel" autocomplete="tel-national" placeholder="(11) 90000-0000"'),
+    ].join('');
+    const gcem = lista('celula', 'GCEM', CELULA_OPCOES);
+
     app.innerHTML = `
         ${voltar()}
         <section class="e-topo-pagina col">
             ${primeiroPasso ? `
             <span class="tag">Último passo</span>
             <h1 class="titulo">Complete seu <span class="o">cadastro</span></h1>
-            <p class="lead">Sua conta está pronta. Agora conte um pouco sobre você. Só o nome e o aceite no fim são
-            obrigatórios, e dá para mudar os dados depois em Minha conta.</p>` : `
+            <p class="lead">Só o nome e o aceite são obrigatórios. Dá para mudar depois em Minha conta.</p>` : `
             <span class="tag">Informações da conta</span>
             <h1 class="titulo">Minha <span class="o">conta</span></h1>
             <p class="lead">Seus dados no MAG. Mude quando precisar.</p>
             <p class="e-situacao" id="faltaPerfil"></p>`}
         </section>
         <form class="p-form" id="formPerfil" novalidate>
+            ${primeiroPasso ? `
+            <div class="card p-campos">
+                ${essenciais}
+                ${gcem}
+            </div>` : `
             <div class="p-colunas">
                 <div class="card" role="group" aria-labelledby="tituloSobre">
                     <h2 class="grande" id="tituloSobre">Sobre você</h2>
                     <div class="p-campos">
-                        ${campo('nome', 'Nome completo', 'type="text" autocomplete="name" maxlength="120" required', 'p-inteiro')}
-                        ${campo('nascimento', 'Data de nascimento', 'type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa"')}
-                        ${campo('whatsapp', 'WhatsApp', 'type="tel" autocomplete="tel-national" placeholder="(11) 90000-0000"')}
+                        ${essenciais}
                         ${campo('instagram', 'Instagram', 'type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="seu.usuario"', 'p-arroba')}
                         ${campo('atividade', 'Escola, curso ou profissão', 'type="text" maxlength="120"')}
                         ${campo('email', 'E-mail da conta', 'type="email" readonly', 'p-inteiro')}
@@ -149,7 +158,7 @@ export function telaPerfil(ctx) {
                 </div>
                 <div class="card" role="group" aria-labelledby="tituloMag">
                     <h2 class="grande" id="tituloMag">Você no MAG</h2>
-                    ${lista('celula', 'GCEM', CELULA_OPCOES)}
+                    ${gcem}
                     ${lista('tempo_cg', 'Tempo de Comunidade da Graça', TEMPOS_CG)}
                     <div class="e-campo" role="group" aria-label="Áreas em que você serve">
                         <span>Áreas em que você serve</span>
@@ -158,7 +167,7 @@ export function telaPerfil(ctx) {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>`}
             <label class="p-autoriza">
                 <input type="checkbox" name="autoriza_lideranca" required ${p.autoriza_lideranca ? 'checked' : ''}>
                 <span>Li e aceito que a liderança do MAG veja este cadastro e o meu progresso nos estudos. As respostas
@@ -180,7 +189,7 @@ export function telaPerfil(ctx) {
     const ok = app.querySelector('#okPerfil');
     mascarar(form.whatsapp, mascaraTelefone);
     mascarar(form.nascimento, mascaraData);
-    mascarar(form.instagram, mascaraInstagram);
+    if (form.instagram) mascarar(form.instagram, mascaraInstagram);
     const avisoMenor = () => {
         const anos = idade(dataParaIso(form.nascimento.value));
         const trecho = app.querySelector('#avisoMenor');

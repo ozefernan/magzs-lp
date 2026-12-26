@@ -52,12 +52,13 @@ const ABAS = [
     ['#/acessos', 'Acessos', 'acessos', 'acessos'],
 ];
 
+/** Quem acompanha um GCEM só vê as pessoas dele no painel: a lista de integrantes repetiria os mesmos nomes */
 export const abasLiberadas = (acesso) =>
-    ABAS.filter(([, , funcionalidade, id]) => pode(acesso, funcionalidade) && (PARTILHA_LIGADA || id !== 'revisar'));
+    ABAS.filter(([, , funcionalidade, id]) => pode(acesso, funcionalidade) && (PARTILHA_LIGADA || id !== 'revisar') && !(id === 'integrantes' && acesso.gcem));
 
 // tela de entrada da liderança: o que se faz em cada parte
 export const OPCOES = {
-    gcem: ['Abrir o painel', 'Quem precisa de um oi, a presença nos encontros e os aniversários do GCEM.', '<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M9 11l2 2 4-4"/>'],
+    gcem: ['Abrir o painel', 'Quem precisa de um oi, a presença, os aniversários e os dados de cada pessoa do GCEM.', '<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M9 11l2 2 4-4"/>'],
     integrantes: ['Ver integrantes', 'Cadastros, progresso nos estudos e aniversários da galera.', '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-1.500-5-4-5.700"/>'],
     feedbacks: ['Ler feedbacks', 'O que a galera achou do MAG Hub e o que quer ver mais.', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12z"/>'],
     fotos: ['Enviar fotos', 'Crie eventos e publique fotos na galeria do site.', '<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/>'],
@@ -91,7 +92,7 @@ export function telaLideranca({ app, estado }) {
 /**
  * Caminho entre as telas da liderança, só com o que a pessoa pode ver (com uma só, a barra do Hub já leva direto a ela).
  * No computador são abas; no celular, um botão que volta para a lista de telas. Quem só tem a permissão
- * "integrantes" entra direto no GCEM, sem passar pela lista: para essa pessoa, as duas abas ficam também no celular.
+ * "integrantes", de todos os GCEMs, entra direto no GCEM, sem passar pela lista: para essa pessoa, as duas abas ficam também no celular.
  */
 export function abasAdmin(atual, acesso) {
     const liberadas = abasLiberadas(acesso);
@@ -105,7 +106,8 @@ export function abasAdmin(atual, acesso) {
         </nav>`;
 }
 
-function linhaPessoa(p, esc, contasLivres) {
+/** Contato, cadastro e progresso de uma pessoa */
+export function fichaPessoa(p, esc) {
     const anos = idade(p.nascimento);
     const zap = (p.whatsapp || '').replace(/\D/g, '');
     const nasc = p.nascimento?.split('-').reverse().join('/');
@@ -130,16 +132,22 @@ function linhaPessoa(p, esc, contasLivres) {
             </div>`;
     });
     return `
+                <dl>${dados.map(([rotulo, valor]) => `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>`).join('')}</dl>
+                ${p.conta === 'completa' ? `<div class="a-estudos">${progresso.join('')}</div>` : `<p>${p.conta === 'criada'
+        ? 'Já criou a conta. Os outros dados aparecem quando completar o cadastro e aceitar compartilhar com a liderança.'
+        : 'Ainda não tem conta no MAG Hub. Os outros dados aparecem quando a pessoa se cadastrar.'}</p>`}`;
+}
+
+function linhaPessoa(p, esc, contasLivres) {
+    const anos = idade(p.nascimento);
+    return `
         <details class="e-mes a-pessoa" ${p.pre ? `data-pre="${esc(p.pre.id)}"` : ''}>
             <summary>
                 <span class="a-nome">${esc(p.nome)}<small>${[anos !== null && `${anos} anos`, esc(p.celula)].filter(Boolean).join(' · ')}</small></span>
                 <span class="e-mes-conta">${p.conta === 'nao' ? 'Sem conta' : `<b class="v-selo">Com conta</b>${p.conta === 'criada' ? 'Falta o cadastro' : quando(p.ultimo)}`}${p.parecidas?.length ? '<b class="v-selo borda">Confirmar conta</b>' : ''}</span>
             </summary>
             <div class="a-corpo">
-                <dl>${dados.map(([rotulo, valor]) => `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>`).join('')}</dl>
-                ${p.conta === 'completa' ? `<div class="a-estudos">${progresso.join('')}</div>` : `<p>${p.conta === 'criada'
-        ? 'Já criou a conta. Os outros dados aparecem quando completar o cadastro e aceitar compartilhar com a liderança.'
-        : 'Ainda não tem conta no MAG Hub. Os outros dados aparecem quando a pessoa se cadastrar.'}</p>`}
+                ${fichaPessoa(p, esc)}
                 ${contasLivres ? blocoVinculo(p, contasLivres, esc) : ''}
             </div>
         </details>`;
@@ -182,7 +190,7 @@ export async function telaAdmin(ctx) {
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
             ${tituloComAjuda('Integrantes', 'lideranca', 'integrantes')}
-            <p class="lead">${estado.acesso.gcem ? `Você acompanha o GCEM ${esc(estado.acesso.gcem)}. ` : ''}<span class="a-detalhe">Quem ainda não tem conta aparece com os dados da inscrição do
+            <p class="lead"><span class="a-detalhe">Quem ainda não tem conta aparece com os dados da inscrição do
             acampamento. O resto aparece quando a pessoa salva o cadastro e aceita compartilhar com a liderança.</span> Use estes dados
             apenas para cuidar da galera e não compartilhe fora da liderança.</p>
         </section>

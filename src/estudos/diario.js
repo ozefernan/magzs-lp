@@ -4,7 +4,7 @@ import { avisar, avisarErro, blocoFalha, ligarFalha } from './avisos.js';
 import { confirmarNoBotao } from './confirmar.js';
 import { buscarEstudo } from './conteudo/index.js';
 import {
-    camposDe, estaVazia, livroDe, livrosDe, MODOS, NOMES_DOS_LIVROS, outrosAnos, perguntaDe, resumoDe,
+    camposDe, estaVazia, leituraDeHoje, livroDe, livrosDe, NOMES_DOS_LIVROS, outrosAnos, perguntaDe, resumoDe,
 } from './diario-dados.js';
 import { ErroClaro } from './erros.js';
 import { porExtenso } from './livros.js';
@@ -56,20 +56,24 @@ document.addEventListener('visibilitychange', () => document.hidden && dispararS
 
 export const buscarDiario = ({ api, estado }) => buscarComMemoria('diario', () => terminarDeSalvar().then(() => api.carregarDiario(estado.usuario.id)));
 
+const NOVA_PAGINA = '#/diario/novo';
+
 // ---------- Cartão da tela Devocional ----------
 
 /** entradas null: não deu para carregar */
-export function cartaoDiario(entradas, esc) {
+export function cartaoDiario(entradas, ctx) {
+    const { esc, leituras } = ctx;
     const [ultima] = entradas ?? [];
+    const hoje = leituraDeHoje(ctx);
     return `
         <section class="card dr-cartao" aria-labelledby="tituloDiario">
             <h2 class="rot" id="tituloDiario">Meu diário · só você lê</h2>
             <p class="dr-pergunta">O que Deus falou com você hoje?</p>
-            <p>${ultima
+            <p>${hoje ? `Leitura de hoje: ${leituras(hoje)}.` : ultima
                 ? `Última vez: ${porExtensoDia(ultima.dia)}${ultima.passagem ? `, ${esc(ultima.passagem)}` : ''}.`
-                : 'Escreva do seu jeito ou com perguntas que ajudam.'}</p>
+                : 'Escreva do seu jeito, em poucas linhas.'}</p>
             <div class="acoes">
-                <a class="btn" href="#/diario/novo">Escrever</a>
+                <a class="btn" href="${hoje?.href ?? NOVA_PAGINA}">Escrever</a>
                 <a class="btn borda" href="#/diario">Abrir meu diário</a>
             </div>
         </section>`;
@@ -121,13 +125,17 @@ export async function telaDiario(ctx) {
     const entradas = diario.value;
     const livros = livrosDe(entradas);
     const lembrancas = outrosAnos(entradas);
+    const hoje = leituraDeHoje(ctx);
 
     app.innerHTML = `
         ${topo}
         <section class="e-topo-pagina col">
             <span class="tag">Só você lê</span>
             <h1 class="titulo">Meu <span class="o">diário</span></h1>
-            <div class="acoes"><a class="btn" href="#/diario/novo">Escrever</a></div>
+            <div class="acoes">
+                <a class="btn" href="${hoje?.href ?? NOVA_PAGINA}">${hoje ? 'Escrever sobre hoje' : 'Escrever'}</a>
+                ${hoje ? `<a class="btn borda" href="${NOVA_PAGINA}">Outro assunto</a>` : ''}
+            </div>
         </section>
         ${entradas.length || minhas.length ? `
         <div class="dr-corpo">
@@ -179,7 +187,7 @@ async function abrirEntrada({ api, estado }, [parte, slug, dia]) {
         if (!leitura) return null;
         const origem = `${slug}:${leitura.dia}`;
         const entrada = await api.carregarEntrada(eu, 'origem', origem);
-        return entrada ? { entrada } : { nova: true, entrada: novaEntrada({ origem, modo: 'guiado', passagem: leitura.leituras.map(porExtenso).join(' · ').slice(0, 120) }) };
+        return entrada ? { entrada } : { nova: true, entrada: novaEntrada({ origem, passagem: leitura.leituras.map(porExtenso).join(' · ').slice(0, 120) }) };
     }
     if (parte === 'mag') {
         const origem = `mag:${slug}`;
@@ -246,18 +254,12 @@ function desenharEntrada(ctx, entrada, nova) {
             <h1 class="titulo dr-titulo">${porExtensoDia(entrada.dia)}</h1>
         </section>
         <div class="dr-pagina">
-            <fieldset class="dr-modos">
-                <legend class="e-so-leitor">Como você quer escrever</legend>
-                <div class="p-chips">
-                    ${Object.entries(MODOS).map(([valor, { nome }]) => `<label class="p-chip"><input type="radio" name="modo" value="${valor}" ${valor === entrada.modo ? 'checked' : ''}><span>${nome}</span></label>`).join('')}
-                </div>
-                <p class="e-situacao" id="dicaModo"></p>
-            </fieldset>
             <label class="e-campo"><span>Passagem ou tema</span>
                 <input id="passagem" type="text" maxlength="120" list="livrosDaBiblia" autocomplete="off" placeholder="Ex.: Salmos 23" value="${esc(entrada.passagem)}">
             </label>
             <datalist id="livrosDaBiblia">${NOMES_DOS_LIVROS.map((nome) => `<option value="${nome} "></option>`).join('')}</datalist>
             <div class="dr-campos"></div>
+            <button class="e-link-hoje dr-mais" type="button" id="maisPerguntas"></button>
             <details class="dr-oracao" ${entrada.respostas.oracao ? 'open' : ''}>
                 <summary>Escrever uma oração</summary>
                 <textarea rows="3" maxlength="10000" data-chave="oracao" aria-label="Oração" placeholder="Senhor…">${esc(entrada.respostas.oracao ?? '')}</textarea>
@@ -275,9 +277,10 @@ function desenharEntrada(ctx, entrada, nova) {
     const campos = app.querySelector('.dr-campos');
     const acoes = app.querySelector('.dr-pe .acoes');
     const botaoApagar = app.querySelector('#apagar');
+    const botaoMais = app.querySelector('#maisPerguntas');
 
     const desenharCampos = () => {
-        app.querySelector('#dicaModo').textContent = MODOS[entrada.modo].dica;
+        botaoMais.textContent = entrada.modo === 'guiado' ? 'Quero só uma pergunta' : 'Quero mais perguntas';
         campos.innerHTML = camposDe(entrada).map((chave) => campo(entrada, chave, esc)).join('');
     };
     const mostrarAcoes = () => { acoes.hidden = !noBanco && estaVazia(entrada); };
@@ -318,11 +321,14 @@ function desenharEntrada(ctx, entrada, nova) {
 
     const pagina = app.querySelector('.dr-pagina');
     pagina.addEventListener('input', ({ target }) => {
-        if (target.name === 'modo') {
-            entrada.modo = target.value;
-            desenharCampos();
-        } else if (target.id === 'passagem') entrada.passagem = target.value;
+        if (target.id === 'passagem') entrada.passagem = target.value;
         else if (target.dataset.chave) entrada.respostas[target.dataset.chave] = target.value;
+        salvar();
+    });
+    // o que já foi escrito continua na tela nos dois modos
+    botaoMais.addEventListener('click', () => {
+        entrada.modo = entrada.modo === 'guiado' ? 'rapido' : 'guiado';
+        desenharCampos();
         salvar();
     });
     // saiu do campo: não espera

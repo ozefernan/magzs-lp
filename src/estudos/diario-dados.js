@@ -1,4 +1,5 @@
 // Regras do diário devocional que não dependem da tela.
+import { estudos, totalItens } from './conteudo/index.js';
 import { diaLocal } from './mural.js';
 
 // estas chaves e os modos ficam salvos no banco: não renomear
@@ -10,10 +11,12 @@ export const PERGUNTAS = {
     aplicacao: 'O que preciso praticar hoje?',
     livre: 'Escreva do seu jeito',
 };
+// a página começa com uma pergunta (rapido); "Quero mais perguntas" soma as do método LOMA (guiado).
+// "livre" ficou das primeiras versões: só as páginas já escritas assim usam
 export const MODOS = {
-    rapido: { nome: 'Rápido', dica: 'Uma pergunta só.', perguntas: ['hoje'] },
-    guiado: { nome: 'Guiado', dica: 'As quatro perguntas do método LOMA.', perguntas: ['leitura', 'observacao', 'meditacao', 'aplicacao'] },
-    livre: { nome: 'Em branco', dica: 'Sem perguntas.', perguntas: ['livre'] },
+    rapido: ['hoje'],
+    guiado: ['hoje', 'leitura', 'observacao', 'meditacao', 'aplicacao'],
+    livre: ['livre'],
 };
 export const MAX_TRECHO = 600;
 
@@ -24,7 +27,7 @@ export const perguntaDe = (entrada, chave) => (chave === 'hoje' && entrada.respo
 
 /** As perguntas do modo e as de outro modo que já têm resposta, para nada escrito sumir ao trocar */
 export const camposDe = (entrada) =>
-    Object.keys(PERGUNTAS).filter((chave) => MODOS[entrada.modo].perguntas.includes(chave) || tem(entrada, chave));
+    Object.keys(PERGUNTAS).filter((chave) => MODOS[entrada.modo].includes(chave) || tem(entrada, chave));
 
 export const respondidas = (entrada) => Object.keys(PERGUNTAS).filter((chave) => tem(entrada, chave));
 
@@ -35,6 +38,14 @@ export const resumoDe = (entrada) => (entrada.respostas[respondidas(entrada)[0]]
 
 /** Endereço para escrever sobre um dia do plano */
 export const linkDoDia = (slug, dia) => `#/diario/plano/${slug}/${dia}`;
+
+/** O dia do plano de leitura que cai hoje, ou null (antes de começar, depois de acabar ou sem plano) */
+export function leituraDeHoje({ diaDeHoje, dataDoDia }) {
+    const plano = estudos.find((e) => e.tipo === 'plano-leitura' && e.inicio && totalItens(e) > 0);
+    const dia = plano && diaDeHoje(plano);
+    // depois do último dia, diaDeHoje continua no último
+    return dia && diaLocal(dataDoDia(plano, dia)) === diaLocal() ? { ...plano.dias[dia - 1], href: linkDoDia(plano.slug, dia) } : null;
+}
 
 /** O que foi escrito neste mesmo dia em outros anos, do mais recente para o mais antigo: [{ anos, entrada }] */
 export function outrosAnos(entradas, agora = new Date()) {

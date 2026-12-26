@@ -47,7 +47,7 @@ export const carregarVisto = async (api, userId) => (await api.carregarAnotacoes
 /** visto null: não deu para saber, então nada aparece como novo */
 const ehNovo = (a, visto) => visto !== null && a.criado_em > visto;
 
-/** Tem aviso que a pessoa ainda não viu? Acende o ponto no Mural do menu */
+/** Tem aviso que a pessoa ainda não viu? Acende o ponto no Início do menu */
 export const temAvisoNovo = ({ avisos, muralVisto }) => noMural(avisos).some((a) => ehNovo(a, muralVisto));
 
 /** Abriu o mural: os avisos de agora contam como vistos e o ponto do menu some */
@@ -129,8 +129,9 @@ export function blocoMural([primeiro, ...outros], esc, visto = null) {
 
 /** Mural completo: "Vem aí", por data, e "Recados" */
 export async function telaMural(ctx) {
-    const { app, esc, api, estado, setCarregando } = ctx;
-    setCarregando();
+    const { app, esc, api, estado, setCarregando, voltar } = ctx;
+    const topo = voltar();
+    setCarregando(topo);
     let falha = '';
     try {
         estado.avisos = await buscarAvisos(api);
@@ -150,6 +151,7 @@ export async function telaMural(ctx) {
             <div class="mk-grade${comDestaque ? ' mk-agenda' : ''}">${lista.map((a, i) => cartaz(a, esc, { destaque: comDestaque && i === 0, novo: ehNovo(a, estado.muralVisto) })).join('')}</div>
         </section>` : '');
     app.innerHTML = `
+        ${topo}
         <section class="e-topo-pagina col">
             <span class="tag">Mural</span>
             <h1 class="titulo">O que está <span class="o">rolando</span></h1>

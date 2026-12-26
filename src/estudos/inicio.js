@@ -1,4 +1,4 @@
-// Início do MAG Hub: o mural, a leitura de hoje, o caderno e o próximo encontro.
+// Início do MAG Hub: a leitura de hoje, o mural, o caderno e o próximo encontro.
 // Cada bloco diz uma coisa só; a sequência e os números do plano ficam na página do plano.
 import { proximoMag } from '../encontro.js';
 import { tituloComAjuda } from './ajuda.js';
@@ -18,17 +18,17 @@ export function telaInicio(estudos, ctx) {
     const avisos = noMural(estado.avisos);
     const convite = estado.perfilCarregado ? convitePerfil(estado.perfil) : '';
     // no celular, o primeiro bloco começa atrás do menu e do "Olá"; o convite do cadastro ficaria por cima dele
-    const classes = [avisos.length ? '' : 'i-sem-mural', convite ? '' : 'i-desde-o-topo'].filter(Boolean).join(' ');
+    const classes = [avisos.length ? '' : 'i-sem-mural', convite || !plano ? '' : 'i-desde-o-topo'].filter(Boolean).join(' ');
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Início</span>
             ${tituloComAjuda(`Olá${primeiroNome ? `, <span class="o">${esc(primeiroNome)}</span>` : ''}`, 'hub')}
-            <p class="lead">${avisos.length ? 'Veja o que está rolando no MAG.' : saudacao(plano, ctx)}</p>
+            <p class="lead">${saudacao(plano, ctx)}</p>
         </section>
         ${convite}
         <div class="i-grade ${classes}">
-            ${blocoMural(avisos, esc, estado.muralVisto)}
             ${plano ? leitura(plano, ctx) : ''}
+            ${blocoMural(avisos, esc, estado.muralVisto)}
             ${caderno ? cartaoCaderno(caderno, ctx) : ''}
             ${cartaoMag()}
             ${plano?.versiculo ? `
@@ -38,13 +38,13 @@ export function telaInicio(estudos, ctx) {
             </blockquote>` : ''}
         </div>`;
     app.querySelectorAll('[data-marcar]').forEach((el) =>
-        el.addEventListener('click', () => marcar(plano, el.dataset.marcar, () => telaInicio(estudos, ctx), ctx))
+        el.addEventListener('click', () => marcarLeitura(plano, el.dataset.marcar, () => telaInicio(estudos, ctx), ctx))
     );
     mostrarFotos(app, avisos, api);
 }
 
-/** Marca o dia e oferece desfazer: aqui a leitura marcada dá lugar à próxima e some da tela */
-async function marcar(plano, dia, render, { app, alternar, leituras }) {
+/** Marca o dia e oferece desfazer: a leitura marcada dá lugar à próxima e some do topo da tela */
+export async function marcarLeitura(plano, dia, render, { app, alternar, leituras }) {
     const tela = location.hash;
     if (!(await alternar(plano, dia, true, render)) || location.hash !== tela) return;
     const texto = document.createElement('p');
@@ -79,7 +79,7 @@ function saudacao(plano, ctx) {
 }
 
 function leitura(plano, ctx) {
-    const { esc, diaDeHoje, proximoPendente, leituras, concluidos } = ctx;
+    const { esc, diaDeHoje, proximoPendente, leituras, lerPassagem, escreverSobre, concluidos } = ctx;
     const total = totalItens(plano);
     const hoje = diaDeHoje(plano);
     const leuHoje = concluidos(plano.slug).has(String(hoje));
@@ -100,8 +100,12 @@ function leitura(plano, ctx) {
                 <h2 class="grande">${destaque ? leituras(destaque) : 'Parabéns!'}</h2>
                 <p>${situacao}</p>
                 <div class="acoes">
-                    ${destaque ? `<button class="btn branco pequeno" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>` : ''}
-                    <a class="btn borda pequeno" href="#/${esc(plano.slug)}">Ver o plano</a>
+                    ${destaque ? `${lerPassagem(destaque)}
+                    <button class="btn branco" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>` : ''}
+                </div>
+                <div class="i-links">
+                    ${destaque ? escreverSobre(plano, destaque.dia) : ''}
+                    <a class="e-escrever" href="#/${esc(plano.slug)}">Ver o plano →</a>
                 </div>
             </section>`;
 }

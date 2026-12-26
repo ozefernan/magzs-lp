@@ -1,21 +1,16 @@
-// Tutoriais em janela: as partes do Hub no primeiro acesso, a tela Devocional e, para quem lidera, o que dá para
-// fazer em cada tela da liderança. Cada um aparece sozinho uma vez por conta; dá para rever no “?” ao lado do título (ajuda.js).
+// Tutoriais em janela, no “?” ao lado do título (ajuda.js): o Hub, a tela Devocional e, para quem lidera, cada tela
+// da liderança. Só o do Hub aparece sozinho, uma vez por conta, no primeiro acesso.
 import { fecharJanela, ligarJanela } from '../janela.js';
 import { FUNCIONALIDADES, PAPEIS, pode } from './acesso.js';
 import { abasLiberadas, OPCOES } from './admin.js';
 import { PARTILHA_LIGADA } from './partilha-ligada.js';
-import { secaoDa, SECOES } from './navegacao.js';
+import { SECOES } from './navegacao.js';
 
-const PARTES = [
-    { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui você encontra os avisos do MAG, a leitura de hoje e o próximo encontro. Leu? Toque em “Marcar como lido”.' },
-    { id: 'mural', titulo: 'O que está rolando', texto: 'No mural ficam os eventos e os recados da liderança. O mais importante também aparece no Início.' },
-    { id: 'estudos', titulo: 'Tudo para estudar', texto: 'Os planos de leitura, como o 365 Dias com Jesus, com seus dias seguidos, e os cadernos do MAG. Suas respostas e anotações ficam salvas, e só você vê.' },
-    { id: 'devocionais', titulo: 'Seu tempo com Deus', texto: 'Escreva no seu diário, que só você lê, e coloque seu devocional no calendário.' },
-    { id: 'lideranca', titulo: 'Para quem lidera', texto: 'As telas que o seu perfil pode abrir, como a lista de integrantes, ficam reunidas aqui.' },
+/** Primeiro acesso: só o que a pessoa precisa para começar a ler e a escrever */
+export const passosDoHub = () => [
+    { id: 'inicio', titulo: 'Comece pelo Início', texto: 'Aqui ficam a leitura de hoje e os avisos do MAG. Leu? Toque em “Marcar como lido”.' },
+    { id: 'devocionais', titulo: 'Escreva o que aprendeu', texto: 'Em Devocional fica o seu diário, que só você lê. O plano inteiro e os cadernos estão em Estudos.' },
 ];
-
-/** Cada pessoa vê só as partes que aparecem na barra dela */
-export const passosDoHub = (acesso) => PARTES.filter(({ id }) => id !== 'lideranca' || abasLiberadas(acesso).length);
 
 const emLista = (nomes) => nomes.join(', ').replace(/, ([^,]*)$/, ' e $1');
 
@@ -55,13 +50,14 @@ const TELAS = {
             'Depois de cada encontro, marque quem veio. Dá para corrigir quando precisar.',
             'Quem falta em dois encontros seguidos ou vem pela primeira vez aparece em “Quem precisa de um oi”.',
             'Já conversou? Toque em “Já falei” e a pessoa sai da lista. Os outros líderes do GCEM também veem.',
-            ...(gcem ? [] : ['Troque de GCEM no campo do alto da tela.']),
+            'Toque em um nome da lista para ver o contato e o progresso nos estudos. As anotações da pessoa não aparecem.',
+            ...(gcem ? ['Use os dados só para cuidar da galera, sem compartilhar fora da liderança.'] : ['Troque de GCEM no campo do alto da tela.']),
         ],
     }),
-    integrantes: ({ papel, gcem }) => ({
+    integrantes: ({ papel }) => ({
         titulo: 'Integrantes',
         itens: [
-            `Toque em um nome ${gcem ? `do GCEM ${gcem} ` : ''}para ver o contato e o progresso nos estudos. As anotações da pessoa não aparecem.`,
+            'Toque em um nome para ver o contato e o progresso nos estudos. As anotações da pessoa não aparecem.',
             'Ordene por “Mais tempo sem atividade” para saber com quem conversar.',
             'Veja os próximos aniversários e leve todos para o seu calendário.',
             papel === 'master'
@@ -87,7 +83,8 @@ const TELAS = {
     avisos: () => ({
         titulo: 'Avisos',
         itens: [
-            'Escolha o modelo e o fundo, escreva o aviso e veja ao lado como ele vai aparecer.',
+            'Escreva o título e a mensagem e veja na prévia como o aviso vai aparecer.',
+            'Modelo, fundo, foto, link e prazo ficam em “Mais opções”.',
             'O aviso sai do mural sozinho depois do último dia que você escolher.',
             'Só um aviso fica em destaque no Início. Marcar outro troca o destaque.',
             'Toque em um aviso da lista para editar ou apagar.',
@@ -126,8 +123,9 @@ const MINIATURAS = {
         <strong>O que Deus falou com você hoje?</strong>
         <span class="n-mini-acoes"><span class="n-mini-btn">Escrever</span><span class="n-mini-btn borda">Abrir meu diário</span></span>`,
     perguntas: `
-        <span class="n-mini-modos"><span class="ativo">Rápido</span><span>Guiado</span><span>Em branco</span></span>
-        <span class="n-mini-campo">O que Deus falou com você hoje?</span>`,
+        <strong>O que Deus falou comigo hoje?</strong>
+        <span class="n-mini-campo">Escreva aqui…</span>
+        <span class="mais">Quero mais perguntas</span>`,
     trecho: `
         <span class="n-mini-campo">Deus me chamou para confiar.</span>
         <span class="n-mini-btn">Compartilhar um trecho</span>`,
@@ -140,11 +138,11 @@ const MINIATURAS = {
 export const passosDoDevocional = () => [
     {
         id: 'diario', titulo: 'Um diário só seu', texto: 'Escreva o que Deus falou com você. Ninguém mais lê, nem a liderança.',
-        itens: ['Nesta tela, no card “Meu diário”, toque em “Escrever”.', 'No 365, cada dia tem “Escrever sobre esta leitura”.', 'Salva sozinho. Para reler, toque em “Abrir meu diário”.'],
+        itens: ['No card “Meu diário”, toque em “Escrever”: a página já vem com a leitura do dia.', 'No 365, cada dia tem “Escrever sobre esta leitura”.', 'Salva sozinho. Para reler, toque em “Abrir meu diário”.'],
     },
     {
-        id: 'perguntas', titulo: 'Não sabe como começar?', texto: 'Escolha um jeito de escrever. Dá para trocar no meio, sem perder nada.',
-        itens: ['Rápido: uma pergunta só.', 'Guiado: quatro perguntas, do texto até a prática.', 'Em branco: escreva do seu jeito.'],
+        id: 'perguntas', titulo: 'Uma pergunta só', texto: 'Responda em poucas linhas o que Deus falou com você.',
+        itens: ['Quer ir mais fundo? Toque em “Quero mais perguntas”.', 'O que você já escreveu continua lá.'],
     },
     ...(PARTILHA_LIGADA ? passosDaPartilha : []),
 ];
@@ -164,27 +162,21 @@ const TUTORIAIS = {
     hub: {
         rotulo: 'Conheça o MAG Hub',
         passos: passosDoHub,
-        campo: () => 'hub',
-        chave: ({ usuario }) => `mag-apresentacao:${usuario.id}`,
     },
     devocional: {
         rotulo: 'Como funciona',
         passos: passosDoDevocional,
-        campo: () => 'devocional',
-        chave: ({ usuario }) => `mag-tutorial-devocional:${usuario.id}`,
     },
     lideranca: {
         rotulo: 'Tutorial da liderança',
         passos: passosDaLideranca,
-        // quem muda de perfil passa a ver outras telas: o tutorial aparece de novo
-        campo: ({ acesso }) => `lideranca:${acesso.papel}`,
-        chave: ({ usuario, acesso }) => `mag-tutorial-lideranca:${usuario.id}:${acesso.papel}`,
     },
 };
 
-// O que a pessoa já viu fica na conta, junto das anotações dela (não mudar o nome nem os campos).
+// Quem já viu o do Hub fica na conta, junto das anotações da pessoa (não mudar o nome nem o campo).
 // O aparelho guarda uma cópia para não consultar toda vez: '2' já está na conta, '1' ainda não.
 const NA_CONTA = 'tutoriais';
+const CAMPO = 'hub';
 const lerAparelho = (chave) => {
     try {
         return localStorage.getItem(chave);
@@ -226,9 +218,9 @@ export function iniciarApresentacao(api) {
 
     function desenhar() {
         const passo = passos[atual];
-        // no tutorial da liderança, a barra são as telas liberadas
+        // a barra é a do Hub ou, no tutorial da liderança, as telas liberadas
         const miniatura = tutorial === TUTORIAIS.devocional && MINIATURAS[passo.id];
-        const partes = miniatura ? [] : passos.filter(({ id }) => tutorial !== TUTORIAIS.lideranca || id !== 'lideranca');
+        const partes = miniatura ? [] : (tutorial === TUTORIAIS.hub ? Object.keys(SECOES).map((id) => ({ id })) : passos).filter(({ id }) => id !== 'lideranca');
         arte.classList.toggle('n-sozinho', partes.length <= 1);
         arte.innerHTML = `
             ${miniatura ? `<span class="n-icone n-mini">${miniatura}</span>` : `<span class="n-icone">${icone(passo.id, 76)}</span>`}
@@ -323,10 +315,10 @@ export function iniciarApresentacao(api) {
         janela.showModal();
     }
 
-    async function guardarNaConta(campo, chave) {
+    async function guardarNaConta(chave) {
         guardarNoAparelho(chave, '1');
         try {
-            await api.salvarAnotacao(NA_CONTA, campo, new Date().toISOString());
+            await api.salvarAnotacao(NA_CONTA, CAMPO, new Date().toISOString());
             guardarNoAparelho(chave, '2');
         } catch (erro) {
             console.error(erro); // tenta de novo na próxima visita
@@ -336,36 +328,32 @@ export function iniciarApresentacao(api) {
     return {
         abrir,
         /**
-         * Primeira vez da conta no Início, na tela Devocional ou em qualquer tela da liderança: abre o tutorial dela.
+         * Primeira vez da conta no Início: abre o tutorial do Hub.
          * tela(): endereço da tela atual; pronta: promessa de que a troca de tela terminou.
          */
         async mostrarSeNova(tela, estado, pronta) {
             const { usuario } = estado;
-            const slug = tela();
-            // o do Devocional só na entrada: em cima de uma página do diário ele atrapalharia
-            const qual = slug === 'devocionais' ? 'devocional' : { inicio: 'hub', lideranca: 'lideranca' }[secaoDa(slug)];
-            if (!qual) return;
-            const chave = TUTORIAIS[qual].chave(estado);
-            const campo = TUTORIAIS[qual].campo(estado);
+            if (tela()) return;
+            const chave = `mag-apresentacao:${usuario.id}`;
             const noAparelho = lerAparelho(chave);
             if (noAparelho === '2' || cuidando.has(chave)) return;
             cuidando.add(chave);
-            if (noAparelho) return guardarNaConta(campo, chave);
+            if (noAparelho) return guardarNaConta(chave);
             let vistos;
             try {
                 [vistos] = await Promise.all([api.carregarAnotacoes(usuario.id, NA_CONTA), pronta]);
             } catch (erro) {
                 console.error(erro);
             }
-            if (vistos?.[campo]) return guardarNoAparelho(chave, '2');
+            if (vistos?.[CAMPO]) return guardarNoAparelho(chave, '2');
             // sem resposta não dá para saber se é a primeira vez; ou a pessoa já foi para outra tela
-            if (!vistos || estado.usuario !== usuario || tela() !== slug || document.querySelector('dialog[open]')) {
+            if (!vistos || estado.usuario !== usuario || tela() || document.querySelector('dialog[open]')) {
                 cuidando.delete(chave);
                 return;
             }
-            abrir(qual, estado);
+            abrir('hub', estado);
             // guarda ao abrir: fechar a página no meio também conta como visto
-            guardarNaConta(campo, chave);
+            guardarNaConta(chave);
         },
     };
 }
