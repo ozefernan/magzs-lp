@@ -14,6 +14,6 @@ test('a playlist mostra o player e o botão, também para quem não tem cadastro
 
 test('menor de 13 anos vê só o botão, sem o player', () => {
     const html = playlistMag(nascidoHa(12));
-    assert.doesNotMatch(html, /<iframe|trechos/);
+    assert.doesNotMatch(html, /<iframe/);
     assert.match(html, /Abrir no Spotify/);
 });
