@@ -306,6 +306,8 @@ main { counter-reset: secao; }
 @media (max-width: 560px) { .hub-itens { grid-template-columns: 1fr; gap: 12px; } .hub-itens .card { grid-row: auto; grid-template-rows: none; } }
 
 /* servir: índice numerado */
+/* a frase ocupa a largura da lista logo abaixo */
+#servir .lead { max-width: none; text-wrap: pretty; }
 .indice { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--linha); }
 .indice a { position: relative; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 1.3fr) 2rem; align-items: center; gap: 16px; padding: 22px 8px; border-bottom: 1px solid var(--linha); text-decoration: none; color: #fff; overflow: hidden; isolation: isolate; }
 .indice a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, color-mix(in srgb, var(--luz-1) 35%, transparent), color-mix(in srgb, var(--luz-2) 20%, transparent)); transform: scaleY(0); transform-origin: bottom; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
