@@ -958,18 +958,24 @@ h1[tabindex="-1"]:focus { outline: none; }
 }
 
 /* ---------- Devocional ---------- */
-.dv-agenda { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
-.dv-agenda .e-capa { height: auto; min-height: 220px; margin: 0; padding: 0 28px; border-radius: 0; color: #fff; }
+/* agenda e playlist: lado a lado no computador, uma embaixo da outra no celular */
+.dv-par { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.dv-agenda { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+.dv-agenda .e-capa { flex-direction: column; justify-content: center; gap: 12px; height: auto; margin: 0; padding: 16px; border-radius: 0; color: #fff; text-align: center; }
 .dv-agenda .e-capa svg { flex: none; }
-.dv-agenda-txt { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 28px; }
-/* playlist do Spotify: uma faixa fina, com o player de uma linha (80px é o menor que ele aceita) */
-.pl { display: flex; flex-direction: row; align-items: center; gap: 20px; margin-top: 16px; padding: 14px 20px; }
-.pl-txt { flex: 1 1 0; min-width: 0; }
-.pl-txt .rot { margin: 0 0 4px; }
-.pl-txt p { font-size: 15px; line-height: 1.4; }
-.pl-player { flex: 1.6 1 0; min-width: 0; width: 100%; height: 80px; border: 0; border-radius: 12px; }
-.pl .btn { flex: none; }
-@media (max-width: 760px) { .pl { flex-wrap: wrap; gap: 12px; padding: 16px; } .pl-txt { flex-basis: 100%; } .pl-player { flex: 1 1 100%; } .pl .btn { width: 100%; } }
+.dv-agenda-txt { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 22px 24px; }
+.dv-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dv-cabeca .rot { margin: 0; }
+.dv-cabeca .mais { margin: 0; white-space: nowrap; }
+.dv-minha, .pl { display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; }
+.dv-minha p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.dv-minha b { font-family: var(--display); font-stretch: var(--largura); font-size: 40px; line-height: 1; color: #fff; }
+.dv-minha ul { display: flex; flex-wrap: wrap; gap: 8px; margin: auto 0 0; padding: 0; list-style: none; }
+.dv-minha li { max-width: 100%; padding: 5px 12px; border: 1px solid var(--linha); border-radius: 999px; font-size: 14px; overflow-wrap: anywhere; }
+.pl p { font-size: 15px; line-height: 1.4; }
+.pl a.mais { text-decoration: none; }
+/* 80px é o menor tamanho que o player do Spotify aceita */
+.pl-player { display: block; width: 100%; height: 80px; margin-top: auto; border: 0; border-radius: 12px; }
 .dv-embreve { margin-top: 40px; }
 .dv-embreve ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 18px 0 0; padding: 0; list-style: none; }
 .dv-embreve .card { gap: 8px; padding: 20px; }
@@ -978,12 +984,17 @@ h1[tabindex="-1"]:focus { outline: none; }
 .dv-embreve p { font-size: 15px; line-height: 1.4; }
 @media (max-width: 960px) { .dv-embreve ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
 @media (max-width: 700px) {
-  .dv-agenda { display: flex; flex-direction: column; }
-  .dv-agenda .e-capa { width: 100%; min-height: 130px; }
-  .dv-agenda-txt { padding: 22px; }
   .dv-embreve { margin-top: 30px; }
   .dv-embreve .card { padding: 16px; }
 }
+@media (max-width: 860px) {
+  .dv-par { grid-template-columns: minmax(0, 1fr); }
+  .dv-minha, .pl { gap: 8px; padding: 16px 20px; }
+  .dv-minha b { font-size: 26px; }
+  .dv-minha ul { display: none; }
+  .pl-player { margin-top: 4px; }
+}
+@media (max-width: 480px) { .dv-agenda { grid-template-columns: 104px minmax(0, 1fr); } .dv-agenda .e-capa svg { width: 44px; height: 44px; } .dv-agenda .e-capa-txt { font-size: 12px; } .dv-agenda-txt { padding: 18px 20px; } .dv-agenda .grande { font-size: 20px; } }
 @media (max-width: 380px) { .dv-embreve .grande { font-size: 16px; } }
 /* "?" ao lado do título */
 .e-titulo-ajuda { display: flex; align-items: center; gap: 20px; }

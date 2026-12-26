@@ -5,6 +5,8 @@ import {
 } from './devocional-evento.js';
 import { apontarCalendario, botoesCalendario, ehApple } from './calendario.js';
 import { linkGoogle } from './lembrete-evento.js';
+import { buscarComMemoria } from './memoria.js';
+import { SECOES } from './navegacao.js';
 
 const SLUG = 'devocional';
 const CAMPO = 'agenda';
@@ -20,11 +22,12 @@ const duracao = (min) => {
     return [h && `${h}h`, (min % 60 || !h) && `${min % 60} min`].filter(Boolean).join(' ');
 };
 
-function quando(dias) {
+/** nome: 0 = abreviado ("seg"), 1 = por extenso ("segunda") */
+function quando(dias, nome = 1) {
     if (dias.length === 7) return 'todos os dias';
     if (dias.join() === '1,2,3,4,5') return 'de segunda a sexta';
     if (dias.join() === '0,6') return 'aos sábados e domingos';
-    return new Intl.ListFormat('pt-BR').format(dias.map((d) => DIAS[d][1]));
+    return new Intl.ListFormat('pt-BR').format(dias.map((d) => DIAS[d][nome].toLowerCase()));
 }
 
 const guardada = (notas) => {
@@ -34,6 +37,44 @@ const guardada = (notas) => {
         return null; // ainda não montou
     }
 };
+
+/** Agenda salva, só para mostrar: a tela de montar sempre busca a dela, para não salvar por cima com dado velho */
+export async function buscarAgenda({ estado, api }) {
+    return guardada(estado.anotacoes[SLUG] ?? (await buscarComMemoria('agenda', () => api.carregarAnotacoes(estado.usuario.id, SLUG))));
+}
+
+const CORACAO =
+    `<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${SECOES.devocionais.icone}</svg>`;
+
+const MOMENTOS_NO_CARD = 4;
+
+/** Convite para quem ainda não montou a agenda; depois, o resumo dela (no celular, sem os momentos) */
+export function cartaoAgenda(agenda, esc) {
+    if (agenda) {
+        const { hora, dias, momentos } = agenda;
+        const pronta = !problemaDaAgenda(agenda);
+        const sobram = momentos.length - MOMENTOS_NO_CARD;
+        return `
+        <a class="card e-estudo dv-minha" href="#/devocional">
+            <span class="dv-cabeca"><h2 class="rot">Minha agenda</h2><span class="mais">Editar →</span></span>
+            <p>${pronta ? `<b>${hora}</b> <span>${quando(dias, 0)} · ${duracao(totalMinutos(agenda))}</span>` : 'Falta pouco para terminar de montar.'}</p>
+            ${pronta ? `<ul aria-label="Momentos">${momentos.slice(0, MOMENTOS_NO_CARD).map((m) => `<li>${esc(m.nome.trim())}</li>`).join('')}${sobram > 0 ? `<li>+${sobram}</li>` : ''}</ul>` : ''}
+        </a>`;
+    }
+    return `
+        <a class="card destaque e-estudo dv-agenda" href="#/devocional">
+            <span class="e-capa e-capa-plano" aria-hidden="true">
+                ${CORACAO}
+                <span class="e-capa-txt">tempo com<br><b>Deus</b></span>
+            </span>
+            <span class="dv-agenda-txt">
+                <span class="rot">Agenda</span>
+                <h2 class="grande">Monte seu devocional</h2>
+                <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
+                <span class="mais">Montar agenda →</span>
+            </span>
+        </a>`;
+}
 
 export async function telaDevocional(ctx) {
     const { app, estado, api, voltar, setCarregando } = ctx;
@@ -67,7 +108,7 @@ let relogio = null;
 let fecharFalha = null;
 let fila = Promise.resolve(); // um salvamento por vez, para o mais novo ser sempre o último
 
-function salvar(ctx, agenda, avisar) {
+function salvar(ctx, agenda, avisar, espera = ESPERA_SALVAR) {
     const { estado, api, alertaErro } = ctx;
     const { usuario } = estado;
     const texto = JSON.stringify(agenda);
@@ -88,7 +129,7 @@ function salvar(ctx, agenda, avisar) {
                 fecharFalha = alertaErro(erro, { oque: 'Não foi possível salvar sua agenda.', repetir: () => salvar(ctx, agenda, avisar) });
             }
         });
-    }, ESPERA_SALVAR);
+    }, espera);
 }
 
 function desenhar(ctx, agenda) {
@@ -216,6 +257,11 @@ function desenhar(ctx, agenda) {
         agenda.dias = [...app.querySelectorAll('.d-dias input:checked')].map((el) => Number(el.value));
         mudou();
     });
+    // quem gostou da agenda sugerida vai direto ao calendário: ela também passa a ser a da pessoa
+    app.querySelectorAll('[data-calendario]').forEach((link) => link.addEventListener('click', () => {
+        const salva = ctx.estado.anotacoes[SLUG][CAMPO];
+        if (link.hasAttribute('href') && salva !== JSON.stringify(agenda)) salvar(ctx, agenda, avisar, 0);
+    }));
 
     desenharLista();
     atualizar();
