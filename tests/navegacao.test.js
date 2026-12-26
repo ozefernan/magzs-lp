@@ -18,6 +18,8 @@ test('navegação: Liderança só aparece para quem tem alguma permissão, e com
     assert.deepEqual(nomes(barra('', com('integrante'))), ['Início', 'Estudos', 'Devocional']);
     const lider = barra('fotos', com('lider', ['fotos']));
     assert.equal(lider[3].getAttribute('href'), '#/fotos');
+    // a permissão "integrantes" abre duas telas, e o líder cai direto no painel
+    assert.equal(barra('', com('lider', ['integrantes']))[3].getAttribute('href'), '#/gcem');
     assert.equal(barra('', com('master'))[3].getAttribute('href'), '#/lideranca');
     apagarNavegacao();
     assert.equal(document.querySelectorAll('a').length, 0);

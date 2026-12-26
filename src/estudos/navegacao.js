@@ -2,7 +2,7 @@
 // numa barra embaixo no celular. As duas <nav> estão no estudos/index.html.
 import { abasLiberadas } from './admin.js';
 
-const LIDERANCA = ['lideranca', 'admin', 'feedbacks', 'fotos', 'acessos'];
+const LIDERANCA = ['lideranca', 'gcem', 'admin', 'feedbacks', 'fotos', 'acessos'];
 
 export const SECOES = {
     inicio: { nome: 'Início', href: '#/', icone: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
@@ -30,9 +30,9 @@ const barras = () => document.querySelectorAll('.h-nav');
 
 export function atualizarNavegacao(slug, acesso) {
     const atual = secaoDa(slug);
-    // com uma permissão só, a barra abre direto a tela dela
+    // com uma permissão só, a barra abre direto a primeira tela dela
     const liberadas = abasLiberadas(acesso);
-    const lideranca = liberadas.length > 1 ? '#/lideranca' : liberadas[0]?.[0];
+    const lideranca = new Set(liberadas.map(([, , permissao]) => permissao)).size > 1 ? '#/lideranca' : liberadas[0]?.[0];
     const links = Object.entries(SECOES)
         .map(([id, s]) => [id, s, s.href ?? lideranca])
         .filter(([, , href]) => href)

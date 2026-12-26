@@ -12,20 +12,20 @@ test('tutorial do Hub: a parte da liderança só aparece para quem tem alguma te
 });
 
 test('tutorial da liderança: um passo para cada tela liberada ao perfil', () => {
-    assert.deepEqual(ids(passosDaLideranca(com('master'))), ['lideranca', 'integrantes', 'feedbacks', 'fotos', 'acessos']);
-    assert.deepEqual(ids(passosDaLideranca(com('admin'))), ['lideranca', 'integrantes', 'feedbacks', 'fotos']);
+    assert.deepEqual(ids(passosDaLideranca(com('master'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos', 'acessos']);
+    assert.deepEqual(ids(passosDaLideranca(com('admin'))), ['lideranca', 'gcem', 'integrantes', 'feedbacks', 'fotos']);
     assert.deepEqual(ids(passosDaLideranca(com('integrante', ['fotos']))), ['lideranca', 'fotos']);
 });
 
 test('tutorial da liderança: o líder lê o que está liberado e de qual GCEM', () => {
-    const [inicio, integrantes] = passosDaLideranca(com('lider', ['integrantes', 'fotos'], 'Teens'));
+    const [inicio, , integrantes] = passosDaLideranca(com('lider', ['integrantes', 'fotos'], 'Teens'));
     assert.equal(inicio.titulo, 'Você é Líder');
     assert.match(inicio.texto, /Integrantes do GCEM Teens e Fotos\.$/);
     assert.match(integrantes.itens[0], /GCEM Teens/);
 });
 
 test('tutorial da liderança: só o master lê sobre vincular contas', () => {
-    const texto = (papel) => passosDaLideranca(com(papel))[1].itens.join(' ');
+    const texto = (papel) => passosDaLideranca(com(papel))[2].itens.join(' ');
     assert.match(texto('master'), /Vincule/);
     assert.doesNotMatch(texto('admin'), /Vincule/);
 });
