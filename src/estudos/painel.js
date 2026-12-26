@@ -75,7 +75,7 @@ function listaContato(itens, { esc, tipo, principal, feito, mensagem }) {
         const zap = linkZap(pessoa, mensagem?.(pessoa));
         return `
             <li>
-                <span class="m-quem"><b>${esc(pessoa.nome)}</b><small>${motivo}${zap ? '' : ' · sem WhatsApp no cadastro'}</small></span>
+                <span class="m-quem"><b>${esc(pessoa.nome)}</b><small><span class="m-motivo">${motivo}</span>${zap ? '' : '<span class="m-ponto"> · </span>sem WhatsApp no cadastro'}</small></span>
                 <span class="m-bot">
                     ${zap ? `<a class="btn" href="${esc(zap)}" target="_blank" rel="noopener" aria-label="${principal}: ${esc(pessoa.nome)}, no WhatsApp">${principal}</a>` : ''}
                     <button class="btn borda" type="button" data-contato="${tipo}" data-pessoa="${esc(chaveDe(pessoa))}" aria-label="${feito}: ${esc(pessoa.nome)}">${VISTO}<span>${feito}</span></button>
@@ -85,10 +85,16 @@ function listaContato(itens, { esc, tipo, principal, feito, mensagem }) {
     const resto = itens.slice(MOSTRAR);
     return `
         <p class="m-dica" aria-hidden="true">Toque em ${VISTO} quando ${tipo === 'oi' ? 'já tiver falado com a pessoa' : 'já tiver convidado'}.</p>
-        <ul class="m-pessoas">${itens.slice(0, MOSTRAR).map(linha).join('')}</ul>
+        <ul class="m-pessoas ${tipo === 'convite' ? 'm-iguais' : ''}">${itens.slice(0, MOSTRAR).map(linha).join('')}</ul>
         ${resto.length ? `
-        <details class="m-resto"><summary>Ver mais ${resto.length}</summary><ul class="m-pessoas">${resto.map(linha).join('')}</ul></details>` : ''}`;
+        <details class="m-resto"><summary>Ver mais ${resto.length}</summary><ul class="m-pessoas ${tipo === 'convite' ? 'm-iguais' : ''}">${resto.map(linha).join('')}</ul></details>` : ''}`;
 }
+
+/** "Alice Moura" → "AM" */
+const iniciais = ({ nome }) => {
+    const partes = nome.trim().split(/\s+/);
+    return [partes[0], partes.length > 1 ? partes.at(-1) : ''].map((p) => [...p][0] ?? '').join('').toUpperCase();
+};
 
 const vazio = (titulo, texto) => `<div class="m-vazio"><b>${titulo}</b><p>${texto}</p></div>`;
 
@@ -150,7 +156,7 @@ function cardGalera(pessoas, encontros, esc) {
     return `
         <section class="card m-galera" aria-labelledby="tituloGalera">
             <div class="m-topo"><h2 class="grande" id="tituloGalera">Todo o GCEM</h2><span class="m-conta">${pessoas.length} ${pessoas.length === 1 ? 'pessoa' : 'pessoas'}</span></div>
-            <ul class="m-lista ${pessoas.length > CURTA ? 'curta' : ''}">${pessoas.map((p) => `<li><span class="m-quem"><b>${esc(p.nome)}</b></span>${situacao(p)}</li>`).join('')}</ul>
+            <ul class="m-lista ${pessoas.length > CURTA ? 'curta' : ''}">${pessoas.map((p) => `<li><span class="m-letras ${p.conta === 'nao' ? '' : 'tem'}" aria-hidden="true">${esc(iniciais(p))}</span><span class="m-quem"><b>${esc(p.nome)}</b></span>${situacao(p)}</li>`).join('')}</ul>
             ${pessoas.length > CURTA ? `<button class="m-todos" type="button" data-ver-todos>Ver todos (${pessoas.length})</button>` : ''}
             ${ultimos.length ? `
             <p class="m-legenda" aria-hidden="true"><span class="m-bolas"><i class="veio"></i> veio</span><span class="m-bolas"><i></i> faltou</span><span class="m-bolas"><i class="antes"></i> sem registro</span></p>` : ''}
@@ -292,7 +298,7 @@ export async function telaPainel(ctx, { semEspera = false } = {}) {
         </section>
         ${opcoes}
         ${pessoas.length ? `
-        <div class="m-tela">
+        <div class="m-tela m-painel">
         <div class="m-grade">
             ${emFerias ? cardConvite(outros.filter((p) => p.conta === 'nao' && !convidados.has(chaveDe(p))), esc) : cardOi(precisamDeOi(outros, encontros, painel.contatos), esc)}
             ${cardPresenca(encontros, pendentes)}
