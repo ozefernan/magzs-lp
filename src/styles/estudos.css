@@ -1168,10 +1168,12 @@ h1[tabindex="-1"]:focus { outline: none; }
 @media (min-width: 701px) { .m-letras, .m-todos, .m-dica, .m-bot button svg { display: none; } }
 /* no celular, o conteúdo fica solto na página, separado por linhas, e cada pessoa ocupa uma linha só */
 @media (max-width: 700px) {
+  /* a linha entre as partes é mais grossa que a de dentro das listas */
+  .estudos .e-app { --linha2: #36363e; --divisa: 2px solid #4b4b57; }
   .m-troca { max-width: none; }
   .m-troca > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .m-tela, .m-grade { gap: 0; }
-  .m-tela .card { gap: 10px; padding: 26px 0; border: 0; border-top: 1px solid var(--linha); border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .m-tela .card { gap: 10px; padding: 32px 0; border: 0; border-top: var(--divisa); border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .m-tela .grande, .m-janela .f-topo .grande { font-size: 21px; }
   /* encontro sem presença: é a primeira coisa a fazer, então vem no alto e destacado */
   .m-tela .m-falta { order: -1; margin-bottom: 8px; padding: 20px; border: 1px solid color-mix(in srgb, var(--luz-1) 70%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--luz-1) 14%, var(--bg)); }
@@ -1218,7 +1220,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 
   /* listas da liderança: a situação da pessoa vai para baixo do nome, sem espremer os dois */
   .m-tela .a-lista { gap: 0; }
-  .m-tela .a-lista .e-secao-titulo { margin: 30px 0 8px; font-size: 20px; }
+  .m-tela .a-lista .e-secao-titulo { margin: 32px 0 8px; padding-top: 28px; border-top: var(--divisa); font-size: 20px; }
+  .m-tela .a-lista .e-secao-titulo:first-child { margin-top: 0; }
   .m-tela .a-pessoa { border: 0; border-top: 1px solid var(--linha2); border-radius: 0; background: none; }
   .m-tela .a-pessoa summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; padding: 13px 0; }
   .m-tela .a-pessoa summary::after { grid-area: 1 / 2 / span 2; align-self: center; width: 24px; text-align: center; font-size: 22px; }
@@ -1238,11 +1241,11 @@ h1[tabindex="-1"]:focus { outline: none; }
   .m-tela .a-numeros small { font-family: var(--corpo); font-size: 13px; line-height: 1.25; letter-spacing: 0; color: var(--fraco); }
   .m-tela .a-numeros strong { font-size: 28px; line-height: 1; }
   .m-tela .n-lista.curta > li:nth-child(n + 4) { display: none; }
-  .a-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; padding: 24px 0 18px; border-top: 1px solid var(--linha); }
+  .a-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; padding: 24px 0 18px; border-top: var(--divisa); }
   .a-filtros > :is(:first-child, :last-child) { grid-column: 1 / -1; }
   .m-tela .v-aviso { margin-bottom: 14px; }
 
-  .m-tela .f-item { padding: 18px 0; border-color: var(--linha2); }
+  .m-tela .f-item { padding: 20px 0; border-top: 1px solid var(--linha2); }
 
   /* Fotos e Avisos: formulário solto na página */
   .m-tela .g-novo { gap: 16px; padding-bottom: 30px; }
@@ -1261,13 +1264,14 @@ h1[tabindex="-1"]:focus { outline: none; }
   .e-estudos { gap: 34px; }
   .e-estudos .card { padding: 0; gap: 8px; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .e-estudos .e-capa { height: 172px; margin: 0 0 8px; border-radius: 20px; }
+  .e-embreve { padding-top: 32px; border-top: var(--divisa); }
   .e-embreve .grade { gap: 0; margin-top: 12px; }
   .e-embreve .card { padding: 16px 0; gap: 6px; border: 0; border-top: 1px solid var(--linha2); border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
   /* Minha conta e cadastro */
   .p-colunas { gap: 30px; }
   .p-colunas > .card { gap: 18px; padding: 0; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .p-colunas > .card + .card { padding-top: 28px; border-top: 1px solid var(--linha); }
+  .p-colunas > .card + .card { padding-top: 28px; border-top: var(--divisa); }
   .p-colunas .grande { font-size: 21px; }
 }
 @media (max-width: 380px) { .m-tela .a-numeros small { font-size: 12px; } .m-tela .mu-meio { grid-column: 1 / -1; } }
@@ -1278,8 +1282,8 @@ h1[tabindex="-1"]:focus { outline: none; }
   .m-painel { margin-top: 4px; }
   .m-painel .card { gap: 14px; padding: 0; border: 0; }
   .m-painel .grande { font-size: 23px; }
-  /* o que fazer agora: faixa clara de ponta a ponta */
-  .m-painel .m-grade > .destaque { margin-inline: calc(50% - 50vw); padding: 26px 20px 18px; border-radius: 28px; background: #1f1f25; }
+  /* o que fazer agora: o único card, em um tom mais claro */
+  .m-painel .m-grade > .destaque { padding: 22px 18px 14px; border-radius: 24px; background: #1f1f25; }
   .m-painel .m-grade > .m-falta { order: -1; margin: 0; padding: 20px; border: 1px solid color-mix(in srgb, var(--luz-1) 70%, transparent); }
   .m-painel .m-dica { margin-top: -8px; }
   .m-iguais :is(.m-motivo, .m-ponto) { display: none; }
@@ -1320,22 +1324,22 @@ h1[tabindex="-1"]:focus { outline: none; }
   .e-tres .hora:first-child { padding-left: 0; border-left: 0; }
   .e-tres .hora small { font-family: var(--corpo); font-size: 14px; letter-spacing: 0; color: var(--fraco); }
   .e-tres .hora strong { font-size: 26px; }
-  .e-seq { margin-top: 12px; padding-top: 28px; border-top: 1px solid var(--linha); }
+  .e-seq { margin-top: 12px; padding-top: 32px; border-top: var(--divisa); }
 
-  /* a leitura do dia: faixa clara de ponta a ponta, o que a pessoa veio fazer */
-  .e-cal-dia, .e-colunas > .e-hoje, .pb-responder { margin-inline: calc(50% - 50vw); padding: 28px 20px; border: 0; border-radius: 28px; background: #1f1f25; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* a leitura do dia: o único card, em um tom mais claro */
+  .e-cal-dia, .e-colunas > .e-hoje, .pb-responder { padding: 22px 18px; border: 0; border-radius: 24px; background: #1f1f25; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .e-escrever { display: flex; align-items: center; min-height: 44px; }
 
   /* como funciona: uma linha por passo */
   .e-bloco .tiles { display: flex; flex-direction: column; gap: 0; }
   .e-bloco .tile { min-height: 0; translate: none; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 0; padding: 18px 0; border: 0; border-top: 1px solid var(--linha2); border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .e-bloco .tile > :last-child { grid-column: 2; }
-  .e-colunas.um { margin-top: 24px; }
+  :is(.e-cal, .e-bloco, .e-metodo, .pb-trechos, .dv-embreve, .pb-outros) { margin-top: 12px; padding-top: 32px; border-top: var(--divisa); }
 
   /* Devocional: o do MAG continua em destaque; diário, agenda e playlist ficam soltos */
   .dv-par { gap: 0; }
-  .dv-par > .card { margin-bottom: 30px; }
-  .dv-par > :is(.dr-cartao, .dv-minha, .pl) { padding-top: 26px; border-top: 1px solid var(--linha); }
+  .dv-par > .card { margin-bottom: 32px; }
+  .dv-par > :is(.dr-cartao, .dv-minha, .pl) { padding-top: 32px; border-top: var(--divisa); }
   .dv-par:not(.dv-com-devocional):first-of-type > .dr-cartao { padding-top: 0; border-top: 0; }
   .dr-cartao .btn { width: 100%; }
   .dv-cabeca .mais { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
@@ -1346,10 +1350,10 @@ h1[tabindex="-1"]:focus { outline: none; }
 
   /* agenda do devocional */
   .d-corpo { gap: 34px; }
-  .d-corpo > .d-quando { padding-top: 28px; border-top: 1px solid var(--linha); }
+  .d-corpo > .d-quando { padding-top: 28px; border-top: var(--divisa); }
   .d-min select { min-width: 7.2rem; }
 
-  .pb-dicas { padding-top: 26px; border-top: 1px solid var(--linha); }
+  .pb-dicas { padding-top: 26px; border-top: var(--divisa); }
   .dr-oracao summary { min-height: 44px; padding: 10px 0; }
 }
 @media (max-width: 380px) { .d-momento .d-min { grid-column: 1 / 3; } }
