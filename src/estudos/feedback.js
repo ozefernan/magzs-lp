@@ -112,13 +112,15 @@ export async function telaFeedbacks(ctx) {
             <p class="lead">O que a galera achou do MAG Hub e o que quer ver mais. Os mais novos vêm primeiro.</p>
         </section>
         ${falha ? falha : lista.length ? `
+        <div class="m-tela">
         <label class="e-campo f-filtro"><span>Assunto</span>
             <select id="assunto">
                 <option value="">Todos (${lista.length})</option>
                 ${Object.entries(TIPOS).map(([valor, nome]) => `<option value="${valor}">${nome} (${lista.filter((f) => f.tipo === valor).length})</option>`).join('')}
             </select>
         </label>
-        <section class="a-lista" id="lista" aria-label="Feedbacks"></section>` : `
+        <section class="a-lista" id="lista" aria-label="Feedbacks"></section>
+        </div>` : `
         <div class="card tracejado e-vazio">
             <h2 class="grande">Nenhum feedback ainda</h2>
             <p>Quando alguém enviar pelo botão "Feedback", aparece aqui.</p>

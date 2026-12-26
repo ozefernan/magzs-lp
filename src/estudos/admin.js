@@ -6,7 +6,7 @@ import { estudos, totalItens } from './conteudo/index.js';
 import { idade } from './perfil.js';
 import { PAPEIS, pode } from './acesso.js';
 import { buscarComMemoria } from './memoria.js';
-import { secaoAniversarios } from './aniversarios.js';
+import { ligarVerAniversarios, secaoAniversarios } from './aniversarios.js';
 import { buscarAcessos } from './acessos.js';
 import { FILTROS, aoTocarVinculo, blocoVinculo, mesclar, sugerir } from './vinculo.js';
 
@@ -172,10 +172,11 @@ export async function telaAdmin(ctx) {
         <section class="e-topo-pagina col">
             <span class="tag">Administração</span>
             ${tituloComAjuda('Integrantes', 'lideranca', 'integrantes')}
-            <p class="lead">${estado.acesso.gcem ? `Você acompanha o GCEM ${esc(estado.acesso.gcem)}. ` : ''}Quem ainda não tem conta aparece com os dados da inscrição do
-            acampamento. O resto aparece quando a pessoa salva o cadastro e aceita compartilhar com a liderança. Use estes dados
+            <p class="lead">${estado.acesso.gcem ? `Você acompanha o GCEM ${esc(estado.acesso.gcem)}. ` : ''}<span class="a-detalhe">Quem ainda não tem conta aparece com os dados da inscrição do
+            acampamento. O resto aparece quando a pessoa salva o cadastro e aceita compartilhar com a liderança.</span> Use estes dados
             apenas para cuidar da galera e não compartilhe fora da liderança.</p>
         </section>
+        <div class="m-tela">
         <section class="e-numeros a-numeros" aria-label="Resumo">
             <div class="hora"><small class="l">Integrantes</small><strong>${pessoas.length}</strong></div>
             <div class="hora"><small>Com conta</small><strong>${comConta}</strong></div>
@@ -183,8 +184,8 @@ export async function telaAdmin(ctx) {
             <div class="hora"><small>Aniversários no mês</small><strong>${aniversarios}</strong></div>
         </section>
         ${pessoas.length ? `
-        ${secaoAniversarios(pessoas, ctx)}
-        <div class="p-campos">
+        ${secaoAniversarios(pessoas, ctx, true)}
+        <div class="p-campos a-filtros">
             <label class="e-campo"><span>Buscar</span><input id="busca" type="search" placeholder="Nome ou área"></label>
             <label class="e-campo"><span>GCEM</span>
                 <select id="celula">
@@ -211,8 +212,10 @@ export async function telaAdmin(ctx) {
         <div class="card tracejado e-vazio">
             <h2 class="grande">Ninguém por aqui ainda</h2>
             <p>Assim que alguém salvar o cadastro, aparece nesta lista.</p>
-        </div>`}`;
+        </div>`}
+        </div>`;
     if (!pessoas.length) return;
+    ligarVerAniversarios(app);
 
     const busca = app.querySelector('#busca');
     const celula = app.querySelector('#celula');
