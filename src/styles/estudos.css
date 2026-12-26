@@ -93,6 +93,111 @@ html:has(.estudos) { scroll-padding-top: 96px; }
 .e-numeros.e-tres { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 560px) { .e-numeros:not(.e-tres) { grid-template-columns: repeat(2, 1fr); } }
 
+/* ---------- Diário devocional ---------- */
+.dr-cartao, .pb-convite { gap: 10px; padding: 20px 24px; }
+.dr-cartao .btn { align-self: flex-start; margin-top: auto; }
+.pb-convite .mais { margin-top: auto; }
+.pb-convite .rot { margin: 0; }
+.card .dr-pergunta { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; letter-spacing: -.02em; font-size: 24px; line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
+.e-escrever { color: var(--destaque); font-weight: 600; font-size: 15px; text-decoration: none; padding: 6px 0; }
+.e-escrever:hover { color: #fff; }
+.dr-resumo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: var(--sub); line-height: 1.5; }
+
+/* a lista é um caderno: linhas, não cards */
+.dr-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; align-items: start; }
+.dr-lista { display: flex; flex-direction: column; }
+.dr-mes { margin: 24px 0 4px; font-family: var(--rotulo); font-weight: 500; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--fraco); }
+.dr-mes:first-child { margin-top: 0; }
+.dr-linha { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--linha2); color: #fff; text-decoration: none; }
+.dr-linha:hover { color: #fff; }
+.dr-linha:hover .dr-dia b { color: var(--destaque); }
+.dr-dia { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--rotulo); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--fraco); }
+.dr-dia b { font-family: var(--display); font-stretch: var(--largura); font-size: 28px; line-height: 1; letter-spacing: -.02em; color: #fff; transition: color .15s ease; }
+.dr-linha-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dr-linha-txt b { overflow-wrap: anywhere; }
+.dr-linha small { font-size: 13px; color: var(--fraco); }
+.dr-lado { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.dr-lembranca { gap: 8px; padding: 18px 20px; color: #fff; text-decoration: none; }
+.dr-lembranca:hover { color: #fff; }
+
+/* a página de escrever */
+.e-topo-pagina .dr-titulo { font-size: clamp(30px, 5vw, 48px); overflow-wrap: anywhere; }
+.dr-pagina { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 44rem; }
+.dr-modos { min-width: 0; margin: 0; padding: 0; border: 0; }
+.dr-modos .e-situacao { margin-top: 10px; }
+.dr-campos { display: flex; flex-direction: column; gap: 24px; }
+.c-campo.dr-campo > span { font-family: var(--display); font-stretch: var(--largura); font-weight: 800; font-size: 20px; line-height: 1.2; letter-spacing: -.01em; text-transform: none; }
+.dr-campo textarea, .dr-oracao textarea { field-sizing: content; }
+.c-campo.dr-campo textarea[rows="8"] { min-height: 220px; }
+.c-campo.dr-campo textarea[rows="14"] { min-height: 340px; }
+.dr-oracao summary { padding: 8px 0; font-weight: 600; color: var(--destaque); cursor: pointer; }
+.dr-oracao textarea { display: block; width: 100%; margin-top: 8px; font: inherit; font-size: 16px; line-height: 1.55; color: #fff; background: rgba(9, 9, 11, .6); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; resize: vertical; min-height: 96px; }
+.dr-oracao textarea:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--luz-1) 30%, transparent); }
+.dr-pe { display: flex; flex-direction: column; gap: 14px; }
+.dr-pe .acoes { align-items: center; }
+.dr-pe .acoes[hidden] { display: none; }
+.dr-apagar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--fraco); font: inherit; font-size: 15px; cursor: pointer; }
+.dr-apagar:hover { color: #fff; }
+
+/* o que a galera compartilha */
+.pb-trechos { margin-top: 32px; }
+.pb-mural { columns: 3 18rem; column-gap: 32px; margin: 18px 0 20px; }
+.pb-trecho { break-inside: avoid; margin: 0 0 28px; padding-left: 18px; border-left: 2px solid color-mix(in srgb, var(--luz-1) 70%, transparent); }
+.pb-trecho blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.5; color: #fff; }
+.pb-trecho figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 14px; color: var(--fraco); }
+.pb-trecho figcaption b { color: var(--sub); }
+.pb-trecho figcaption > span { min-width: 0; overflow-wrap: anywhere; }
+.pb-amem { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--linha); background: none; color: var(--sub); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pb-amem:hover { border-color: var(--fraco); color: #fff; }
+.pb-amem[aria-pressed="true"] { border-color: var(--luz-1); background: color-mix(in srgb, var(--luz-1) 32%, transparent); color: #fff; }
+.pb-amem b:empty { display: none; }
+.pb-trecho .pb-amem b, .pb-amem b { color: inherit; }
+.pb-devocional { display: flex; flex-direction: column; gap: 28px; max-width: 44rem; }
+.pb-texto { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 18px; line-height: 1.7; }
+.pb-responder .acoes { align-items: center; }
+.pb-outros { display: flex; flex-direction: column; max-width: 44rem; margin-top: 16px; }
+.pb-outros a { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--linha2); color: #fff; text-decoration: none; }
+.pb-outros small { font-size: 14px; color: var(--fraco); }
+#minhas { display: flex; flex-direction: column; }
+.pb-minha { display: flex; flex-direction: column; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--linha2); }
+.pb-minha .rot { font-family: var(--rotulo); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--fraco); }
+.pb-minha.aprovado .rot { color: var(--acento); }
+.pb-minha.recusado .rot { color: var(--destaque); }
+.pb-minha > div { display: flex; gap: 18px; }
+.pb-minha .e-link-hoje { min-height: 36px; }
+.pb-recado { font-size: 15px; line-height: 1.5; color: var(--sub); overflow-wrap: anywhere; }
+.pb-recado b { color: #fff; }
+.pb-marcar { display: flex; align-items: center; gap: 12px; min-height: 32px; color: #fff; cursor: pointer; }
+.pb-marcar input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--luz-1); }
+.pb-escrever { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
+.pb-dicas ol { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.pb-dicas li { font-size: 15px; line-height: 1.45; color: var(--sub); }
+.pb-dicas b { display: block; color: #fff; }
+
+/* revisão da liderança */
+.rv-corpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; }
+.rv-item .acoes { align-items: flex-end; }
+.rv-item [hidden] { display: none; }
+.rv-item .rv-passagem { color: var(--destaque); }
+.rv-recado textarea { font: inherit; font-family: var(--corpo); font-size: 16px; line-height: 1.5; letter-spacing: 0; text-transform: none; color: #fff; background: rgba(9, 9, 11, .6); border: 1px solid var(--linha); border-radius: 14px; padding: 14px 16px; resize: vertical; }
+.rv-dia { width: 11rem; }
+.rv-linha { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--linha2); }
+.rv-linha > span { min-width: 0; }
+.rv-linha small { font-size: 13px; color: var(--fraco); }
+.rv-linha .e-link-hoje { flex: none; align-self: center; min-height: 44px; }
+@media (max-width: 960px) {
+  .dr-corpo, .pb-escrever, .rv-corpo { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 860px) {
+  .dr-cartao, .pb-convite { padding: 18px 20px; }
+  /* o devocional publicado vem antes; o lembrete e o filtro ficam acima da lista, e o que foi enviado, no fim */
+  .dv-com-devocional .pb-convite { order: -1; }
+  .dr-corpo { display: flex; flex-direction: column; align-items: stretch; }
+  .dr-lado { display: contents; }
+  .dr-lista { order: 1; }
+  #minhas { order: 2; }
+}
+
 /* leitura de hoje + método */
 .e-colunas { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; margin-top: 8px; }
 .e-hoje { gap: 10px; align-items: flex-start; }

@@ -47,6 +47,7 @@ const ABAS = [
     ['#/feedbacks', 'Feedbacks', 'feedbacks', 'feedbacks'],
     ['#/fotos', 'Fotos', 'fotos', 'fotos'],
     ['#/avisos', 'Avisos', 'avisos', 'avisos'],
+    ['#/revisar', 'Devocionais', 'devocionais', 'revisar'],
     ['#/acessos', 'Acessos', 'acessos', 'acessos'],
 ];
 
@@ -59,6 +60,7 @@ export const OPCOES = {
     feedbacks: ['Ler feedbacks', 'O que a galera achou do MAG Hub e o que quer ver mais.', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12z"/>'],
     fotos: ['Enviar fotos', 'Crie eventos e publique fotos na galeria do site.', '<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/>'],
     avisos: ['Publicar aviso', 'Conte para a galera o que está rolando no MAG.', '<path d="M3 10v4a1 1 0 0 0 1 1h3l9 5V4L7 9H4a1 1 0 0 0-1 1zM19.500 9a4 4 0 0 1 0 6"/>'],
+    revisar: ['Revisar textos', 'O que a galera escreveu e quer compartilhar. Só aparece depois do seu ok.', '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'],
     acessos: ['Definir acessos', 'Escolha quem é líder ou admin e o que cada pessoa pode ver.', '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>'],
 };
 

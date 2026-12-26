@@ -200,6 +200,64 @@ export async function apagarAviso(id) {
     await gravar(db().from('avisos').delete().eq('id', id));
 }
 
+// ---------- Diário devocional ----------
+
+const CAMPOS_DIARIO = 'id, dia, modo, passagem, respostas, origem, criado_em';
+
+/** Tudo o que a pessoa escreveu, do mais novo para o mais antigo. O banco só devolve ao dono */
+export async function carregarDiario(userId) {
+    return ler(() => db().from('diario').select(CAMPOS_DIARIO).eq('user_id', userId)
+        .order('dia', { ascending: false }).order('criado_em', { ascending: false }).limit(1000));
+}
+
+/** Uma entrada, ou null. campo: 'id' ou 'origem' */
+export async function carregarEntrada(userId, campo, valor) {
+    return (await ler(() => db().from('diario').select(CAMPOS_DIARIO).eq('user_id', userId).eq(campo, valor)))[0] ?? null;
+}
+
+export async function salvarEntrada({ id, dia, modo, passagem, respostas, origem }) {
+    await gravar(db().from('diario').upsert(
+        { id, dia, modo, passagem, respostas, origem, atualizado_em: new Date().toISOString() }, { onConflict: 'id' }
+    ));
+}
+
+export async function apagarEntrada(id) {
+    await gravar(db().from('diario').delete().eq('id', id));
+}
+
+// ---------- O que a galera compartilha ----------
+
+/** { devocionais, trechos: o que está no ar; minhas: o que a pessoa enviou, com a resposta da liderança } */
+export async function carregarPublicacoes() {
+    return ler(() => db().rpc('publicacoes_do_mag'));
+}
+
+/** Vai para a revisão da liderança. Repetir com o mesmo id corrige, sem duplicar */
+export async function enviarPublicacao({ id, tipo, titulo = '', passagem = '', texto, pergunta = '', semNome = false, soGcem = false }) {
+    await gravar(db().rpc('enviar_publicacao', {
+        publicacao: id, novo_tipo: tipo, novo_titulo: titulo, nova_passagem: passagem, novo_texto: texto, nova_pergunta: pergunta,
+        esconder_nome: semNome, so_gcem: soGcem,
+    }));
+}
+
+export async function apagarPublicacao(id) {
+    await gravar(db().rpc('apagar_publicacao', { publicacao: id }));
+}
+
+export async function dizerAmem(id, disse) {
+    await gravar(db().rpc('dizer_amem', { quem_recebe: id, disse }));
+}
+
+/** Só para quem tem "devocionais": { pendentes, respondidas } */
+export async function carregarRevisao() {
+    return ler(() => db().rpc('publicacoes_para_revisar'));
+}
+
+/** versao: o atualizado_em lido; dia: quando entra no ar (null = hoje) */
+export async function revisarPublicacao(id, versao, aprovar, { dia = null, recado = '' } = {}) {
+    await gravar(db().rpc('revisar_publicacao', { publicacao: id, versao, aprovar, dia, novo_recado: recado }));
+}
+
 // ---------- Perfis de acesso (só o master) ----------
 
 export async function carregarAcessos() {
