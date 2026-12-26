@@ -62,15 +62,15 @@ export function cartaoDiario(entradas, esc) {
     const [ultima] = entradas ?? [];
     return `
         <section class="card dr-cartao" aria-labelledby="tituloDiario">
-            <div class="dv-cabeca">
-                <h2 class="rot" id="tituloDiario">Meu diário · só você lê</h2>
-                ${entradas && !ultima ? '' : '<a class="mais" href="#/diario">Ver tudo →</a>'}
-            </div>
+            <h2 class="rot" id="tituloDiario">Meu diário · só você lê</h2>
             <p class="dr-pergunta">O que Deus falou com você hoje?</p>
             <p>${ultima
                 ? `Última vez: ${porExtensoDia(ultima.dia)}${ultima.passagem ? `, ${esc(ultima.passagem)}` : ''}.`
                 : 'Escreva do seu jeito ou com perguntas que ajudam.'}</p>
-            <a class="btn" href="#/diario/novo">Escrever</a>
+            <div class="acoes">
+                <a class="btn" href="#/diario/novo">Escrever</a>
+                <a class="btn borda" href="#/diario">Abrir meu diário</a>
+            </div>
         </section>`;
 }
 
