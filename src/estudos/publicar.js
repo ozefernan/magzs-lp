@@ -77,7 +77,7 @@ function formulario(a, esc, editando) {
             <label class="e-campo"><span>Título</span><input name="titulo" type="text" maxlength="60" value="${esc(a.titulo)}" autocomplete="off"></label>
             <label class="e-campo"><span>Mensagem</span><textarea name="texto" rows="4" maxlength="400">${esc(a.texto)}</textarea></label>
             <div class="p-campos">
-                <label class="e-campo mu-meio"><span>Data do evento (opcional)</span><input name="data" type="date" value="${esc(a.data ?? '')}"></label>
+                <label class="e-campo mu-meio"><span>Data do evento<span data-opcional> (opcional)</span></span><input name="data" type="date" value="${esc(a.data ?? '')}"></label>
                 <label class="e-campo mu-meio"><span>Horário (opcional)</span><input name="hora" type="time" value="${esc((a.hora ?? '').slice(0, 5))}"></label>
                 <label class="e-campo p-inteiro"><span>Link (opcional)</span><input name="link" type="url" inputmode="url" maxlength="500" value="${esc(a.link ?? '')}" placeholder="Ex.: endereço do formulário"></label>
                 <label class="e-campo p-inteiro"><span>Último dia no mural</span><input name="ate" type="date" min="${diaLocal()}" value="${esc(a.ate)}"></label>
@@ -182,6 +182,9 @@ export async function telaAvisos(ctx) {
             if (foto) comFoto.querySelector('img').src = foto;
             form.querySelector('.mu-foto span').textContent = foto ? 'Trocar foto' : 'Escolher foto';
             const { titulo, texto, data, hora, link, modelo, fundo } = Object.fromEntries(new FormData(form));
+            // mesma regra de conferirAviso: o modelo com data e o horário precisam do dia
+            campos.data.required = modelo === 'data' || !!hora;
+            form.querySelector('[data-opcional]').hidden = campos.data.required;
             app.querySelector('#previa').innerHTML = cartaz({
                 titulo: titulo.trim() || 'Título do aviso', texto, data, hora: data && hora, link: link.trim() && '#/avisos', modelo, fundo, foto: foto ?? '',
                 criado_em: original?.criado_em ?? new Date().toISOString(),
