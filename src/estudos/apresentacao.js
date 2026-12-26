@@ -47,6 +47,15 @@ function boasVindas(acesso) {
 }
 
 const TELAS = {
+    gcem: ({ gcem }) => ({
+        titulo: gcem ? `Seu GCEM, o ${gcem}` : 'Painel do GCEM',
+        itens: [
+            'Depois de cada encontro, marque quem veio. Dá para corrigir quando precisar.',
+            'Quem falta em dois encontros seguidos ou vem pela primeira vez aparece em “Quem precisa de um oi”.',
+            'Já conversou? Toque em “Já falei” e a pessoa sai da lista. Os outros líderes do GCEM também veem.',
+            ...(gcem ? [] : ['Troque de GCEM no campo do alto da tela.']),
+        ],
+    }),
     integrantes: ({ papel, gcem }) => ({
         titulo: 'Integrantes',
         itens: [
@@ -87,7 +96,7 @@ const TELAS = {
 /** Boas-vindas do perfil e um passo para cada tela que a pessoa pode abrir */
 export const passosDaLideranca = (acesso) => [
     { id: 'lideranca', ...boasVindas(acesso) },
-    ...abasLiberadas(acesso).map(([, , id]) => ({ id, ...TELAS[id](acesso) })),
+    ...abasLiberadas(acesso).map(([, , , id]) => ({ id, ...TELAS[id](acesso) })),
 ];
 
 const TUTORIAIS = {
@@ -130,7 +139,7 @@ const adaptar = (frase = '') => (comMouse() ? frase.replaceAll('Toque em', 'Cliq
 
 const calmo = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? 'Acessos', OPCOES[id][2]]);
+const parteDe = (id) => (SECOES[id] ? [SECOES[id].nome, SECOES[id].icone] : [FUNCIONALIDADES[id] ?? { gcem: 'GCEM', acessos: 'Acessos' }[id], OPCOES[id][2]]);
 
 /** Liga a janela; chamar uma vez. Retorna { abrir(qual, estado, passo), mostrarSeNova(tela, estado, pronta) } */
 export function iniciarApresentacao(api) {

@@ -157,6 +157,23 @@ export async function vincularConta(preCadastro, conta) {
     checar(await db().rpc('vincular_conta', { pre_cadastro: preCadastro, conta }));
 }
 
+// ---------- Painel do líder ----------
+
+/** Do último ano: { presencas: [{ dia, pessoa, veio }], contatos: [{ pessoa, tipo, dia }] } */
+export async function carregarPainel(gcem) {
+    return ler(() => db().rpc('painel_gcem', { grupo: gcem }));
+}
+
+/** Grava o encontro inteiro; sem ninguém em vieram, apaga o encontro */
+export async function salvarPresenca(gcem, dia, vieram, faltaram) {
+    await gravar(db().rpc('salvar_presenca', { grupo: gcem, dia_encontro: dia, vieram, faltaram }));
+}
+
+/** tipo: 'oi' ou 'convite'; feito false desfaz */
+export async function marcarContato(gcem, pessoa, tipo, feito) {
+    await gravar(db().rpc('marcar_contato', { grupo: gcem, quem: pessoa, tipo_contato: tipo, feito }));
+}
+
 // ---------- Perfis de acesso (só o master) ----------
 
 export async function carregarAcessos() {

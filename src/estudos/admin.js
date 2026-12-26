@@ -40,17 +40,20 @@ const ORDENS = {
     parado: (a, b) => new Date(a.ultimo || 0) - new Date(b.ultimo || 0) || ORDENS.nome(a, b),
 };
 
+// endereço, nome, permissão que abre a tela e id da tela
 const ABAS = [
-    ['#/admin', 'Integrantes', 'integrantes'],
-    ['#/feedbacks', 'Feedbacks', 'feedbacks'],
-    ['#/fotos', 'Fotos', 'fotos'],
-    ['#/acessos', 'Acessos', 'acessos'],
+    ['#/gcem', 'GCEM', 'integrantes', 'gcem'],
+    ['#/admin', 'Integrantes', 'integrantes', 'integrantes'],
+    ['#/feedbacks', 'Feedbacks', 'feedbacks', 'feedbacks'],
+    ['#/fotos', 'Fotos', 'fotos', 'fotos'],
+    ['#/acessos', 'Acessos', 'acessos', 'acessos'],
 ];
 
 export const abasLiberadas = (acesso) => ABAS.filter(([, , funcionalidade]) => pode(acesso, funcionalidade));
 
 // tela de entrada da liderança: o que se faz em cada parte
 export const OPCOES = {
+    gcem: ['Abrir o painel', 'Quem precisa de um oi, a presença nos encontros e os aniversários do GCEM.', '<path d="M12 20s-8-5-8-11a4.500 4.500 0 0 1 8-2.500A4.500 4.500 0 0 1 20 9c0 6-8 11-8 11z"/><path d="M9 11l2 2 4-4"/>'],
     integrantes: ['Ver integrantes', 'Cadastros, progresso nos estudos e aniversários da galera.', '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-1.500-5-4-5.700"/>'],
     feedbacks: ['Ler feedbacks', 'O que a galera achou do MAG Hub e o que quer ver mais.', '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.500A8 8 0 1 1 21 12z"/>'],
     fotos: ['Enviar fotos', 'Crie eventos e publique fotos na galeria do site.', '<path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 4"/>'],
@@ -66,8 +69,8 @@ export function telaLideranca({ app, estado }) {
             <p class="lead">Escolha o que você quer fazer.</p>
         </section>
         <div class="grade l-opcoes">
-            ${abasLiberadas(estado.acesso).map(([href, nome, funcionalidade]) => {
-        const [acao, texto, icone] = OPCOES[funcionalidade];
+            ${abasLiberadas(estado.acesso).map(([href, nome, , id]) => {
+        const [acao, texto, icone] = OPCOES[id];
         return `
             <a class="card e-estudo" href="${href}">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icone}</svg>

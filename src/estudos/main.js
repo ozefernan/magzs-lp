@@ -18,6 +18,7 @@ import { telaAcessos, buscarAcessos } from './acessos.js';
 import { abasLiberadas, telaAdmin, telaLideranca as telaOpcoes, buscarIntegrantes } from './admin.js';
 import { iniciarFeedback, telaFeedbacks, buscarFeedbacks } from './feedback.js';
 import { telaGaleria, buscarGaleria } from './galeria.js';
+import { adiantarPainel, esquecerEscolha, telaPainel } from './painel.js';
 import { limparMemoria } from './memoria.js';
 import { deslizar, fimDaTroca, iniciarBarra, iniciarRolagem, iniciarToques, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
 import { calcularSequencia } from './sequencia.js';
@@ -770,6 +771,7 @@ const slugDe = (hash) => hash.replace(/^#\/?/, '');
 /** Desenha a tela do endereço atual; devolve uma promessa quando ela espera o servidor */
 // telas da liderança: a permissão que abre cada uma e a busca adiantada dos dados
 const TELAS_LIDERANCA = {
+    gcem: { permissao: 'integrantes', tela: telaPainel, buscar: adiantarPainel },
     admin: { permissao: 'integrantes', tela: telaAdmin, buscar: buscarIntegrantes },
     feedbacks: { permissao: 'feedbacks', tela: telaFeedbacks, buscar: buscarFeedbacks },
     fotos: { permissao: 'fotos', tela: telaGaleria, buscar: buscarGaleria },
@@ -834,7 +836,7 @@ function precarregar(e) {
     if (!link || !estado.usuario) return;
     const slug = slugDe(link.getAttribute('href'));
     if (link.getAttribute('href') === location.hash) return;
-    if (telaLideranca(slug)) telaLideranca(slug).buscar(api).catch(() => {});
+    if (telaLideranca(slug)) telaLideranca(slug).buscar(api, estado).catch(() => {});
     else if (buscarEstudo(slug)?.tipo === 'caderno') precarregarCaderno(slug, ctx);
 }
 for (const evento of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(evento, precarregar, { passive: true });
@@ -927,6 +929,7 @@ function limparConta() {
     feedback.limpar();
     lembrete.fechar();
     fecharAvisos();
+    esquecerEscolha();
     limparMemoria();
 }
 
