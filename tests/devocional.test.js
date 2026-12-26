@@ -5,7 +5,7 @@ import { GET } from '../api/devocional.js';
 import { agendaDaBusca, agendaPadrao, buscaDaAgenda, eventoDevocional, horarios } from '../src/estudos/devocional-evento.js';
 import { linkGoogle, montarIcs } from '../src/estudos/lembrete-evento.js';
 import { botoesCalendario } from '../src/estudos/calendario.js';
-import { telaDevocional } from '../src/estudos/devocional.js';
+import { cartaoAgenda, telaDevocional } from '../src/estudos/devocional.js';
 
 // terça, 22/12/2026, 9h em São Paulo
 const agora = new Date('2026-12-22T12:00:00Z');
@@ -104,4 +104,12 @@ test('calendário: o botão principal segue o aparelho', (t) => {
     assert.equal(principal('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), 'ics');
     assert.equal(principal('Mozilla/5.0 (Linux; Android 15; Pixel 9)'), 'google');
     assert.equal(principal('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'), 'google');
+});
+
+test('card: convite para quem não montou, resumo para quem já tem agenda', () => {
+    assert.match(cartaoAgenda(null), /Monte seu devocional/);
+    const resumo = cartaoAgenda(agenda({ dias: [1, 3, 5] }));
+    assert.doesNotMatch(resumo, /Monte seu devocional/);
+    assert.match(resumo, /<b>07:00<\/b> · seg, qua e sex · 20 min/);
+    assert.match(cartaoAgenda(agenda({ momentos: [] })), /Falta pouco/);
 });

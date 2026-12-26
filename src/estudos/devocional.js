@@ -5,6 +5,8 @@ import {
 } from './devocional-evento.js';
 import { apontarCalendario, botoesCalendario, ehApple } from './calendario.js';
 import { linkGoogle } from './lembrete-evento.js';
+import { buscarComMemoria } from './memoria.js';
+import { SECOES } from './navegacao.js';
 
 const SLUG = 'devocional';
 const CAMPO = 'agenda';
@@ -20,11 +22,12 @@ const duracao = (min) => {
     return [h && `${h}h`, (min % 60 || !h) && `${min % 60} min`].filter(Boolean).join(' ');
 };
 
-function quando(dias) {
+/** nome: 0 = abreviado ("seg"), 1 = por extenso ("segunda") */
+function quando(dias, nome = 1) {
     if (dias.length === 7) return 'todos os dias';
     if (dias.join() === '1,2,3,4,5') return 'de segunda a sexta';
     if (dias.join() === '0,6') return 'aos sábados e domingos';
-    return new Intl.ListFormat('pt-BR').format(dias.map((d) => DIAS[d][1]));
+    return new Intl.ListFormat('pt-BR').format(dias.map((d) => DIAS[d][nome].toLowerCase()));
 }
 
 const guardada = (notas) => {
@@ -34,6 +37,45 @@ const guardada = (notas) => {
         return null; // ainda não montou
     }
 };
+
+/** Agenda salva, só para mostrar: a tela de montar sempre busca a dela, para não salvar por cima com dado velho */
+export async function buscarAgenda({ estado, api }) {
+    return guardada(estado.anotacoes[SLUG] ?? (await buscarComMemoria('agenda', () => api.carregarAnotacoes(estado.usuario.id, SLUG))));
+}
+
+const coracao = (tamanho) =>
+    `<svg width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${SECOES.devocionais.icone}</svg>`;
+
+/** Convite grande para quem ainda não montou a agenda; depois, uma faixa fina com o resumo dela */
+export function cartaoAgenda(agenda) {
+    if (agenda) {
+        const resumo = problemaDaAgenda(agenda)
+            ? 'Falta pouco para terminar de montar.'
+            : `<b>${agenda.hora}</b> · ${quando(agenda.dias, 0)} · ${duracao(totalMinutos(agenda))}`;
+        return `
+        <a class="card e-estudo dv-faixa" href="#/devocional">
+            ${coracao(28)}
+            <span class="dv-faixa-txt">
+                <h2 class="rot">Minha agenda</h2>
+                <p>${resumo}</p>
+            </span>
+            <span class="mais">Editar →</span>
+        </a>`;
+    }
+    return `
+        <a class="card destaque e-estudo dv-agenda" href="#/devocional">
+            <span class="e-capa e-capa-plano" aria-hidden="true">
+                ${coracao(76)}
+                <span class="e-capa-txt">tempo com<br><b>Deus</b></span>
+            </span>
+            <span class="dv-agenda-txt">
+                <span class="rot">Agenda</span>
+                <h2 class="grande">Monte seu devocional</h2>
+                <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
+                <span class="mais">Montar agenda →</span>
+            </span>
+        </a>`;
+}
 
 export async function telaDevocional(ctx) {
     const { app, estado, api, voltar, setCarregando } = ctx;

@@ -23,7 +23,7 @@ import { limparMemoria } from './memoria.js';
 import { deslizar, fimDaTroca, iniciarBarra, iniciarRolagem, iniciarToques, novaEntrada, redesenharNoLugar, rolagemInicial, trocarTela } from './transicao.js';
 import { calcularSequencia } from './sequencia.js';
 import { botaoLembrete, iniciarLembrete } from './lembrete.js';
-import { telaDevocional } from './devocional.js';
+import { buscarAgenda, cartaoAgenda, telaDevocional } from './devocional.js';
 import { telaInicio } from './inicio.js';
 import { playlistMag } from './playlist.js';
 import { iniciarApresentacao } from './apresentacao.js';
@@ -356,25 +356,24 @@ function telaEstudos() {
 }
 
 /** O tempo com Deus de cada dia: a agenda e, em breve, os conteúdos do MAG */
-function telaDevocionais() {
+async function telaDevocionais() {
+    const { usuario } = estado;
+    setCarregando();
+    let agenda = null;
+    try {
+        agenda = await buscarAgenda(ctx);
+    } catch (erro) {
+        console.error(erro); // sem a agenda, fica o convite: a tela de montar avisa se a falha continuar
+    }
+    // a pessoa saiu da conta ou da tela durante a espera
+    if (estado.usuario !== usuario || location.hash !== '#/devocionais') return;
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Devocional</span>
             <h1 class="titulo">Seu <span class="o">devocional</span></h1>
-            <p class="lead">Monte seu tempo com Deus. Logo chegam vídeos, palavras e desafios do MAG.</p>
+            <p class="lead">${agenda ? '' : 'Monte seu tempo com Deus. '}Logo chegam vídeos, palavras e desafios do MAG.</p>
         </section>
-        <a class="card destaque e-estudo dv-agenda" href="#/devocional">
-            <span class="e-capa e-capa-plano" aria-hidden="true">
-                <svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${SECOES.devocionais.icone}</svg>
-                <span class="e-capa-txt">tempo com<br><b>Deus</b></span>
-            </span>
-            <span class="dv-agenda-txt">
-                <span class="rot">Agenda</span>
-                <h2 class="grande">Monte seu devocional</h2>
-                <p>Escolha os momentos, como louvor, leitura e oração, e coloque no seu calendário.</p>
-                <span class="mais">Montar agenda →</span>
-            </span>
-        </a>
+        ${cartaoAgenda(agenda)}
         ${playlistMag(estado.perfil)}
         <section class="dv-embreve" aria-labelledby="tituloEmBreve">
             <h2 class="e-secao-titulo" id="tituloEmBreve">Em breve por aqui</h2>
@@ -800,7 +799,7 @@ function desenharTela() {
     else if (estudo?.tipo === 'caderno') telaCaderno(estudo, ctx);
     else if (estudo) telaEstudo(estudo);
     else if (slug === 'estudos') telaEstudos();
-    else if (slug === 'devocionais') telaDevocionais();
+    else if (slug === 'devocionais') return telaDevocionais();
     else if (slug === 'lideranca' && abasLiberadas(estado.acesso).length) telaOpcoes(ctx);
     else telaInicio(estudos, ctx);
 }
@@ -811,7 +810,7 @@ async function abrirTela() {
     const pronta = desenharTela();
     anunciarTela();
     await pronta;
-    if (location.hash === hash) anunciarTela(); // as telas da liderança só têm título com os dados
+    if (location.hash === hash) anunciarTela(); // algumas telas só têm título com os dados
 }
 
 function anunciarTela() {
@@ -840,6 +839,7 @@ function precarregar(e) {
     if (link.getAttribute('href') === location.hash) return;
     if (telaLideranca(slug)) telaLideranca(slug).buscar(api, estado).catch(() => {});
     else if (buscarEstudo(slug)?.tipo === 'caderno') precarregarCaderno(slug, ctx);
+    else if (slug === 'devocionais') buscarAgenda(ctx).catch(() => {});
 }
 for (const evento of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(evento, precarregar, { passive: true });
 
