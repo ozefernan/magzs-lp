@@ -13,6 +13,7 @@ import { estudos, buscarEstudo, totalItens } from './conteudo/index.js';
 import { porExtenso } from './livros.js';
 import { telaCaderno, cardCaderno, precarregarCaderno } from './caderno.js';
 import { telaPerfil, faltando, mostrarPrimeiroPasso } from './perfil.js';
+import { tituloComAjuda } from './ajuda.js';
 import { PAPEIS, pode, SEM_ACESSO } from './acesso.js';
 import { telaAcessos, buscarAcessos } from './acessos.js';
 import { abasLiberadas, telaAdmin, telaLideranca as telaOpcoes, buscarIntegrantes } from './admin.js';
@@ -27,6 +28,10 @@ import { buscarAgenda, cartaoAgenda, telaDevocional } from './devocional.js';
 import { telaInicio } from './inicio.js';
 import { buscarAvisos, carregarVisto, telaMural, temAvisoNovo } from './mural.js';
 import { telaAvisos } from './publicar.js';
+import { buscarDiario, cartaoDiario, telaDiario, telaEntrada } from './diario.js';
+import { linkDoDia } from './diario-dados.js';
+import { blocoTrechos, buscarPublicacoes, cartaoDoMag, ligarTrechos, telaEscrever, telaLer } from './partilha.js';
+import { buscarRevisao, telaRevisar } from './revisar.js';
 import { playlistMag } from './playlist.js';
 import { iniciarApresentacao } from './apresentacao.js';
 import { apagarNavegacao, atualizarNavegacao, ordemDaTela, SECOES, voltarPara } from './navegacao.js';
@@ -360,24 +365,29 @@ function telaEstudos() {
 async function telaDevocionais() {
     const { usuario } = estado;
     setCarregando();
-    let agenda = null;
-    try {
-        agenda = await buscarAgenda(ctx);
-    } catch (erro) {
-        console.error(erro); // sem a agenda, fica o convite: a tela de montar avisa se a falha continuar
-    }
+    // cada parte aparece mesmo se outra falhar: as telas delas tentam de novo e explicam
+    const [agenda, diario, publicacoes] = (await Promise.allSettled([buscarAgenda(ctx), buscarDiario(ctx), buscarPublicacoes(api)])).map((r) => {
+        if (r.status === 'rejected') console.error(r.reason);
+        return r.value ?? null;
+    });
     // a pessoa saiu da conta ou da tela durante a espera
     if (estado.usuario !== usuario || location.hash !== '#/devocionais') return;
+    const { devocionais = [], trechos = [] } = publicacoes ?? {};
     app.innerHTML = `
         <section class="e-topo-pagina col">
             <span class="tag">Devocional</span>
-            <h1 class="titulo">Seu <span class="o">devocional</span></h1>
-            <p class="lead">${agenda ? '' : 'Monte seu tempo com Deus. '}Logo chegam vídeos, palavras e desafios do MAG.</p>
+            ${tituloComAjuda('Seu <span class="o">devocional</span>', 'devocional')}
+            <p class="lead">Leia, escreva o que Deus falou com você e, se quiser, compartilhe.</p>
         </section>
+        <div class="dv-par${devocionais.length ? ' dv-com-devocional' : ''}">
+            ${cartaoDiario(diario, esc)}
+            ${cartaoDoMag(devocionais, esc)}
+        </div>
         <div class="dv-par">
             ${cartaoAgenda(agenda, esc)}
             ${playlistMag(estado.perfil)}
         </div>
+        ${blocoTrechos(trechos, esc)}
         <section class="dv-embreve" aria-labelledby="tituloEmBreve">
             <h2 class="e-secao-titulo" id="tituloEmBreve">Em breve por aqui</h2>
             <ul>
@@ -389,6 +399,7 @@ async function telaDevocionais() {
                 </li>`).join('')}
             </ul>
         </section>`;
+    ligarTrechos(ctx, app, trechos);
 }
 
 function cardEmBreve(e) {
@@ -510,6 +521,7 @@ function telaEstudo(estudo) {
                 ${destaque.reflexao ? `<p>${esc(destaque.reflexao)}</p>` : ''}
                 ${discipulado(estudo)}
                 <button class="btn" type="button" data-marcar="${destaque.dia}">Marcar como lido</button>
+                ${escreverSobre(estudo, destaque.dia)}
             </section>` : `
             <section class="card destaque e-hoje">
                 <span class="rot">Plano concluído</span>
@@ -655,6 +667,7 @@ function calendario(estudo, hoje, destaque, rotuloDestaque) {
                     <button type="button" class="btn ${selFeito ? 'borda' : ''}" data-alternar="${sel.dia}">
                         ${selFeito ? '✓ Lido · desmarcar' : 'Marcar como lido'}
                     </button>
+                    ${escreverSobre(estudo, sel.dia)}
                     ${!ehDestaque ? `<button type="button" class="e-link-hoje" data-sel="${alvo}" data-ir-mes="1">${hoje ? '← Voltar para hoje' : '← Voltar para a primeira leitura'}</button>` : ''}
                     <p class="e-situacao">${lidosMes} de ${m.dias.length} dias lidos em ${MESES[m.mes]}</p>
                 </aside>
@@ -695,6 +708,8 @@ function comoFunciona() {
             </div>
         </section>`;
 }
+
+const escreverSobre = (estudo, dia) => `<a class="e-escrever" href="${linkDoDia(estudo.slug, dia)}">Escrever sobre esta leitura →</a>`;
 
 function discipulado(estudo) {
     const itens = estudo.metodo?.discipulado;
@@ -776,6 +791,7 @@ const TELAS_LIDERANCA = {
     feedbacks: { permissao: 'feedbacks', tela: telaFeedbacks, buscar: buscarFeedbacks },
     fotos: { permissao: 'fotos', tela: telaGaleria, buscar: buscarGaleria },
     avisos: { permissao: 'avisos', tela: telaAvisos, buscar: buscarAvisos },
+    revisar: { permissao: 'devocionais', tela: telaRevisar, buscar: buscarRevisao },
     acessos: { permissao: 'acessos', tela: telaAcessos, buscar: buscarAcessos },
 };
 const telaLideranca = (slug) => {
@@ -787,12 +803,13 @@ function desenharTela() {
     if (!estado.usuario) return telaLogin();
     if (estado.falha) return telaFalha();
     const slug = slugDe(location.hash);
+    const [parte, ...resto] = slug.split('/'); // "diario/novo", "devocionais/<id>"
     const estudo = slug && buscarEstudo(slug);
     atualizarNavegacao(slug, estado.acesso, temAvisoNovo(estado));
     document.body.dataset.temporada = estudo?.temporada || '';
     if (!estudo?.temporada) delete document.body.dataset.temporada;
     // no cadastro, na agenda e na administração o botão só atrapalharia
-    botaoFeedback.hidden = ['perfil', 'devocional', 'lideranca', ...Object.keys(TELAS_LIDERANCA)].includes(slug);
+    botaoFeedback.hidden = ['perfil', 'devocional', 'diario', 'escrever-devocional', 'lideranca', ...Object.keys(TELAS_LIDERANCA)].includes(parte);
     if (slug === 'perfil') telaPerfil(ctx);
     else if (slug === 'devocional') return telaDevocional(ctx);
     else if (telaLideranca(slug)) return telaLideranca(slug).tela(ctx);
@@ -801,6 +818,9 @@ function desenharTela() {
     else if (slug === 'mural') return telaMural(ctx);
     else if (slug === 'estudos') telaEstudos();
     else if (slug === 'devocionais') return telaDevocionais();
+    else if (parte === 'devocionais') return telaLer(ctx, resto[0]);
+    else if (parte === 'diario') return resto.length ? telaEntrada(ctx, resto) : telaDiario(ctx);
+    else if (parte === 'escrever-devocional') return telaEscrever(ctx, resto[0]);
     else if (slug === 'lideranca' && abasLiberadas(estado.acesso).length) telaOpcoes(ctx);
     else telaInicio(estudos, ctx);
 }
@@ -841,7 +861,9 @@ function precarregar(e) {
     if (telaLideranca(slug)) telaLideranca(slug).buscar(api, estado).catch(() => {});
     else if (slug === 'mural') buscarAvisos(api).catch(() => {});
     else if (buscarEstudo(slug)?.tipo === 'caderno') precarregarCaderno(slug, ctx);
-    else if (slug === 'devocionais') buscarAgenda(ctx).catch(() => {});
+    else if (slug === 'devocionais') Promise.allSettled([buscarAgenda(ctx), buscarDiario(ctx), buscarPublicacoes(api)]);
+    else if (slug === 'diario') Promise.allSettled([buscarDiario(ctx), buscarPublicacoes(api)]);
+    else if (slug.startsWith('devocionais/')) buscarPublicacoes(api).catch(() => {});
 }
 for (const evento of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(evento, precarregar, { passive: true });
 

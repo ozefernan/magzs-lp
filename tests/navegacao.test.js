@@ -30,6 +30,8 @@ test('navegação: a parte atual fica marcada também dentro de um estudo', () =
     assert.deepEqual(marcado(''), ['Início']);
     assert.deepEqual(marcado('365-dias-com-jesus-2027'), ['Estudos']);
     assert.deepEqual(marcado('devocional'), ['Devocional']);
+    assert.deepEqual(marcado('diario/novo'), ['Devocional']);
+    assert.deepEqual(marcado('revisar'), ['Liderança']);
     assert.deepEqual(marcado('acessos'), ['Liderança']);
     assert.deepEqual(marcado('mural'), ['Mural']);
     assert.deepEqual(marcado('avisos'), ['Liderança']);

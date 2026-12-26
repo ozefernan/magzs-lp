@@ -1,7 +1,7 @@
 // O que cada perfil de acesso pode ver. Aqui é só a apresentação: quem barra de verdade é o banco
 // (estudos.acessos e estudos.pode) e, nas fotos, o servidor da galeria.
 export const PAPEIS = { integrante: 'Integrante', lider: 'Líder', admin: 'Admin', master: 'Master' };
-export const FUNCIONALIDADES = { integrantes: 'Integrantes', feedbacks: 'Feedbacks', fotos: 'Fotos', avisos: 'Avisos' };
+export const FUNCIONALIDADES = { integrantes: 'Integrantes', feedbacks: 'Feedbacks', fotos: 'Fotos', avisos: 'Avisos', devocionais: 'Devocionais' };
 export const SEM_ACESSO = { papel: 'integrante', permissoes: [], gcem: null };
 
 const temTudo = (acesso) => ['admin', 'master'].includes(acesso?.papel);
