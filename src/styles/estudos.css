@@ -1061,7 +1061,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .m-marcar input:checked::after { content: ""; width: 11px; height: 6px; border-left: 2.5px solid var(--bg); border-bottom: 2.5px solid var(--bg); transform: translateY(-1px) rotate(-45deg); }
 .m-marcar input:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 @media (max-width: 900px) { .m-grade { grid-template-columns: minmax(0, 1fr); } }
-@media (min-width: 701px) { .m-todos, .m-dica, .m-bot button svg { display: none; } }
+@media (min-width: 701px) { .m-letras, .m-todos, .m-dica, .m-bot button svg { display: none; } }
 /* no celular, o conteúdo fica solto na página, separado por linhas, e cada pessoa ocupa uma linha só */
 @media (max-width: 700px) {
   .m-troca { max-width: none; }
@@ -1167,3 +1167,41 @@ h1[tabindex="-1"]:focus { outline: none; }
   .p-colunas .grande { font-size: 21px; }
 }
 @media (max-width: 380px) { .m-tela .a-numeros small { font-size: 12px; } .m-tela .mu-meio { grid-column: 1 / -1; } }
+
+/* ---------- Painel do GCEM no celular: cada parte com um formato próprio, para não virar um texto só ---------- */
+@media (max-width: 700px) {
+  .m-painel, .m-painel .m-grade { gap: 40px; }
+  .m-painel { margin-top: 4px; }
+  .m-painel .card { gap: 14px; padding: 0; border: 0; }
+  .m-painel .grande { font-size: 23px; }
+  /* o que fazer agora: faixa clara de ponta a ponta */
+  .m-painel .m-grade > .destaque { margin-inline: calc(50% - 50vw); padding: 26px 20px 18px; border-radius: 28px; background: #1f1f25; }
+  .m-painel .m-grade > .m-falta { order: -1; margin: 0; padding: 20px; border: 1px solid color-mix(in srgb, var(--luz-1) 70%, transparent); }
+  .m-painel .m-dica { margin-top: -8px; }
+  .m-iguais :is(.m-motivo, .m-ponto) { display: none; }
+  .m-iguais small::first-letter { text-transform: uppercase; }
+  .m-painel .m-pessoas li { min-height: 64px; padding: 9px 0; border-color: rgba(255, 255, 255, .09); }
+  /* presença antes da volta: só um lembrete, em uma faixa baixa */
+  .m-painel .m-espera { gap: 4px; padding: 18px 20px; border: 1px dashed #4a4a54; border-radius: 20px; }
+  .m-painel .m-espera .grande { font-size: 18px; }
+  .m-painel .m-espera b { font-weight: 400; color: var(--sub); }
+  .m-painel .m-espera p { display: none; }
+  /* aniversários: cartões de deslizar para o lado */
+  .m-painel .n-lista { display: flex; gap: 10px; margin-inline: calc(50% - 50vw); padding-inline: 20px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 20px; scrollbar-width: none; }
+  .m-painel .n-lista::-webkit-scrollbar { display: none; }
+  .m-painel .n-lista > li, .m-painel .n-lista > li + li { flex: 0 0 204px; flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; border: 0; border-radius: 20px; background: color-mix(in srgb, var(--luz-1) 20%, var(--bg)); scroll-snap-align: start; }
+  .m-painel .n-lista > li:only-child { flex: 1; }
+  .m-painel .n-lista > .hoje { box-shadow: inset 0 0 0 2px var(--acento); }
+  .m-painel .n-data { display: flex; align-items: baseline; justify-content: flex-start; gap: 6px; width: auto; height: auto; background: none; font-size: 14px; }
+  .m-painel .n-data b { font-size: 40px; line-height: .9; }
+  .m-painel .n-dia li { align-items: flex-end; gap: 0; }
+  .m-painel .n-dia .n-sino { margin: -10px -10px -8px 0; }
+  .m-painel :is(.n-explica, .n-inteiro) { display: none; }
+  .m-painel .n-lembrete { padding: 0; }
+  .m-painel .n-lembrete .btn { border-color: var(--linha); background: none; box-shadow: none; color: #fff; }
+  /* a galera: iniciais na frente do nome; em roxo, quem já tem conta */
+  .m-letras { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #232328; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .m-letras.tem { background: var(--luz-1); color: #fff; }
+  .m-painel .m-lista li { justify-content: flex-start; min-height: 56px; border-top: 0; }
+  .m-painel .m-lista .m-conta { font-family: var(--corpo); font-size: 14px; }
+}
